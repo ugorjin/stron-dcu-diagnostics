@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1d2e">
+  <meta name="description" content="Fleet Diagnostics Dashboard for STRON STC18-A DCUs across Nigerian mini-grid sites — aggregates field diagnostic visits from Google Sheets alongside live Volta catalog health and RF poll analytics.">
+  <title>STRON DCU Fleet Diagnostics Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b57b7'/%3E%3Crect x='6' y='6' width='8' height='10' rx='2' fill='%23fff'/%3E%3Crect x='18' y='6' width='8' height='6' rx='2' fill='%23fff'/%3E%3Crect x='18' y='16' width='8' height='10' rx='2' fill='%23fff'/%3E%3Crect x='6' y='20' width='8' height='6' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1"/>
+            <rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/>
+            <rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>STRON DCU Fleet Diagnostics Dashboard</h1>
+          <div class="brand-sub">
+            <span id="dashDataSource">Loading data…</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <nav class="nav-switch" aria-label="Primary view">
+          <a href="./index.html">Field Tool</a>
+          <a href="./dashboard.html" class="active">Fleet Dashboard</a>
+        </nav>
+        <button type="button" id="dashRefreshBtn" class="status-chip">
+          <span class="dot" id="dashStatusDot"></span>
+          <span id="dashStatusText">Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-wide">
+    <!-- Connection / Import Bar -->
+    <div id="setupBanner" class="alert alert-info" style="display:none; margin-top:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div class="alert-title">Connect Google Sheets to See All Field Engineers' Submissions Live</div>
+          <div>Showing the <strong>45-DCU fleet catalog</strong> plus any sessions saved on this device or imported via JSON. Paste your Apps Script Web App URL to pull live team data from Google Sheets.</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="bannerConfigBtn" class="btn btn-primary btn-sm">Connect Google Sheet</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Import JSON Report(s)
+            <input type="file" id="importJsonInput" accept=".json,application/json" multiple style="display:none;">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card" style="padding:12px 14px;">
+      <div class="filter-bar" style="margin-bottom:0;">
+        <div class="field">
+          <label for="filterSite">Site</label>
+          <select id="filterSite"></select>
+        </div>
+        <div class="field">
+          <label for="filterSeverity">Diagnostic Status</label>
+          <select id="filterSeverity">
+            <option value="ALL">All Statuses</option>
+            <option value="fail">Critical / Fault</option>
+            <option value="warn">Warning / Verify</option>
+            <option value="pass">Healthy / Pass</option>
+            <option value="unvisited">Not Yet Diagnosed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterModule">Module Type</label>
+          <select id="filterModule">
+            <option value="ALL">All Modules</option>
+            <option value="EC600U-EU">EC600U-EU</option>
+            <option value="EC600M-EU">EC600M-EU (No 2G)</option>
+            <option value="EC600U-CN">EC600U-CN</option>
+            <option value="EC600-Unverified">EC600 (Unverified)</option>
+            <option value="stron-4G">stron-4G</option>
+            <option value="TSG-2G">TSG-2G</option>
+            <option value="Ethernet">Ethernet</option>
+          </select>
+        </div>
+        <div class="field" style="flex:1.4 1 200px;">
+          <label for="filterSearch">Search DCU / IMEI / Pole / Tech</label>
+          <input type="text" id="filterSearch" placeholder="e.g., TSG-2G, 68707, PPL/UDN">
+        </div>
+        <div class="btn-row">
+          <button type="button" id="dashSettingsBtn" class="btn btn-sm">Sheet URL</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            + Import JSON
+            <input type="file" id="importJsonBtn" accept=".json,application/json" multiple style="display:none;">
+          </label>
+          <button type="button" id="exportDashCsvBtn" class="btn btn-primary btn-sm">Export CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top KPI Cards -->
+    <section class="kpi-grid" aria-label="Fleet summary metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Fleet DCUs (Filtered)</div>
+        <div class="kpi-value" id="kpiTotalDcus">0</div>
+        <div class="kpi-sub" id="kpiFleetSub">Across sites</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Field Visits Logged</div>
+        <div class="kpi-value" id="kpiVisits">0</div>
+        <div class="kpi-sub" id="kpiVisitsSub">Unique DCUs visited</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Critical / Action Flags</div>
+        <div class="kpi-value" id="kpiCritical" style="color:var(--fail);">0</div>
+        <div class="kpi-sub" id="kpiCriticalSub">Faults + mismatches</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Logged Poll Reach</div>
+        <div class="kpi-value" id="kpiReach">—</div>
+        <div class="kpi-sub" id="kpiReachSub">0–100 m close reach</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">433 MHz Avg Noise / SNR</div>
+        <div class="kpi-value" id="kpiRf">—</div>
+        <div class="kpi-sub" id="kpiRfSub">From TinySA/SDR logs</div>
+      </div>
+    </section>
+
+    <!-- Two-Column Visual Analytics -->
+    <div class="dash-two-col">
+      <!-- Site Health Breakdown -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Site Coverage &amp; Health Breakdown</h2>
+            <p class="card-subtitle">Catalog baseline status + completed field diagnostic visits per site.</p>
+          </div>
+        </div>
+        <div id="siteBreakdownBox" class="table-wrap"></div>
+      </div>
+
+      <!-- Polar Sector & Distance Reach -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">433 MHz Sector Polar &amp; Distance Reach</h2>
+            <p class="card-subtitle">Aggregated from logged meter polls across filtered DCUs.</p>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 185px 1fr; gap:12px; align-items:center;">
+          <div id="polarChartBox" style="text-align:center;"></div>
+          <div id="dashDistanceBars" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fleet DCU Matrix -->
+    <section class="card" style="margin-top:14px;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Fleet DCU Status Matrix</h2>
+          <p class="card-subtitle">Combines Volta live catalog, install pole metadata, automatic name/IMEI checks, and latest field visit diagnosis.</p>
+        </div>
+        <span id="matrixCountBadge" class="badge badge-info">0 DCUs</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Site &amp; DCU</th>
+              <th>Portal Name &amp; IMEI</th>
+              <th>Pole / Meters</th>
+              <th>Module</th>
+              <th>Portal State</th>
+              <th>Latest Field Diagnosis</th>
+              <th>Reach / GPS &Delta;</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="fleetMatrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Submitted Diagnostic Visits Table -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Submitted Diagnostic Sessions Log</h2>
+          <p class="card-subtitle">Click any visit row to inspect full LED wizard states, mast survey, mounting audit, and meter polls.</p>
+        </div>
+        <span id="sessionsCountBadge" class="badge badge-neutral">0 visits</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date / Tech</th>
+              <th>Site &amp; DCU</th>
+              <th>Grid / Module</th>
+              <th>Backhaul / RSRP</th>
+              <th>Diagnosis Headline</th>
+              <th>Polls</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="sessionsLogBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Session Detail Modal -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal" style="max-width:700px;">
+      <div class="modal-header">
+        <h2 id="detailModalTitle">Diagnostic Session Details</h2>
+        <button type="button" id="closeDetailBtn" class="btn btn-sm">Close</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" id="closeDetailBtn2" class="btn btn-primary btn-sm">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheets Settings Modal -->
+  <div id="dashSyncModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dashSyncTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="dashSyncTitle">Connect Google Sheets Backend</h2>
+        <button type="button" id="closeDashSyncBtn" class="btn btn-sm">Close</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0; font-size:13px; color:var(--ink-secondary);">
+          Enter your deployed Google Apps Script Web App URL (ending in <code>/exec</code>). The dashboard fetches the <strong>Sessions</strong> and <strong>Polls</strong> tabs live via <code>?action=dashboard</code>.
+        </p>
+        <div class="field">
+          <label for="dashWebhookInput">Google Apps Script Web App URL</label>
+          <input type="url" id="dashWebhookInput" class="mono-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="saveDashWebhookBtn" class="btn btn-primary btn-sm">Save &amp; Load Live Sheet</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/dcu-catalog.js"></script>
+  <script src="./js/diagnostics-engine.js"></script>
+  <script src="./js/sheets-sync.js"></script>
+  <script src="./js/dashboard.js"></script>
+</body>
+</html>

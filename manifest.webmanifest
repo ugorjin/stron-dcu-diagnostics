@@ -1,0 +1,9 @@
+{
+  "name": "STRON STC18-A Field Diagnostics",
+  "short_name": "STRON Diag",
+  "description": "Offline-first STRON STC18-A DCU Field Diagnostic Tool and Fleet Dashboard.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1d2e",
+  "theme_color": "#0f1d2e"
+}

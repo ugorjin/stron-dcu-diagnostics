@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1d2e">
+  <meta name="description" content="Offline-ready field diagnostic tool for STRON STC18-A Data Concentrator Units across Nigerian mini-grid sites — with live site/DCU auto-population, module compatibility checks, LED wizard, RF poll logging, and Google Sheets sync.">
+  <title>STRON STC18-A Field Diagnostic Tool</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b57b7'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23fff'/%3E%3Cpath d='M9 23a10 10 0 0 1 0-14M23 9a10 10 0 0 1 0 14' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Sticky Application Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+            <circle cx="12" cy="12" r="2.2" fill="#ffffff"/>
+            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+            <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>STRON STC18-A Field Diagnostics</h1>
+          <div class="brand-sub">
+            <span>433 MHz LoRa-RF &amp; Backhaul Tool</span>
+            <span>·</span>
+            <span id="catalogMeta">Loading DCU catalog…</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <nav class="nav-switch" aria-label="Primary view">
+          <a href="./index.html" class="active">Field Tool</a>
+          <a href="./dashboard.html">Fleet Dashboard</a>
+        </nav>
+        <button type="button" id="syncStatusBtn" class="status-chip" title="Configure Google Sheets sync">
+          <span class="dot"></span>
+          <span id="syncStatusText">Offline Ready</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Multi-Session Bar -->
+  <div class="session-bar">
+    <div class="session-bar-inner">
+      <select id="sessionSelect" class="session-select" aria-label="Select diagnostic session"></select>
+      <span id="saveIndicator" class="save-indicator">● Saved</span>
+      <button type="button" id="newSessionBtn" class="btn btn-sm">+ New</button>
+      <button type="button" id="quickSyncBtn" class="btn btn-primary btn-sm">Sync Sheet</button>
+      <button type="button" id="deleteSessionBtn" class="btn btn-danger btn-sm" title="Delete current session">Delete</button>
+    </div>
+  </div>
+
+  <!-- 5-Tab Bar -->
+  <div class="tabs-wrap">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="setup" role="tab" aria-selected="true">1. Setup</button>
+      <button type="button" class="tab-btn" data-tab="mast" role="tab" aria-selected="false" id="tabBtnMast">2. Mast &amp; Backhaul</button>
+      <button type="button" class="tab-btn" data-tab="wizard" role="tab" aria-selected="false">3. LED &amp; RF Wizard</button>
+      <button type="button" class="tab-btn" data-tab="polls" role="tab" aria-selected="false">4. Poll &amp; RF Log <span class="tab-badge" id="pollCountBadge">0</span></button>
+      <button type="button" class="tab-btn" data-tab="report" role="tab" aria-selected="false">5. Ref &amp; Report</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- ==================== TAB 1: SETUP ==================== -->
+    <section id="panel-setup" class="tab-panel active" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Site &amp; DCU Selection</h2>
+            <p class="card-subtitle">Pick a site and DCU to auto-populate IMEI, portal label, module type, mount pole, and planned GPS.</p>
+          </div>
+          <span id="dcuSourceBadge" class="badge badge-neutral">Select DCU</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="siteSelect">Site</label>
+            <select id="siteSelect"></select>
+          </div>
+          <div class="field">
+            <label for="dcuSelect">DCU Being Worked On</label>
+            <select id="dcuSelect"></select>
+          </div>
+        </div>
+
+        <!-- Custom site input (shown when __CUSTOM__ selected) -->
+        <div id="customSiteRow" class="form-grid" style="display:none; margin-top:10px;">
+          <div class="field">
+            <label for="customSiteName">Custom Site Name</label>
+            <input type="text" id="customSiteName" placeholder="e.g., New Site Name">
+          </div>
+          <div class="field">
+            <label for="customSiteState">State</label>
+            <input type="text" id="customSiteState" placeholder="e.g., Nasarawa / Benue / Niger">
+          </div>
+        </div>
+
+        <!-- Auto-populated DCU Intel Box -->
+        <div id="dcuIntelBox" class="dcu-intel-box" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong id="intelTitle" style="font-size:13.5px;">DCU Profile</strong>
+            <div id="intelBadges" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+          </div>
+          <div class="dcu-intel-grid" id="intelGrid"></div>
+        </div>
+
+        <!-- Auto-inferred alerts from DCU name & fleet state -->
+        <div id="nameAlertsBox"></div>
+
+        <div class="form-grid" style="margin-top:14px;">
+          <div class="field">
+            <label for="dcuNameInput">DCU Name / Portal Label <span class="field-hint" style="margin:0;">Auto-parses module</span></label>
+            <input type="text" id="dcuNameInput" class="mono-input" placeholder="e.g., TSG-2G-809229, EC600-68707, stron-4G">
+          </div>
+          <div class="field">
+            <label for="imeiInput">Concentrator No / IMEI</label>
+            <input type="text" id="imeiInput" class="mono-input" placeholder="e.g., 0862090059596559">
+          </div>
+          <div class="field">
+            <label for="mountPoleInput">Mount Pole ID</label>
+            <input type="text" id="mountPoleInput" class="mono-input" placeholder="e.g., PPL/UDN/293">
+          </div>
+          <div class="field">
+            <label for="dateTimeInput">Visit Date &amp; Time</label>
+            <input type="datetime-local" id="dateTimeInput">
+          </div>
+          <div class="field">
+            <label for="techNameInput">Technician / Engineer Name</label>
+            <input type="text" id="techNameInput" placeholder="Full name">
+          </div>
+          <div class="field">
+            <label for="gridPowerSelect">Mini-Grid / Feeder Power During Visit</label>
+            <select id="gridPowerSelect">
+              <option value="ON_NORMAL">ON — Normal AC (210–250 V)</option>
+              <option value="LOW_VOLTAGE">ON — Low / Sagging Voltage (&lt;180 V)</option>
+              <option value="OFF">OFF — Site Power Cut / Outage</option>
+              <option value="INVERTER_ONLY">Inverter / Battery Only</option>
+              <option value="UNKNOWN">Not Checked</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="supplyHoursInput">Observed Site Supply Schedule (optional)</label>
+            <input type="text" id="supplyHoursInput" placeholder="e.g., 08:00–22:00 WAT daily, or 24/7 (helps isolate site-wide power drops)">
+          </div>
+        </div>
+      </div>
+
+      <!-- GPS Coordinates Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">DCU Pole GPS Coordinates</h2>
+            <p class="card-subtitle">Capture actual pole coordinates on site to replace estimated centroids and verify against planned pole.</p>
+          </div>
+          <span id="gpsDeltaBadge" class="badge badge-neutral">No GPS yet</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="latInput">Actual Latitude</label>
+            <input type="text" id="latInput" class="mono-input" placeholder="e.g., 8.287785">
+          </div>
+          <div class="field">
+            <label for="lngInput">Actual Longitude</label>
+            <input type="text" id="lngInput" class="mono-input" placeholder="e.g., 7.983734">
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button type="button" id="captureGpsBtn" class="btn btn-primary btn-sm">Capture Pole GPS</button>
+          <button type="button" id="usePlannedGpsBtn" class="btn btn-sm">Copy Planned Pole GPS</button>
+          <a id="openMapsLink" href="#" target="_blank" rel="noopener" class="btn btn-sm" style="display:none;">Open in Google Maps</a>
+        </div>
+      </div>
+
+      <!-- Cellular / Backhaul Module & PCB Inspection -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Backhaul Module &amp; J2 Shield Inspection</h2>
+            <p class="card-subtitle">Auto-inferred from DCU Name. Confirm exact laser-etched chip ID on the silver shield can inside J2 bay.</p>
+          </div>
+          <span id="moduleVerdictBadge" class="badge badge-warn">Check Shield</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="moduleTypeSelect">Backhaul Module Type</label>
+            <select id="moduleTypeSelect">
+              <option value="EC600U-EU">EC600U-EU (4G LTE + 2G Fallback — Best)</option>
+              <option value="EC600M-EU">EC600M-EU (4G Cat 1 bis ONLY — NO 2G!)</option>
+              <option value="EC600U-CN">EC600U-CN / N-CN (China — No B7/B20/B28)</option>
+              <option value="EC600-Unverified">EC600-xxxxx (Verify Shield Can)</option>
+              <option value="stron-4G">stron-4G (Generic Label — Verify Shield)</option>
+              <option value="TSG-2G">TSG-2G (SIM800 / M26 — 2G GPRS Only)</option>
+              <option value="Ethernet">Ethernet (RJ45 Plug-In / Starlink)</option>
+              <option value="Unknown">Unknown / Not Yet Inspected</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="simCarrierSelect">Installed SIM Carrier</label>
+            <select id="simCarrierSelect">
+              <option value="MTN">MTN</option>
+              <option value="Airtel">Airtel</option>
+              <option value="Glo">Glo</option>
+              <option value="9mobile">9mobile</option>
+              <option value="Starlink/ETH">None (Ethernet / Starlink)</option>
+              <option value="Unknown">Unknown</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="chipTextInput">Laser-Etched Chip ID / PCB Silk-Screen (from J2 Silver Shield Can)</label>
+            <input type="text" id="chipTextInput" class="mono-input" placeholder="e.g., Quectel EC600U-EU, EC600M-EU, EC600U-CN, SIM800C, or Ethernet RJ45">
+          </div>
+        </div>
+
+        <div id="moduleSummaryAlert" class="alert alert-info" style="margin-top:10px;"></div>
+
+        <!-- Inline SVG STC18-A-V2.0 PCB & Safety Inspection Guide -->
+        <div class="pcb-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <strong style="font-size:12px;">STC18-A-V2.0 Hardware Layout &amp; Safety Guide</strong>
+            <span class="badge badge-fail">SAFETY: Cut 230V AC &amp; wait &ge;60s (400V caps)</span>
+          </div>
+          <svg viewBox="0 0 640 215" role="img" aria-label="STRON STC18-A-V2.0 internal board layout showing N-Female bulkhead, RG316 pigtail, 433 MHz daughterboard, J2 modem header, and 400V capacitors">
+            <!-- Outer Enclosure -->
+            <rect x="8" y="24" width="624" height="182" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+            <!-- N-Female Bulkhead on Top -->
+            <rect x="468" y="4" width="38" height="22" rx="3" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>
+            <text x="514" y="18" font-size="11" font-weight="700" fill="#78350f">N-Female Bulkhead (Hand-tight ONLY!)</text>
+            <!-- Mainboard PCB -->
+            <rect x="26" y="42" width="390" height="148" rx="6" fill="#0f5132" stroke="#0a3622" stroke-width="1.5"/>
+            <text x="36" y="60" font-size="11" font-weight="700" fill="#d1fae5">STC18-A-V2.0 MAINBOARD</text>
+            <!-- 400V Primary Capacitors -->
+            <circle cx="72" cy="112" r="20" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+            <circle cx="118" cy="112" r="20" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+            <text x="48" y="148" font-size="10" font-weight="700" fill="#fecaca">2x 400V Caps</text>
+            <text x="46" y="161" font-size="9.5" fill="#fde68a">Wait 60s after AC OFF</text>
+            <!-- Yellow Transformer -->
+            <rect x="155" y="88" width="44" height="46" rx="4" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+            <text x="163" y="115" font-size="9.5" font-weight="700" fill="#422006">SMPS</text>
+            <!-- 5 Panel LEDs -->
+            <rect x="155" y="152" width="160" height="24" rx="4" fill="#0f172a"/>
+            <circle cx="172" cy="164" r="5" fill="#f4b400"/>
+            <circle cx="202" cy="164" r="5" fill="#1976d2"/>
+            <circle cx="232" cy="164" r="5" fill="#16a34a"/>
+            <circle cx="262" cy="164" r="5" fill="#22c55e"/>
+            <circle cx="292" cy="164" r="5" fill="#ef4444"/>
+            <text x="160" y="185" font-size="8.5" fill="#d1fae5">PWR · DATA · ON · GPRS · RF</text>
+            <!-- Unshielded 433 MHz Daughterboard -->
+            <rect x="328" y="54" width="76" height="118" rx="4" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+            <text x="335" y="72" font-size="9.5" font-weight="700" fill="#ffffff">433 MHz RF</text>
+            <text x="335" y="84" font-size="8.5" fill="#dcfce7">(Unshielded)</text>
+            <!-- Gold SMA ANT Port -->
+            <circle cx="388" cy="108" r="9" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.5"/>
+            <text x="342" y="112" font-size="9" font-weight="700" fill="#fef08a">SMA ANT</text>
+            <!-- RG316 Translucent Pigtail -->
+            <path d="M 487 26 C 487 72, 435 108, 397 108" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-dasharray="6,3"/>
+            <text x="419" y="56" font-size="9.5" font-weight="700" fill="#92400e">RG316 Pigtail</text>
+            <text x="419" y="68" font-size="8.5" fill="#78350f">0Ω ctr/shd · OL c-s</text>
+            <!-- J2 Transparent Plug-in Modem Bay -->
+            <rect x="434" y="82" width="182" height="108" rx="6" fill="#e2e8f0" stroke="#0b57b7" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="444" y="99" font-size="10" font-weight="700" fill="#0b57b7">J2 Plug-In Modem Bay (12-pin)</text>
+            <!-- Silver EMI Shield Can -->
+            <rect x="460" y="110" width="126" height="52" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <text x="470" y="131" font-size="10.5" font-weight="700" fill="#0f172a">EC600U-EU / M / CN</text>
+            <text x="476" y="146" font-size="9" fill="#334155">Read laser-etched ID</text>
+            <text x="448" y="179" font-size="8.5" fill="#334155">Check U.FL vs SMA 4G port or RJ45</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 433 MHz Physical Mounting Checklist -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">433 MHz Antenna &amp; Physical Mounting Audit</h2>
+            <p class="card-subtitle">Concrete rebar &amp; AC service-drop nests cost 10–15 dB. Recovering margin at the DCU helps both directions.</p>
+          </div>
+        </div>
+        <div class="form-grid-3" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="antennaLengthSelect">433 MHz Antenna Fitted</label>
+            <select id="antennaLengthSelect">
+              <option value="44cm">44 cm Fiberglass / Stock (~2.5–3 dBi)</option>
+              <option value="80cm">80 cm Fiberglass Collinear (~5.8 dBi)</option>
+              <option value="yagi">Directional 5-el Yagi (8–10 dBi)</option>
+              <option value="stock_rod">Stock ~43 cm Whip directly on DCU</option>
+              <option value="wrong_band">WRONG BAND (Short GPRS / Wi-Fi stub!)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="coaxTypeSelect">433 MHz Coax Feeder</label>
+            <select id="coaxTypeSelect">
+              <option value="Direct">Direct to DCU N-Female (No Jumper)</option>
+              <option value="LMR-240">LMR-240 / CFD-240 (50Ω — Standard)</option>
+              <option value="RG58">RG58/U (High loss &gt;2m)</option>
+              <option value="RG6_75ohm">RG6 75Ω TV Coax (WRONG!)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="coaxLengthInput">Coax Length (m)</label>
+            <input type="number" id="coaxLengthInput" step="0.5" min="0" max="30" placeholder="e.g., 2.0">
+          </div>
+        </div>
+
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" id="chkStandoff">
+            <span><strong>40–50 cm Standoff Bracket Installed</strong><small>Clears reinforced concrete pole rebar (+10–15 dB recovery).</small></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="chkClearNest">
+            <span><strong>Clear of Meter Boxes &amp; AC Cable Nest</strong><small>Antenna &ge;1.0–1.5 m below live conductors, out of service-drop coils.</small></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="chkExt4g">
+            <span><strong>External 4G Antenna / Yagi Fitted</strong><small>Outdoor 698–2700 MHz antenna spaced &ge;0.5–1 m from 433 MHz.</small></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="chkArrestor">
+            <span><strong>90V GDT Arrestor + Weatherproofing</strong><small>Bonded &ge;6 mm² copper to earth + 3-layer tape wrap.</small></span>
+          </label>
+        </div>
+
+        <div class="field" style="margin-top:12px;">
+          <label for="fieldNotesInput">Site / Hardware Observation Notes</label>
+          <textarea id="fieldNotesInput" placeholder="e.g., RG316 pigtail continuity tested 0Ω, antenna moved 1.2m below meter box, meter box facing away from DCU…"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MAST & BACKHAUL ==================== -->
+    <section id="panel-mast" class="tab-panel" role="tabpanel">
+      <!-- Cellular Mode -->
+      <div id="cellularBackhaulBox">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Pole Cellular Mast Survey (Android + NetMonster)</h2>
+              <p class="card-subtitle">Measure right at the DCU pole to test cellular coverage against the installed modem module.</p>
+            </div>
+            <span id="signalQualityBadge" class="badge badge-warn">Marginal</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="mastCarrierSelect">Tested Carrier at Pole</label>
+              <select id="mastCarrierSelect">
+                <option value="MTN">MTN</option>
+                <option value="Airtel">Airtel</option>
+                <option value="Glo">Glo</option>
+                <option value="9mobile">9mobile</option>
+              </select>
+              <div id="carrierBandHint" class="field-hint"></div>
+            </div>
+            <div class="field">
+              <label for="mastTechSelect">Observed Network Technology</label>
+              <select id="mastTechSelect">
+                <option value="4G LTE">4G LTE</option>
+                <option value="3G UMTS Only">3G UMTS Only</option>
+                <option value="2G GSM/EDGE Only">2G GSM/EDGE Only</option>
+                <option value="No Signal">No Signal</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:12px;">
+            <label>Observed Bands (Tap all bands visible in NetMonster)</label>
+            <div id="bandPills" class="pill-group"></div>
+          </div>
+
+          <div class="field" style="margin-top:14px;">
+            <div class="slider-header">
+              <label for="rsrpSlider" style="margin:0;">Signal Strength (4G RSRP / 2G RxLev)</label>
+              <span id="rsrpReadout" class="rsrp-readout">-100 dBm</span>
+            </div>
+            <input type="range" id="rsrpSlider" min="-130" max="-60" step="1" value="-100">
+            <div class="slider-scale">
+              <span>-130 (Dead)</span>
+              <span>-112 (Fail)</span>
+              <span>-95 (Pass)</span>
+              <span>-60 (Strong)</span>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top:12px;">
+            <div class="field">
+              <label for="sinrInput">4G SINR (dB, optional)</label>
+              <input type="number" id="sinrInput" step="0.5" placeholder="e.g., 6.5 (Pass &gt; 5, Fail &lt; 0)">
+            </div>
+            <div class="field">
+              <label for="bearingInput">Mast Compass Bearing (optional)</label>
+              <input type="text" id="bearingInput" placeholder="e.g., 210° SW (for aiming 4G Yagi)">
+            </div>
+          </div>
+
+          <label class="check-item" style="margin-top:12px;">
+            <input type="checkbox" id="chkDrops2g3g">
+            <span><strong>Phone drops from 4G to 2G/3G during congestion or power cuts</strong><small>Critical check for EC600M-EU (4G-only) modules which lock offline when 4G disappears.</small></span>
+          </label>
+        </div>
+
+        <!-- Live Module-vs-Mast Compatibility Engine -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Module-vs-Mast Compatibility Engine</h2>
+              <p class="card-subtitle">Live cross-check of selected module (<strong id="compatModuleName">—</strong>) against pole mast measurements.</p>
+            </div>
+            <span id="compatVerdictBadge" class="badge badge-warn">Evaluating</span>
+          </div>
+          <div id="compatResultBox"></div>
+        </div>
+      </div>
+
+      <!-- Ethernet / Starlink / MiFi Mode (shown automatically when moduleType === 'Ethernet') -->
+      <div id="ethernetBackhaulBox" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Ethernet / Starlink / MiFi Troubleshooter</h2>
+              <p class="card-subtitle">Active because Backhaul Module is set to <strong>Ethernet (RJ45)</strong>. Isolates why a DCU works on Starlink but fails on MiFi.</p>
+            </div>
+            <span id="ethVerdictBadge" class="badge badge-warn">Check Steps</span>
+          </div>
+
+          <div class="check-list">
+            <label class="check-item">
+              <input type="checkbox" id="ethStarlinkOk">
+              <span><strong>DCU Works Direct on Starlink Ethernet</strong><small>Confirms RJ45 daughterboard &amp; AMI server settings are healthy.</small></span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="ethLaptopOk">
+              <span><strong>Laptop Gets Live Internet on Same Cable</strong><small>Verifies active DHCP lease, gateway ping, and DNS.</small></span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="ethSubnetMatched">
+              <span><strong>Router/MiFi LAN Subnet Set to 192.168.1.1</strong><small>Fixes Starlink static-IP trap (MiFis default to 192.168.8.1 or 0.1).</small></span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="ethLanOnly">
+              <span><strong>RJ45 Port Forced to LAN Only + DHCP ON</strong><small>Prevents MiFi WAN/Auto port detection failure.</small></span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="ethSwitch">
+              <span><strong>Tested Unmanaged 5-Port 10/100 Switch Inline</strong><small>Resolves 10/100 Mbps auto-negotiation mismatch between DCU &amp; MiFi.</small></span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="ethAcPower">
+              <span><strong>MiFi / Client Bridge on Continuous AC Power</strong><small>Prevents battery sleep from powering down the Ethernet port.</small></span>
+            </label>
+          </div>
+
+          <div id="ethDiagnosisBox" style="margin-top:12px;"></div>
+
+          <div class="alert alert-info" style="margin-top:12px;">
+            <div class="alert-title">Recommended Starlink Wi-Fi-to-Ethernet Client Bridges</div>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li><strong>Outdoor poles (30–300+ m):</strong> TP-Link <code>CPE210</code> (2.4 GHz, Client Mode, 24V PoE) or <code>CPE510</code> / MikroTik <code>SXTsq Lite5</code> (5 GHz LOS).</li>
+              <li><strong>Inside non-metallic IP65 box (&lt;25 m):</strong> TP-Link <code>TL-WR802N</code>, <code>TL-WR902AC</code>, <code>TL-WR840N</code>, <code>TL-WA855RE</code>, or GL.iNet <code>Mango</code>.</li>
+              <li><strong>Rule:</strong> Split Starlink 2.4 GHz &amp; 5 GHz SSIDs; use transparent <strong>Client Mode</strong> so the DCU receives a <code>192.168.1.x</code> IP directly from Starlink.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: LED & RF WIZARD ==================== -->
+    <section id="panel-wizard" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">STC18-A 5-Step LED &amp; RF Isolation Wizard</h2>
+            <p class="card-subtitle">Normal poll sequence (3–8 s): <span class="led-dot led-green"></span>Gprs RX &rarr; <span class="led-dot led-green"></span>RF OK &rarr; <span class="led-dot led-blue"></span>Data &rarr; <span class="led-dot led-red"></span>Gprs TX</p>
+          </div>
+          <button type="button" id="resetWizardBtn" class="btn btn-sm">Reset Wizard</button>
+        </div>
+
+        <!-- Step 1: Power LED -->
+        <div class="wizard-step" id="wizStep1">
+          <div class="wizard-q"><span class="step-num">1</span> Power LED (Leftmost) &amp; GPRS Box Power</div>
+          <div class="choice-grid">
+            <button type="button" class="choice-btn" data-wiz="powerLed" data-val="steady_yellow">
+              <span class="led-dot led-yellow"></span>Steady Yellow
+              <small>Healthy 160–300 V AC input</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="powerLed" data-val="dim">
+              <span class="led-dot led-yellow"></span>Dims / Flickers on TX
+              <small>Low voltage or PSU cap sag</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="powerLed" data-val="off">
+              <span class="led-dot led-off"></span>Completely OFF
+              <small>No AC feed, tripped MCB, or dead PSU</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: GPRS Box & ON-line LED -->
+        <div class="wizard-step" id="wizStep2" style="display:none;">
+          <div class="wizard-q"><span class="step-num">2</span> ON-line LED (3rd) &amp; GPRS Box Comm LED</div>
+          <div class="choice-grid">
+            <button type="button" class="choice-btn" data-wiz="onlineLed" data-val="steady_green">
+              <span class="led-dot led-green"></span>ON-line Steady Green (~1 blink/s GPRS)
+              <small>Connected cleanly to AMI server</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="onlineLed" data-val="off_flicker">
+              <span class="led-dot led-off"></span>ON-line OFF / Flickering (Rapid GPRS)
+              <small>Cellular attach failure, SIM/data, or Ethernet fault</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Gprs RX on Manual Read -->
+        <div class="wizard-step" id="wizStep3" style="display:none;">
+          <div class="wizard-q"><span class="step-num">3</span> Trigger Manual Read from Volta/STRON — Watch Gprs LED (4th)</div>
+          <div class="choice-grid">
+            <button type="button" class="choice-btn" data-wiz="gprsRx" data-val="flashes_green">
+              <span class="led-dot led-green"></span>Flashes Green (Command RX)
+              <small>Server command reached the DCU</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="gprsRx" data-val="no_flash">
+              <span class="led-dot led-off"></span>No Green Flash at All
+              <small>Zombie TCP session or wrong concentrator binding</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 4: RF LED -->
+        <div class="wizard-step" id="wizStep4" style="display:none;">
+          <div class="wizard-q"><span class="step-num">4</span> Immediately After Gprs Green — Watch RF LED (5th, Rightmost)</div>
+          <div class="choice-grid">
+            <button type="button" class="choice-btn" data-wiz="rfLed" data-val="flashes_green">
+              <span class="led-dot led-green"></span>Flashes Green (1x)
+              <small>433 MHz meter RF exchange SUCCEEDED</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="rfLed" data-val="flashes_red">
+              <span class="led-dot led-red"></span>Flashes RED (1x)
+              <small>433 MHz RF exchange FAILED (no meter answer)</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="rfLed" data-val="no_flash">
+              <span class="led-dot led-off"></span>No RF Flash at All
+              <small>Frozen RF stage or unbound meter table</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 5: Data / Gprs TX & Portal Outcome -->
+        <div class="wizard-step" id="wizStep5" style="display:none;">
+          <div class="wizard-q"><span class="step-num">5</span> Data Blue &rarr; Gprs Red (TX) &rarr; Portal Result</div>
+          <div class="choice-grid">
+            <button type="button" class="choice-btn" data-wiz="portalOut" data-val="success">
+              <span class="led-dot led-blue"></span><span class="led-dot led-red"></span>Data Blue &rarr; Gprs Red &rarr; Portal OK
+              <small>End-to-end poll confirmed</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="portalOut" data-val="timeout_uncleared">
+              <span class="led-dot led-red"></span>Portal Timed Out / Uncleared
+              <small>RF answered at pole, but backhaul reply lagged or dropped</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synthesized Final Action Plan -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Integrated Engineering Diagnosis &amp; Action Plan</h2>
+            <p class="card-subtitle">Combines Grid Power + LED Wizard + Backhaul Compatibility + 433 MHz Mounting + Poll Reach.</p>
+          </div>
+          <span id="finalSevBadge" class="badge badge-info">Pending</span>
+        </div>
+        <div id="finalDiagnosisBox"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: POLL & RF LOG ==================== -->
+    <section id="panel-polls" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Log Meter Poll &amp; 433 MHz RF Measurement</h2>
+            <p class="card-subtitle">Test meters across distance rings and compass sectors (start with 0–100 m LOS first).</p>
+          </div>
+          <span id="liveSnrBadge" class="badge badge-neutral">SNR: —</span>
+        </div>
+
+        <form id="pollForm">
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="pollMeterInput">Meter Number</label>
+              <input type="text" id="pollMeterInput" class="mono-input" placeholder="e.g., 58105425076" required>
+            </div>
+            <div class="field">
+              <label for="pollDistSelect">Distance from DCU</label>
+              <select id="pollDistSelect">
+                <option value="0-100m">0–100 m (Close)</option>
+                <option value="100-200m">100–200 m (Mid)</option>
+                <option value="200-300m">200–300 m (Edge)</option>
+                <option value="300m+">300 m+ (Far)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pollSectorSelect">Compass Sector</label>
+              <select id="pollSectorSelect">
+                <option value="N">N</option>
+                <option value="NE">NE</option>
+                <option value="E">E</option>
+                <option value="SE">SE</option>
+                <option value="S">S</option>
+                <option value="SW">SW</option>
+                <option value="W">W</option>
+                <option value="NW">NW</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pollLedSelect">Observed LED Sequence</label>
+              <select id="pollLedSelect">
+                <option value="Gprs Grn -> RF Grn -> Data Blu -> Gprs Red">Full Healthy (Gprs Grn &rarr; RF Grn &rarr; TX)</option>
+                <option value="Gprs Grn -> RF Red">Gprs Grn &rarr; RF Red (No Meter Answer)</option>
+                <option value="Gprs Grn -> RF Grn -> Timeout">RF Grn &rarr; Portal Timeout</option>
+                <option value="CIU Wake -> RF Grn OK">Woke After CIU Burst &rarr; RF Grn</option>
+                <option value="No Gprs Flash">No Gprs Flash</option>
+                <option value="Not Observed">Not Observed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pollResultSelect">Portal Outcome</label>
+              <select id="pollResultSelect">
+                <option value="Cleared / Success">Cleared / Success</option>
+                <option value="Uncleared / Timeout">Uncleared / Timeout</option>
+                <option value="Still Tamper">Still Tamper</option>
+                <option value="No Answer">No Answer</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pollNotesInput">Poll Notes (optional)</label>
+              <input type="text" id="pollNotesInput" placeholder="e.g., Rear of pole, CIU woken">
+            </div>
+            <div class="field">
+              <label for="pollNoiseInput">TinySA Noise Floor (dBm, opt.)</label>
+              <input type="number" id="pollNoiseInput" step="0.5" placeholder="e.g., -112 (Clean &le;-110)">
+            </div>
+            <div class="field">
+              <label for="pollPeakInput">Peak DCU Signal (dBm, opt.)</label>
+              <input type="number" id="pollPeakInput" step="0.5" placeholder="e.g., -92 (Strong &ge;-95)">
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary" style="width:100%;">+ Add Poll Log</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Live Reach Progress Bars -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Live Reach by Distance Band</h2>
+            <p class="card-subtitle" id="pollSummaryLine">No polls logged in this session yet.</p>
+          </div>
+        </div>
+        <div class="reach-bars" id="reachBarsBox"></div>
+      </div>
+
+      <!-- Logged Polls Table -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Logged Meter Polls</h2>
+          <button type="button" id="clearPollsBtn" class="btn btn-danger btn-sm">Clear Polls</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Meter</th>
+                <th>Dist / Sector</th>
+                <th>LED Sequence</th>
+                <th>Outcome</th>
+                <th>RF (Noise / Peak / SNR)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="pollsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: REF & REPORT ==================== -->
+    <section id="panel-report" class="tab-panel" role="tabpanel">
+      <!-- Sync & Export Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Sync to Dashboard &amp; Export Field Report</h2>
+            <p class="card-subtitle">Submit directly to your Google Sheet (queues automatically when offline) or share on WhatsApp.</p>
+          </div>
+          <span id="reportSyncBadge" class="badge badge-neutral">Local Only</span>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button type="button" id="submitSheetBtn" class="btn btn-pass">Submit Session to Google Sheet</button>
+          <button type="button" id="copyWhatsAppBtn" class="btn btn-primary">Copy WhatsApp Report</button>
+          <button type="button" id="downloadCsvBtn" class="btn">Download CSV</button>
+          <button type="button" id="downloadJsonBtn" class="btn">Download JSON</button>
+          <button type="button" id="openSyncSettingsBtn" class="btn">Sheet Settings</button>
+        </div>
+
+        <div id="reportPreview" class="report-preview"></div>
+      </div>
+
+      <!-- Offline Field Reference Accordions -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Offline Technical Reference (STC18-A)</h2>
+        </div>
+
+        <details class="ref-acc" open>
+          <summary>1. STC18-A Front Panel LEDs &amp; GPRS Box Matrix</summary>
+          <div class="ref-body">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>LED (L &rarr; R)</th><th>Normal State</th><th>Fault Meaning</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>1. Power</strong></td><td>Steady Yellow (160–300 V AC)</td><td>Off = No AC / dead PSU; Dim on TX = voltage sag / weak caps</td></tr>
+                  <tr><td><strong>2. Data</strong></td><td>Flashes Blue (payload processing)</td><td>No flash after RF Green = internal framing hang</td></tr>
+                  <tr><td><strong>3. ON-line</strong></td><td>Steady Green (AMI connected)</td><td>Off / flickering = offline, cellular attach or Ethernet failure</td></tr>
+                  <tr><td><strong>4. Gprs</strong></td><td>Green = RX from server; Red = TX</td><td>No Green on manual read = zombie TCP or wrong binding</td></tr>
+                  <tr><td><strong>5. RF</strong></td><td>Flashes Green = 433 MHz OK</td><td><strong>Flashes RED = 433 MHz failed</strong> (choked pole / RG316 / sleeping meter)</td></tr>
+                  <tr><td><strong>GPRS Box</strong></td><td>Power Yellow; Comm ~1 blink/s</td><td>Continuous rapid green (&gt;2 min) = SIM / mast attach failure</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <details class="ref-acc">
+          <summary>2. Nigerian Carrier LTE &amp; GSM Bands</summary>
+          <div class="ref-body">
+            <ul style="margin:0; padding-left:18px;">
+              <li><strong>MTN:</strong> LTE B3 (1800), B7 (2600), B8 (900), <strong>B20 (800 rural)</strong>, <strong>B28 (700 rural)</strong>; GSM 900/1800.</li>
+              <li><strong>Airtel:</strong> LTE B1 (2100), B3 (1800), B7 (2600), B8 (900); GSM 900/1800.</li>
+              <li><strong>Glo:</strong> LTE B3 (1800), <strong>B28 (700 rural)</strong>; GSM 900/1800.</li>
+              <li><strong>9mobile:</strong> LTE B1 (2100), B3 (1800), B8 (900); GSM 900/1800.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="ref-acc">
+          <summary>3. Cellular Plug-In Module Compatibility Matrix</summary>
+          <div class="ref-body">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Module</th><th>Fallback</th><th>Rural Nigeria Verdict</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono"><strong>EC600U-EU</strong></td><td>4G + 2G</td><td><span class="badge badge-pass">Best Fit</span> Full B1/3/5/7/8/20/28 + GSM 900/1800</td></tr>
+                  <tr><td class="mono"><strong>EC600M-EU</strong></td><td>4G ONLY</td><td><span class="badge badge-fail">High Risk</span> Locks permanently offline if 4G drops</td></tr>
+                  <tr><td class="mono"><strong>EC600U-CN</strong></td><td>4G CN + 2G</td><td><span class="badge badge-warn">Missing Low-Band</span> No B7, B20 (800), B28 (700)</td></tr>
+                  <tr><td class="mono"><strong>TSG-2G</strong></td><td>2G Only</td><td><span class="badge badge-warn">Slow</span> 1–4 s+ latency, timeouts, queue saturation</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <details class="ref-acc">
+          <summary>4. 433 MHz Antenna, LMR-240, GDT Arrestor &amp; TinySA Thresholds</summary>
+          <div class="ref-body">
+            <ul style="margin:0; padding-left:18px;">
+              <li><strong>Antenna Physics (&lambda; &approx; 69.3 cm):</strong> 44 cm omni = ~2.5–3.0 dBi; <strong>80 cm collinear = ~5.5–5.8 dBi</strong> (pole sweet spot); 5-element Yagi (8–10 dBi) for linear feeder roads. Avoid 470/868/915 MHz or Wi-Fi antennas.</li>
+              <li><strong>Pole Hardware:</strong> 40–50 cm galvanized standoff (&ge;1.0–1.5 m below live lines), 50&Omega; <strong>LMR-240</strong> (~0.17 dB/m at 433 MHz), <code>N-Male to N-Female</code> jumper + 90V GDT arrestor (&ge;6 mm² earth). Hand-tighten N connectors only!</li>
+              <li><strong>TinySA Ultra+ Settings:</strong> Center <code>433.92 MHz</code>, Span <code>3–4 MHz</code>, RBW <code>10–30 kHz</code>, LNA ON, Max Hold. <strong>Never cable directly to DCU TX port!</strong></li>
+              <li><strong>RF Thresholds:</strong> Clean noise floor &le;<code>-110 dBm</code> (interference &ge;<code>-95 dBm</code>). Strong DCU peak &ge;<code>-95 dBm</code> (&ge;15 dB SNR); cliff edge <code>-105 to -115 dBm</code>.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="ref-acc">
+          <summary>5. Bench Continuity &amp; High-Voltage Safety Protocol</summary>
+          <div class="ref-body">
+            <ol style="margin:0; padding-left:18px;">
+              <li>Disconnect 230 V AC and <strong>wait &ge;60 seconds</strong> before touching PCB (two 400 V primary capacitors retain charge).</li>
+              <li>Internal RG316 pigtail continuity (outer N-Female bulkhead to PCB gold SMA <code>ANT</code>): Center-to-Center = <code>0 &Omega;</code>; Shield-to-Shield = <code>0 &Omega;</code>; Center-to-Shield = <code>OL</code> (open).</li>
+              <li>Always hold the bulkhead hex nut when unscrewing external coax so the internal RG316 joint never twists or breaks.</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Google Sheets Sync Settings Modal -->
+  <div id="syncModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="syncModalTitle">Google Sheets Dashboard Sync Settings</h2>
+        <button type="button" id="closeSyncModalBtn" class="btn btn-sm">Close</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0; font-size:13px; color:var(--ink-secondary);">
+          Paste your deployed Google Apps Script Web App URL (ending in <code>/exec</code>). Field sessions will sync directly into your Google Sheet and appear live on the <a href="./dashboard.html">Fleet Dashboard</a>.
+        </p>
+        <div class="field">
+          <label for="webhookUrlInput">Google Apps Script Web App URL</label>
+          <input type="url" id="webhookUrlInput" class="mono-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+        </div>
+        <label class="check-item" style="margin-top:10px;">
+          <input type="checkbox" id="autoSyncChk" checked>
+          <span><strong>Auto-flush queued sessions when back online</strong><small>Ideal for rural poles with weak signal.</small></span>
+        </label>
+        <div id="queueSummaryBox" class="alert alert-info" style="margin-top:12px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="copyTechLinkBtn" class="btn btn-sm">Copy Pre-Configured Tech Link</button>
+        <button type="button" id="flushQueueBtn" class="btn btn-sm">Flush Queue Now</button>
+        <button type="button" id="saveSyncSettingsBtn" class="btn btn-primary btn-sm">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/dcu-catalog.js"></script>
+  <script src="./js/diagnostics-engine.js"></script>
+  <script src="./js/sheets-sync.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
