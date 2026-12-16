@@ -526,80 +526,129 @@
           </div>
         </div>
 
-        <!-- Step 2: Plug-in SIM/Modem Module (Left=Mode, Right=Net) & Front Panel ON-line LED -->
+        <!-- Step 2: Plug-in Comm Module Bay LEDs (auto-switches Cellular Net/Data vs Ethernet Mode/Net) & Front Panel ON-line -->
         <div class="wizard-step" id="wizStep2" style="display:none;">
-          <div class="wizard-q"><span class="step-num">2</span> Check the 2 SIM-Bay Lights &amp; the Front Panel <code>ON-line</code> Light</div>
+          <div class="wizard-q"><span class="step-num">2</span> Check the 2 Bay Lights (inside clear cover) &amp; Front Panel <code>ON-line</code> (3rd)</div>
 
-          <!-- Visual Position Guide (since Mode/Net labels are not on the outer cover) -->
-          <div class="led-loc-map">
-            <div class="led-loc-box">
-              <div class="led-loc-title">Inside Clear SIM Bay (no text outside)</div>
-              <div class="led-loc-row">
-                <span class="led-loc-pill hl"><span class="led-dot led-green"></span>LEFT = Mode (4G)</span>
-                <span class="led-loc-pill hl"><span class="led-dot led-green"></span>RIGHT = Net (Signal)</span>
+          <!-- CELLULAR (4G / 2G) BAY LIGHTS: LEFT = Net, RIGHT = Data -->
+          <div id="wiz2CellBay">
+            <div class="led-loc-map">
+              <div class="led-loc-box">
+                <div class="led-loc-title">4G / 2G SIM Bay (labels inside cover)</div>
+                <div class="led-loc-row">
+                  <span class="led-loc-pill hl"><span class="led-dot led-green"></span>LEFT = Net</span>
+                  <span class="led-loc-pill hl"><span class="led-dot led-blue"></span>RIGHT = Data</span>
+                </div>
+              </div>
+              <div class="led-loc-box">
+                <div class="led-loc-title">Front Panel (5 lights, left &rarr; right)</div>
+                <div class="led-loc-row">
+                  <span>1·Pwr</span>
+                  <span>2·Data</span>
+                  <span class="led-loc-pill hl"><span class="led-dot led-green"></span>3·ON-line</span>
+                  <span>4·Gprs</span>
+                  <span>5·RF</span>
+                </div>
               </div>
             </div>
-            <div class="led-loc-box">
-              <div class="led-loc-title">Front Panel (5 lights, left &rarr; right)</div>
-              <div class="led-loc-row">
-                <span>1·Pwr</span>
-                <span>2·Data</span>
-                <span class="led-loc-pill hl"><span class="led-dot led-green"></span>3·ON-line</span>
-                <span>4·Gprs</span>
-                <span>5·RF</span>
+
+            <div class="wizard-subgroup">
+              <div class="wizard-subhead">
+                <span>2A. SIM Bay — <strong>LEFT Light</strong> (<code>Net</code>: Mobile Network)</span>
+                <span class="badge badge-info">Pick 1</span>
+              </div>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="slow_blink">
+                  <span class="led-dot led-green"></span>Slow Blink (~1x / 1–2 s)
+                  <small>Attached to mobile network (normal)</small>
+                </button>
+                <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="rapid_stuck">
+                  <span class="led-dot led-green led-blink"></span>Rapid Blink (&gt;1 min)
+                  <small>Stuck searching — bad SIM, weak signal, or band mismatch</small>
+                </button>
+                <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="off">
+                  <span class="led-dot led-off"></span>OFF / Dead
+                  <small>Plug-in SIM module unpowered or loose</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="wizard-subgroup">
+              <div class="wizard-subhead">
+                <span>2B. SIM Bay — <strong>RIGHT Light</strong> (<code>Data</code>: Cellular Traffic)</span>
+                <span class="badge badge-info">Pick 1</span>
+              </div>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" data-wiz="bayRightLed" data-val="data_active">
+                  <span class="led-dot led-blue"></span>Flashing / Active
+                  <small>Sending or receiving cellular data packets</small>
+                </button>
+                <button type="button" class="choice-btn" data-wiz="bayRightLed" data-val="data_idle">
+                  <span class="led-dot led-off"></span>OFF / Idle
+                  <small>No active traffic (normal when idle; check data/APN if offline)</small>
+                </button>
               </div>
             </div>
           </div>
 
-          <!-- Subgroup 2A: Left LED (Mode) -->
-          <div class="wizard-subgroup">
-            <div class="wizard-subhead">
-              <span>2A. SIM Bay — <strong>LEFT Light</strong> (<code>Mode</code>: 4G vs 2G)</span>
-              <span class="badge badge-info">Pick 1</span>
+          <!-- ETHERNET BAY LIGHTS: LEFT = Mode, RIGHT = Net -->
+          <div id="wiz2EthBay" style="display:none;">
+            <div class="led-loc-map">
+              <div class="led-loc-box">
+                <div class="led-loc-title">Ethernet Module Bay (labels inside cover)</div>
+                <div class="led-loc-row">
+                  <span class="led-loc-pill hl"><span class="led-dot led-green"></span>LEFT = Mode</span>
+                  <span class="led-loc-pill hl"><span class="led-dot led-green"></span>RIGHT = Net</span>
+                </div>
+              </div>
+              <div class="led-loc-box">
+                <div class="led-loc-title">Front Panel (5 lights, left &rarr; right)</div>
+                <div class="led-loc-row">
+                  <span>1·Pwr</span>
+                  <span>2·Data</span>
+                  <span class="led-loc-pill hl"><span class="led-dot led-green"></span>3·ON-line</span>
+                  <span>4·Gprs</span>
+                  <span>5·RF</span>
+                </div>
+              </div>
             </div>
-            <div class="choice-grid">
-              <button type="button" class="choice-btn" data-wiz="modeLed" data-val="on_4g">
-                <span class="led-dot led-green"></span>ON (Solid)
-                <small>Locked on 4G LTE</small>
-              </button>
-              <button type="button" class="choice-btn" data-wiz="modeLed" data-val="off_2g_unreg">
-                <span class="led-dot led-off"></span>OFF
-                <small>On 2G fallback or not registered</small>
-              </button>
-              <button type="button" class="choice-btn" data-wiz="modeLed" data-val="na_eth">
-                <span class="led-dot led-blue"></span>N/A (Ethernet / 2G DCU)
-                <small>No 4G Mode light</small>
-              </button>
+
+            <div class="wizard-subgroup">
+              <div class="wizard-subhead">
+                <span>2A. Ethernet Bay — <strong>LEFT Light</strong> (<code>Mode</code>: Module Status)</span>
+                <span class="badge badge-info">Pick 1</span>
+              </div>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" data-wiz="modeLed" data-val="eth_mode_on">
+                  <span class="led-dot led-green"></span>ON / Blinking
+                  <small>Ethernet plug-in module powered &amp; active</small>
+                </button>
+                <button type="button" class="choice-btn" data-wiz="modeLed" data-val="eth_mode_off">
+                  <span class="led-dot led-off"></span>OFF / Dead
+                  <small>Plug-in Ethernet module unpowered or loose on J2</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="wizard-subgroup">
+              <div class="wizard-subhead">
+                <span>2B. Ethernet Bay — <strong>RIGHT Light</strong> (<code>Net</code>: LAN / Network Link)</span>
+                <span class="badge badge-info">Pick 1</span>
+              </div>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="eth_net_ok">
+                  <span class="led-dot led-green"></span>ON / Blinking
+                  <small>LAN link &amp; network connection active</small>
+                </button>
+                <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="eth_net_off">
+                  <span class="led-dot led-red led-blink"></span>OFF / No Link
+                  <small>Check RJ45 cable, 192.168.1.1 subnet, LAN-Only port, or 10/100 switch</small>
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Subgroup 2B: Right LED (Net) -->
-          <div class="wizard-subgroup">
-            <div class="wizard-subhead">
-              <span>2B. SIM Bay — <strong>RIGHT Light</strong> (<code>Net</code>: Mobile Network)</span>
-              <span class="badge badge-info">Pick 1</span>
-            </div>
-            <div class="choice-grid">
-              <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="slow_blink">
-                <span class="led-dot led-green"></span>Slow Blink (~1x / 1–2 s)
-                <small>Attached to cell network (normal)</small>
-              </button>
-              <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="rapid_stuck">
-                <span class="led-dot led-green led-blink"></span>Rapid Blink (&gt;1 min)
-                <small>Stuck searching — SIM / mast fault</small>
-              </button>
-              <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="off">
-                <span class="led-dot led-off"></span>OFF / Dead
-                <small>SIM module unpowered or loose</small>
-              </button>
-              <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="na_eth">
-                <span class="led-dot led-blue"></span>N/A (Ethernet DCU)
-                <small>Wired RJ45 module</small>
-              </button>
-            </div>
-          </div>
-
-          <!-- Subgroup 2C: Front Panel ON-line -->
+          <!-- Subgroup 2C: Front Panel ON-line (Shared for both Cellular & Ethernet) -->
           <div class="wizard-subgroup">
             <div class="wizard-subhead">
               <span>2C. Front Panel — <strong>3rd Light</strong> (<code>ON-line</code>: STRON Server)</span>
@@ -612,7 +661,7 @@
               </button>
               <button type="button" class="choice-btn" data-wiz="onlineLed" data-val="off_flicker">
                 <span class="led-dot led-red led-blink"></span>OFF / Flickering
-                <small>Offline (if Right <code>Net</code> blinks slow, check SIM data/APN)</small>
+                <small>Offline from STRON server</small>
               </button>
             </div>
           </div>
@@ -854,7 +903,7 @@
         </div>
 
         <details class="ref-acc" open>
-          <summary>1. STC18-A Front Panel LEDs &amp; Plug-In SIM/Modem Module (<code>Mode</code> / <code>Net</code>)</summary>
+          <summary>1. STC18-A Front Panel LEDs &amp; Plug-In Bay LEDs (4G: <code>Net</code>/<code>Data</code> · Ethernet: <code>Mode</code>/<code>Net</code>)</summary>
           <div class="ref-body">
             <div class="table-wrap">
               <table>
@@ -862,11 +911,13 @@
                 <tbody>
                   <tr><td><strong>1. Power</strong> (Front)</td><td>Steady Yellow (160–300 V AC)</td><td>Off = No AC / dead PSU; Dim on TX = voltage sag / weak caps</td></tr>
                   <tr><td><strong>2. Data</strong> (Front)</td><td>Flashes Blue (payload processing)</td><td>No flash after RF Green = internal framing hang</td></tr>
-                  <tr><td><strong>3. ON-line</strong> (Front)</td><td>Steady Green (AMI connected)</td><td>Off / flickering = offline from STRON server (check data/APN if <code>Net</code> blinks slow)</td></tr>
+                  <tr><td><strong>3. ON-line</strong> (Front)</td><td>Steady Green (AMI connected)</td><td>Off / flickering = offline from STRON server</td></tr>
                   <tr><td><strong>4. Gprs</strong> (Front)</td><td>Green = RX from server; Red = TX</td><td>No Green on manual read = zombie TCP or wrong binding</td></tr>
                   <tr><td><strong>5. RF</strong> (Front)</td><td>Flashes Green = 433 MHz OK</td><td><strong>Flashes RED = 433 MHz failed</strong> (choked pole / RG316 / sleeping meter)</td></tr>
-                  <tr><td><strong>Left LED — <code>Mode</code></strong> (SIM Bay)</td><td><strong>ON = Registered on 4G LTE</strong> (Quectel EC600)</td><td><strong>OFF = 2G fallback or not registered</strong> (text is inside cover; confirms 4G vs 2G)</td></tr>
-                  <tr><td><strong>Right LED — <code>Net</code></strong> (SIM Bay)</td><td>Slow blink (~1 blink/1–2 s); fast flicker on data</td><td>Stuck rapid blink (&gt;1 min) = searching / failed cell attach; Off = module unpowered/unseated</td></tr>
+                  <tr><td><strong>4G Bay — LEFT (<code>Net</code>)</strong></td><td>Slow blink (~1x / 1–2 s)</td><td>Stuck rapid blink (&gt;1 min) = searching / failed cell attach; Off = SIM module loose/dead</td></tr>
+                  <tr><td><strong>4G Bay — RIGHT (<code>Data</code>)</strong></td><td>Flashes during cellular traffic</td><td>Idle/off when quiet; if <code>Net</code> blinks slow &amp; <code>ON-line</code> stays OFF, check SIM data/APN</td></tr>
+                  <tr><td><strong>Ethernet Bay — LEFT (<code>Mode</code>)</strong></td><td>ON / Blinking (module active)</td><td>Off = plug-in Ethernet RJ45 module unpowered or loose on J2</td></tr>
+                  <tr><td><strong>Ethernet Bay — RIGHT (<code>Net</code>)</strong></td><td>ON / Blinking (LAN link active)</td><td>Off = no Ethernet link (check cable, <code>192.168.1.1</code> subnet, LAN-Only port, or 10/100 switch)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -983,9 +1034,9 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./js/dcu-catalog.js?v=4"></script>
-  <script src="./js/diagnostics-engine.js?v=4"></script>
-  <script src="./js/sheets-sync.js?v=4"></script>
-  <script src="./js/app.js?v=4"></script>
+  <script src="./js/dcu-catalog.js?v=5"></script>
+  <script src="./js/diagnostics-engine.js?v=5"></script>
+  <script src="./js/sheets-sync.js?v=5"></script>
+  <script src="./js/app.js?v=5"></script>
 </body>
 </html>

@@ -121,8 +121,9 @@
         backhaulVerdict: comp.verdict || '',
         powerLed: session.wizard?.powerLed || '',
         gprsBox: [
+          session.wizard?.modeLed ? `Mode:${session.wizard.modeLed}` : '',
           session.wizard?.gprsBox ? `Net:${session.wizard.gprsBox}` : '',
-          session.wizard?.modeLed ? `Mode:${session.wizard.modeLed}` : ''
+          session.wizard?.bayRightLed ? `Data:${session.wizard.bayRightLed}` : ''
         ].filter(Boolean).join(' | '),
         onlineLed: session.wizard?.onlineLed || '',
         gprsRx: session.wizard?.gprsRx || '',

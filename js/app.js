@@ -506,6 +506,10 @@
   function renderWizardTab() {
     const s = activeSession();
     const w = s.wizard;
+    const isEth = s.setup.moduleType === 'Ethernet';
+
+    if ($('wiz2CellBay')) $('wiz2CellBay').style.display = isEth ? 'none' : 'block';
+    if ($('wiz2EthBay')) $('wiz2EthBay').style.display = isEth ? 'block' : 'none';
 
     // Progressive step reveal
     $('wizStep1').style.display = 'block';
@@ -925,6 +929,7 @@
         if (k === 'powerLed' && s.wizard.powerLed !== 'steady_yellow') {
           s.wizard.modeLed = null;
           s.wizard.gprsBox = null;
+          s.wizard.bayRightLed = null;
           s.wizard.onlineLed = null;
           s.wizard.gprsRx = null;
           s.wizard.rfLed = null;
@@ -949,7 +954,7 @@
     });
 
     $('resetWizardBtn').addEventListener('click', () => {
-      activeSession().wizard = { powerLed: null, modeLed: null, gprsBox: null, onlineLed: null, gprsRx: null, rfLed: null, portalOut: null };
+      activeSession().wizard = { powerLed: null, modeLed: null, gprsBox: null, bayRightLed: null, onlineLed: null, gprsRx: null, rfLed: null, portalOut: null };
       persistState();
       renderWizardTab();
       renderReportTab();
