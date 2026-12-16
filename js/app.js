@@ -421,6 +421,8 @@
 
     // Update Tab 2 label to reflect Ethernet vs Cellular
     $('tabBtnMast').textContent = u.moduleType === 'Ethernet' ? '2. Ethernet / Starlink' : '2. Mast & Backhaul';
+    const mobMast = $('mobTabMast');
+    if (mobMast) mobMast.textContent = u.moduleType === 'Ethernet' ? 'Ethernet' : 'Mast';
   }
 
   function renderMastTab() {
@@ -433,8 +435,14 @@
       $('mastCarrierSelect').value = s.mast.carrier || 'MTN';
       $('carrierBandHint').textContent = Diag.CARRIER_BANDS[s.mast.carrier || 'MTN'] || '';
       $('mastTechSelect').value = s.mast.tech || '4G LTE';
-      $('rsrpSlider').value = s.mast.rsrp ?? -100;
-      $('rsrpReadout').textContent = `${s.mast.rsrp ?? -100} dBm`;
+      const rsrpVal = s.mast.rsrp ?? -100;
+      $('rsrpSlider').value = rsrpVal;
+      if ($('rsrpNumInput')) $('rsrpNumInput').value = rsrpVal;
+      if ($('rsrpMetricLabel')) {
+        $('rsrpMetricLabel').textContent =
+          s.mast.tech === '2G GSM/EDGE Only' ? '2G RxLev Signal Strength' : '4G RSRP Signal Strength';
+      }
+      $('rsrpReadout').textContent = `${rsrpVal} dBm`;
       $('sinrInput').value = s.mast.sinr ?? '';
       $('bearingInput').value = s.mast.bearing || '';
       $('chkDrops2g3g').checked = !!s.mast.dropsTo2g3g;
@@ -548,17 +556,27 @@
     const s = activeSession();
     const polls = s.polls || [];
     $('pollCountBadge').textContent = polls.length;
+    if ($('mobPollCountBadge')) $('mobPollCountBadge').textContent = polls.length;
 
     const bands = ['0-100m', '100-200m', '200-300m', '300m+'];
-    const totalOk = polls.filter((p) => p.result === 'Cleared / Success').length;
+    const totalReached = polls.filter((p) => Diag.isPollReached(p.result)).length;
+    const totalTamper = polls.filter((p) => p.result === 'Still Tamper').length;
+    const totalFail = polls.length - totalReached;
+    const pctAll = polls.length ? Math.round((totalReached / polls.length) * 100) : 0;
+
+    if ($('stTotalPolls')) $('stTotalPolls').textContent = polls.length;
+    if ($('stReachRate')) $('stReachRate').textContent = `${pctAll}%`;
+    if ($('stStillTamper')) $('stStillTamper').textContent = totalTamper;
+    if ($('stUncleared')) $('stUncleared').textContent = totalFail;
+
     $('pollSummaryLine').textContent = polls.length
-      ? `Overall: ${totalOk}/${polls.length} (${Math.round((totalOk / polls.length) * 100)}%) cleared across ${new Set(polls.map((p) => p.sector)).size} compass sector(s).`
+      ? `RF Reached: ${totalReached}/${polls.length} (${pctAll}%)${totalTamper ? ` incl. ${totalTamper} Still Tamper` : ''} across ${new Set(polls.map((p) => p.sector)).size} compass sector(s).`
       : 'No polls logged in this session yet.';
 
     $('reachBarsBox').innerHTML = bands
       .map((b) => {
         const sub = polls.filter((p) => p.dist === b);
-        const ok = sub.filter((p) => p.result === 'Cleared / Success').length;
+        const ok = sub.filter((p) => Diag.isPollReached(p.result)).length;
         const pct = sub.length ? Math.round((ok / sub.length) * 100) : 0;
         const cls = !sub.length ? '' : pct >= 75 ? '' : pct >= 45 ? 'warn' : 'fail';
         return `<div class="reach-item">
@@ -578,7 +596,12 @@
       .slice()
       .reverse()
       .map((p) => {
-        const ok = p.result === 'Cleared / Success';
+        const badgeCls =
+          p.result === 'Still Tamper'
+            ? 'badge-warn'
+            : Diag.isPollReached(p.result)
+            ? 'badge-pass'
+            : 'badge-fail';
         const rfText =
           p.noise || p.peak
             ? `${p.noise || '—'} / ${p.peak || '—'} dBm${p.snr ? ` (SNR ${p.snr} dB)` : ''}`
@@ -588,7 +611,7 @@
           <td class="mono"><strong>${escapeHtml(p.meter)}</strong>${p.notes ? `<div style="font-size:11px;color:var(--ink-muted);">${escapeHtml(p.notes)}</div>` : ''}</td>
           <td>${escapeHtml(p.dist)} · <strong>${escapeHtml(p.sector)}</strong></td>
           <td style="font-size:12px;">${escapeHtml(p.led)}</td>
-          <td><span class="badge ${ok ? 'badge-pass' : 'badge-fail'}">${escapeHtml(p.result)}</span></td>
+          <td><span class="badge ${badgeCls}">${escapeHtml(p.result)}</span></td>
           <td class="mono" style="font-size:11.5px;">${escapeHtml(rfText)}</td>
           <td><button type="button" class="btn btn-danger btn-sm" data-del-poll="${escapeHtml(p.id)}">✕</button></td>
         </tr>`;
@@ -614,13 +637,14 @@
 
   /* ---------- Event Wiring ---------- */
   function bindEvents() {
-    // Tab switching
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+    // Tab switching (syncs both desktop top bar and mobile bottom nav)
+    document.querySelectorAll('.tab-btn[data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach((b) => {
-          b.classList.toggle('active', b === btn);
-          b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+        document.querySelectorAll('.tab-btn[data-tab]').forEach((b) => {
+          const isAct = b.dataset.tab === target;
+          b.classList.toggle('active', isAct);
+          if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', isAct ? 'true' : 'false');
         });
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${target}`));
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -638,7 +662,6 @@
 
     $('newSessionBtn').addEventListener('click', () => {
       const s = createEmptySession();
-      // Carry forward tech name for convenience
       const prev = activeSession();
       if (prev && prev.setup.techName) s.setup.techName = prev.setup.techName;
       state.sessions.unshift(s);
@@ -834,12 +857,17 @@
       renderMastTab();
       renderWizardTab();
     });
-    $('rsrpSlider').addEventListener('input', (e) => {
-      activeSession().mast.rsrp = Number(e.target.value);
+    const syncRsrp = (rawVal) => {
+      const n = Math.max(-130, Math.min(-60, parseInt(rawVal, 10) || -100));
+      activeSession().mast.rsrp = n;
       persistState();
       renderMastTab();
       renderWizardTab();
-    });
+    };
+    $('rsrpSlider').addEventListener('input', (e) => syncRsrp(e.target.value));
+    if ($('rsrpNumInput')) {
+      $('rsrpNumInput').addEventListener('change', (e) => syncRsrp(e.target.value));
+    }
     $('sinrInput').addEventListener('input', (e) => {
       activeSession().mast.sinr = e.target.value;
       persistState();
@@ -887,30 +915,30 @@
     bindEth('ethSwitch', 'unmanagedSwitch');
     bindEth('ethAcPower', 'acPower');
 
-    // Tab 3 LED Wizard
+    // Tab 3 LED Wizard (tap active button again to toggle off)
     document.querySelectorAll('[data-wiz]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const s = activeSession();
         const k = btn.dataset.wiz;
         const v = btn.dataset.val;
-        s.wizard[k] = v;
-        // Clear downstream answers when upstream changes
-        if (k === 'powerLed' && v !== 'steady_yellow') {
+        s.wizard[k] = s.wizard[k] === v ? null : v;
+        if (k === 'powerLed' && s.wizard.powerLed !== 'steady_yellow') {
+          s.wizard.gprsBox = null;
           s.wizard.onlineLed = null;
           s.wizard.gprsRx = null;
           s.wizard.rfLed = null;
           s.wizard.portalOut = null;
         }
-        if (k === 'onlineLed' && v !== 'steady_green') {
+        if (k === 'onlineLed' && s.wizard.onlineLed !== 'steady_green') {
           s.wizard.gprsRx = null;
           s.wizard.rfLed = null;
           s.wizard.portalOut = null;
         }
-        if (k === 'gprsRx' && v !== 'flashes_green') {
+        if (k === 'gprsRx' && s.wizard.gprsRx !== 'flashes_green') {
           s.wizard.rfLed = null;
           s.wizard.portalOut = null;
         }
-        if (k === 'rfLed' && v !== 'flashes_green') {
+        if (k === 'rfLed' && s.wizard.rfLed !== 'flashes_green') {
           s.wizard.portalOut = null;
         }
         persistState();
@@ -1031,10 +1059,33 @@
         .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
         .join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-      const fname = `stron_diag_${(s.setup.siteName || 'site').toLowerCase().replace(/\W+/g, '_')}_${(s.setup.dcuName || 'dcu').replace(/\W+/g, '_')}.csv`;
+      const fname = `stron_summary_${(s.setup.siteName || 'site').toLowerCase().replace(/\W+/g, '_')}_${(s.setup.dcuName || 'dcu').replace(/\W+/g, '_')}.csv`;
       downloadBlob(blob, fname);
-      toast('Downloaded CSV summary');
+      toast('Downloaded Summary CSV');
     });
+
+    const downloadPollsCsv = () => {
+      const s = activeSession();
+      const polls = s.polls || [];
+      if (!polls.length) {
+        toast('No meter polls logged yet');
+        return;
+      }
+      const hdr = ['Site', 'DCU', 'IMEI', 'Time', 'Meter', 'Distance', 'Sector', 'LED_Sequence', 'Outcome', 'Noise_dBm', 'Peak_dBm', 'SNR_dB', 'Notes'];
+      const rows = polls.map((p) => [
+        s.setup.siteName, s.setup.dcuLabel || s.setup.dcuName, s.setup.imei,
+        p.time, p.meter, p.dist, p.sector, p.led, p.result, p.noise, p.peak, p.snr, p.notes
+      ]);
+      const csv = [hdr, ...rows]
+        .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const fname = `stron_polls_${(s.setup.siteName || 'site').toLowerCase().replace(/\W+/g, '_')}_${(s.setup.dcuName || 'dcu').replace(/\W+/g, '_')}.csv`;
+      downloadBlob(blob, fname);
+      toast(`Downloaded ${polls.length} meter poll(s) CSV`);
+    };
+    if ($('downloadPollsCsvBtn')) $('downloadPollsCsvBtn').addEventListener('click', downloadPollsCsv);
+    if ($('downloadPollsCsvBtn2')) $('downloadPollsCsvBtn2').addEventListener('click', downloadPollsCsv);
 
     const handleSyncClick = async () => {
       const s = activeSession();

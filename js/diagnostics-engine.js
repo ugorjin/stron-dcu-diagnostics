@@ -385,7 +385,22 @@
       }
     }
 
-    // 4. Unverified EC600 / stron-4G
+    // 4. 3G-only mast check for EC600 series (4G + 2G ONLY — no 3G UMTS radio!)
+    if (tech === '3G UMTS Only' && moduleType !== 'EC600M-EU' && moduleType !== 'TSG-2G') {
+      elevate('warn');
+      issues.push('EC600-series modules are 4G LTE + 2G GSM only (NO 3G UMTS radio). Confirm whether 2G GSM 900/1800 is actually present at this mast.');
+      recommendations.push('Force phone to 2G-only in NetMonster to confirm GSM 900/1800 coverage, or test another Nigerian carrier for 4G.');
+    }
+
+    // 5. Weak signal uplink TX leakage into unshielded 433 MHz daughterboard
+    const rsrpNum = parseFloat(mast.rsrp);
+    if (Number.isFinite(rsrpNum) && rsrpNum <= -108 && tech !== 'No Signal') {
+      elevate(rsrpNum < -112 ? 'fail' : 'warn');
+      issues.push(`Weak cellular signal (${rsrpNum} dBm) drives high modem TX power bursts that can leak RF noise into the unshielded 433 MHz daughterboard.`);
+      recommendations.push('Add an external directional 698–2700 MHz 4G Yagi/LPDA on 1.5–5 m LMR-240 coax spaced >= 0.5–1 m from the 433 MHz antenna.');
+    }
+
+    // 6. Unverified EC600 / stron-4G
     if (moduleType === 'EC600-Unverified' || moduleType === 'stron-4G' || moduleType === 'Unknown') {
       elevate('warn');
       issues.push('Exact cellular chip not yet confirmed from shield can.');
@@ -438,13 +453,17 @@
     }
     if (e.starlinkOk && e.laptopOk && e.subnetMatched && e.lanOnly && e.acPower) {
       verdict = 'pass';
-      actions.push('Ethernet backhaul checklist passed. For remote poles (30–300+ m from Starlink), use TP-Link CPE210 (2.4 GHz Client Mode) with split 2.4/5 GHz SSIDs.');
+      actions.push('Ethernet checklist passed. If still offline on MiFi, verify the SIM carrier APN/firewall is not blocking STRON AMI TCP ports. For remote poles (30–300+ m from Starlink), use TP-Link CPE210 (2.4 GHz Client Mode) with split 2.4/5 GHz SSIDs.');
     }
 
     return {
       verdict,
       actions
     };
+  }
+
+  function isPollReached(result) {
+    return result === 'Cleared / Success' || result === 'Confirmed Active' || result === 'Still Tamper';
   }
 
   /**
@@ -503,9 +522,13 @@
           actions.push(...evaluateEthernet(eth).actions);
         } else {
           const comp = evaluateCompatibility(setup.moduleType, mast);
-          rootCauses.push('DCU powered on but failed cellular attach / AMI TCP session (ON-line LED off or GPRS Comm stuck rapid-blinking).');
+          rootCauses.push(
+            wiz.gprsBox === 'off'
+              ? 'GPRS Box is OFF/dead — J2 plug-in cellular module may be unseated or failed.'
+              : 'DCU powered on but failed cellular attach / AMI TCP session (ON-line LED off or GPRS Comm stuck rapid-blinking >1 min).'
+          );
           if (comp.issues.length) rootCauses.push(...comp.issues);
-          actions.push('Verify SIM active data bundle & APN, test SIM in phone with NetMonster at pole.');
+          actions.push('Verify SIM active data bundle & APN, reseat 12-pin J2 module (AC OFF + 60 s wait), and test SIM in phone with NetMonster at pole.');
           actions.push(...comp.recommendations);
         }
       } else if (wiz.onlineLed === 'steady_green') {
@@ -522,16 +545,21 @@
               : '433 MHz RF Downlink Failure (Antenna / RG316 Pigtail / Choked Pole / Sleeping Meter)';
             if (wiz.rfLed === 'no_flash') {
               rootCauses.push('DCU receives AMI command (Gprs Green) but RF LED never triggers — frozen 433 MHz daughterboard or meter not bound in concentrator.');
-              actions.push('Power-cycle DCU and re-sync bound meter table; if RF LED still stays dead on a 0–50 m meter, swap STC18-A.');
+              actions.push('Run "Set / refresh bound meters" in STRON portal and power-cycle DCU to clear frozen RF queue; if RF LED still stays dead on a 0–50 m meter, swap STC18-A.');
             } else {
               rootCauses.push('DCU transmits 433 MHz poll but meter fails to answer (RF LED flashes RED).');
-              actions.push('Test a meter <50 m line-of-sight first. If <50 m meters fail: cut AC, wait 60 s, bench-test internal RG316 pigtail (center-center 0Ω, shield-shield 0Ω, center-shield OL) and check for overtightened N-bulkhead.');
+              actions.push('Test a meter <50 m line-of-sight first. If <50 m meters fail: cut AC, wait 60 s, bench-test internal RG316 pigtail (center-center 0Ω, shield-shield 0Ω, center-shield OL) and check outer N-Female for moisture/looseness.');
               actions.push('Test CIU wake-up on a nearby failing meter: if DCU reads it right after CIU wakes the pole, link margin sits below Wake-on-Radio threshold (+10–15 dB standoff recovery needed).');
             }
           } else if (wiz.rfLed === 'flashes_green') {
             if (wiz.portalOut === 'success') {
               headline = 'DCU End-to-End Poll Healthy (Gprs RX -> RF Green -> Data Blue -> Gprs TX)';
-              actions.push('Continue logging edge-sector meters (200–350 m+) in Tab 4 to map weak sectors or 2G timeout boundaries.');
+              actions.push('Continue logging outer-ring meters (100–350 m+) in Tab 4 to map weak sectors or 2G timeout boundaries.');
+            } else if (wiz.portalOut === 'tamper_error') {
+              setSev('warn');
+              headline = 'RF & Backhaul Healthy — Meter in Tamper / App Token Error';
+              rootCauses.push('Both cellular backhaul and 433 MHz RF succeeded (RF Green), so link hardware is healthy; meter remains in Tamper or rejected token.');
+              actions.push('Generate and send a fresh Clear-Tamper token (or key in via CIU) and retry commissioning.');
             } else if (wiz.portalOut === 'timeout_uncleared') {
               setSev('warn');
               headline = 'RF Succeeded at Pole, But AMI Reply Timed Out (2G Latency / Backhaul Drop)';
@@ -588,20 +616,33 @@
       }
     }
 
-    // 4. Poll log analytics
-    let pollStats = { total: polls.length, passed: 0, rate: null, closeTotal: 0, closePassed: 0, closeRate: null, avgNoise: null, avgSnr: null };
+    // 4. Poll log analytics (Still Tamper counts as RF reached!)
+    let pollStats = {
+      total: polls.length,
+      passed: 0,
+      tamper: 0,
+      failed: 0,
+      rate: null,
+      closeTotal: 0,
+      closePassed: 0,
+      closeRate: null,
+      avgNoise: null,
+      avgSnr: null
+    };
     if (polls.length > 0) {
-      const ok = polls.filter((p) => p.result === 'Cleared / Success');
-      pollStats.passed = ok.length;
-      pollStats.rate = Math.round((ok.length / polls.length) * 100);
+      const reached = polls.filter((p) => isPollReached(p.result));
+      pollStats.passed = reached.length;
+      pollStats.tamper = polls.filter((p) => p.result === 'Still Tamper').length;
+      pollStats.failed = polls.length - reached.length;
+      pollStats.rate = Math.round((reached.length / polls.length) * 100);
       const close = polls.filter((p) => p.dist === '0-100m');
       pollStats.closeTotal = close.length;
-      pollStats.closePassed = close.filter((p) => p.result === 'Cleared / Success').length;
+      pollStats.closePassed = close.filter((p) => isPollReached(p.result)).length;
       if (close.length > 0) {
         pollStats.closeRate = Math.round((pollStats.closePassed / close.length) * 100);
         if (pollStats.closeRate < 70) {
           setSev('fail');
-          rootCauses.push(`Poor close-range reach: only ${pollStats.closePassed}/${close.length} (${pollStats.closeRate}%) succeeded inside 0–100 m — strong indicator of damaged RG316 pigtail, choked DCU antenna, or weak PA.`);
+          rootCauses.push(`Poor close-range RF reach: only ${pollStats.closePassed}/${close.length} (${pollStats.closeRate}%) answered inside 0–100 m — strong indicator of damaged RG316 pigtail, choked DCU antenna, or weak PA.`);
         }
       }
       const noises = polls.map((p) => parseFloat(p.noise)).filter(Number.isFinite);
@@ -618,7 +659,6 @@
       }
     }
 
-    // Deduplicate actions & causes
     const uniq = (arr) => [...new Set(arr.filter(Boolean))];
 
     return {
@@ -666,11 +706,16 @@
       lines.push(
         ``,
         `*METER POLL SUMMARY*`,
-        `Overall: ${d.pollStats.passed}/${d.pollStats.total} (${d.pollStats.rate}%)` +
+        `RF Reached: ${d.pollStats.passed}/${d.pollStats.total} (${d.pollStats.rate}%)` +
+          (d.pollStats.tamper ? ` (incl. ${d.pollStats.tamper} Still Tamper)` : '') +
           (d.pollStats.closeTotal ? ` | 0-100m: ${d.pollStats.closePassed}/${d.pollStats.closeTotal} (${d.pollStats.closeRate}%)` : '') +
           (d.pollStats.avgNoise !== null ? ` | Avg Noise: ${d.pollStats.avgNoise} dBm` : '') +
           (d.pollStats.avgSnr !== null ? ` | Avg SNR: ${d.pollStats.avgSnr} dB` : '')
       );
+      (s.polls || []).forEach((p) => {
+        const rf = p.peak ? ` (Pk ${p.peak}dBm${p.snr ? `, SNR ${p.snr}dB` : ''})` : '';
+        lines.push(`- ${p.meter} [${p.dist} ${p.sector}]: ${p.led} => ${p.result}${rf}`);
+      });
     }
 
     if (u.fieldNotes) {
@@ -689,6 +734,7 @@
     getSignalQuality,
     evaluateCompatibility,
     evaluateEthernet,
+    isPollReached,
     getFinalDiagnosis,
     formatWhatsAppReport
   };

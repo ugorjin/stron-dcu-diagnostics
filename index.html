@@ -381,10 +381,13 @@
 
           <div class="field" style="margin-top:14px;">
             <div class="slider-header">
-              <label for="rsrpSlider" style="margin:0;">Signal Strength (4G RSRP / 2G RxLev)</label>
+              <label for="rsrpSlider" id="rsrpMetricLabel" style="margin:0;">Signal Strength (4G RSRP / 2G RxLev)</label>
               <span id="rsrpReadout" class="rsrp-readout">-100 dBm</span>
             </div>
-            <input type="range" id="rsrpSlider" min="-130" max="-60" step="1" value="-100">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input type="range" id="rsrpSlider" min="-130" max="-60" step="1" value="-100" style="flex:1;">
+              <input type="number" id="rsrpNumInput" class="mono-input" min="-130" max="-60" step="1" value="-100" aria-label="Signal strength dBm" style="width:86px; text-align:center; font-weight:700;">
+            </div>
             <div class="slider-scale">
               <span>-130 (Dead)</span>
               <span>-112 (Fail)</span>
@@ -495,7 +498,7 @@
               <small>Healthy 160–300 V AC input</small>
             </button>
             <button type="button" class="choice-btn" data-wiz="powerLed" data-val="dim">
-              <span class="led-dot led-yellow"></span>Dims / Flickers on TX
+              <span class="led-dot led-yellow led-blink"></span>Dims / Flickers on TX
               <small>Low voltage or PSU cap sag</small>
             </button>
             <button type="button" class="choice-btn" data-wiz="powerLed" data-val="off">
@@ -507,22 +510,40 @@
 
         <!-- Step 2: GPRS Box & ON-line LED -->
         <div class="wizard-step" id="wizStep2" style="display:none;">
-          <div class="wizard-q"><span class="step-num">2</span> ON-line LED (3rd) &amp; GPRS Box Comm LED</div>
+          <div class="wizard-q"><span class="step-num">2</span> GPRS Box Comm LED &amp; Main Panel ON-line LED (3rd)</div>
+          <div class="choice-grid" style="margin-bottom:10px;">
+            <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="slow_blink">
+              <span class="led-dot led-green"></span>GPRS Box: ~1 Blink/sec
+              <small>Normal cellular network attach</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="rapid_stuck">
+              <span class="led-dot led-green led-blink"></span>GPRS Box: Rapid &gt;1 min
+              <small>Cellular attach failure / bad SIM or mast</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="off">
+              <span class="led-dot led-off"></span>GPRS Box: Off / Dead
+              <small>J2 modem unpowered or unseated</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="na_eth">
+              <span class="led-dot led-blue"></span>N/A (Ethernet DCU)
+              <small>Wired RJ45 backhaul module</small>
+            </button>
+          </div>
           <div class="choice-grid">
             <button type="button" class="choice-btn" data-wiz="onlineLed" data-val="steady_green">
-              <span class="led-dot led-green"></span>ON-line Steady Green (~1 blink/s GPRS)
+              <span class="led-dot led-green"></span>ON-line: Steady Green
               <small>Connected cleanly to AMI server</small>
             </button>
             <button type="button" class="choice-btn" data-wiz="onlineLed" data-val="off_flicker">
-              <span class="led-dot led-off"></span>ON-line OFF / Flickering (Rapid GPRS)
-              <small>Cellular attach failure, SIM/data, or Ethernet fault</small>
+              <span class="led-dot led-red led-blink"></span>ON-line: OFF / Flickering
+              <small>Offline or flapping server session</small>
             </button>
           </div>
         </div>
 
         <!-- Step 3: Gprs RX on Manual Read -->
         <div class="wizard-step" id="wizStep3" style="display:none;">
-          <div class="wizard-q"><span class="step-num">3</span> Trigger Manual Read from Volta/STRON — Watch Gprs LED (4th)</div>
+          <div class="wizard-q"><span class="step-num">3</span> Trigger Manual Read (&lt;100 m Meter) — Watch Gprs LED (4th)</div>
           <div class="choice-grid">
             <button type="button" class="choice-btn" data-wiz="gprsRx" data-val="flashes_green">
               <span class="led-dot led-green"></span>Flashes Green (Command RX)
@@ -566,6 +587,10 @@
               <span class="led-dot led-red"></span>Portal Timed Out / Uncleared
               <small>RF answered at pole, but backhaul reply lagged or dropped</small>
             </button>
+            <button type="button" class="choice-btn" data-wiz="portalOut" data-val="tamper_error">
+              <span class="led-dot led-yellow"></span>Still Tamper / Token Error
+              <small>RF &amp; backhaul healthy — send fresh clear-tamper token</small>
+            </button>
           </div>
         </div>
       </div>
@@ -585,6 +610,26 @@
 
     <!-- ==================== TAB 4: POLL & RF LOG ==================== -->
     <section id="panel-polls" class="tab-panel" role="tabpanel">
+      <!-- Live 4-Stat Poll Summary Strip -->
+      <div class="poll-stats-grid" aria-label="Poll log summary">
+        <div class="poll-stat">
+          <div class="poll-stat-label">Total Tested</div>
+          <div id="stTotalPolls" class="poll-stat-val">0</div>
+        </div>
+        <div class="poll-stat">
+          <div class="poll-stat-label">RF Reach Rate</div>
+          <div id="stReachRate" class="poll-stat-val" style="color:var(--pass);">0%</div>
+        </div>
+        <div class="poll-stat">
+          <div class="poll-stat-label">Still Tamper</div>
+          <div id="stStillTamper" class="poll-stat-val" style="color:var(--warn);">0</div>
+        </div>
+        <div class="poll-stat">
+          <div class="poll-stat-label">No Answer / Fail</div>
+          <div id="stUncleared" class="poll-stat-val" style="color:var(--fail);">0</div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <div>
@@ -627,6 +672,7 @@
               <select id="pollLedSelect">
                 <option value="Gprs Grn -> RF Grn -> Data Blu -> Gprs Red">Full Healthy (Gprs Grn &rarr; RF Grn &rarr; TX)</option>
                 <option value="Gprs Grn -> RF Red">Gprs Grn &rarr; RF Red (No Meter Answer)</option>
+                <option value="Gprs Grn -> RF Dark">Gprs Grn &rarr; RF Dark (No TX)</option>
                 <option value="Gprs Grn -> RF Grn -> Timeout">RF Grn &rarr; Portal Timeout</option>
                 <option value="CIU Wake -> RF Grn OK">Woke After CIU Burst &rarr; RF Grn</option>
                 <option value="No Gprs Flash">No Gprs Flash</option>
@@ -637,8 +683,8 @@
               <label for="pollResultSelect">Portal Outcome</label>
               <select id="pollResultSelect">
                 <option value="Cleared / Success">Cleared / Success</option>
+                <option value="Still Tamper">Still Tamper (RF Reached)</option>
                 <option value="Uncleared / Timeout">Uncleared / Timeout</option>
-                <option value="Still Tamper">Still Tamper</option>
                 <option value="No Answer">No Answer</option>
               </select>
             </div>
@@ -665,7 +711,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Live Reach by Distance Band</h2>
+            <h2 class="card-title">Live RF Reach by Distance Band</h2>
             <p class="card-subtitle" id="pollSummaryLine">No polls logged in this session yet.</p>
           </div>
         </div>
@@ -676,7 +722,10 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">Logged Meter Polls</h2>
-          <button type="button" id="clearPollsBtn" class="btn btn-danger btn-sm">Clear Polls</button>
+          <div class="btn-row">
+            <button type="button" id="downloadPollsCsvBtn2" class="btn btn-sm">Export Polls CSV</button>
+            <button type="button" id="clearPollsBtn" class="btn btn-danger btn-sm">Clear Polls</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -712,7 +761,8 @@
         <div class="btn-row" style="margin-bottom:12px;">
           <button type="button" id="submitSheetBtn" class="btn btn-pass">Submit Session to Google Sheet</button>
           <button type="button" id="copyWhatsAppBtn" class="btn btn-primary">Copy WhatsApp Report</button>
-          <button type="button" id="downloadCsvBtn" class="btn">Download CSV</button>
+          <button type="button" id="downloadCsvBtn" class="btn">Download Summary CSV</button>
+          <button type="button" id="downloadPollsCsvBtn" class="btn">Download Polls CSV</button>
           <button type="button" id="downloadJsonBtn" class="btn">Download JSON</button>
           <button type="button" id="openSyncSettingsBtn" class="btn">Sheet Settings</button>
         </div>
@@ -738,7 +788,7 @@
                   <tr><td><strong>3. ON-line</strong></td><td>Steady Green (AMI connected)</td><td>Off / flickering = offline, cellular attach or Ethernet failure</td></tr>
                   <tr><td><strong>4. Gprs</strong></td><td>Green = RX from server; Red = TX</td><td>No Green on manual read = zombie TCP or wrong binding</td></tr>
                   <tr><td><strong>5. RF</strong></td><td>Flashes Green = 433 MHz OK</td><td><strong>Flashes RED = 433 MHz failed</strong> (choked pole / RG316 / sleeping meter)</td></tr>
-                  <tr><td><strong>GPRS Box</strong></td><td>Power Yellow; Comm ~1 blink/s</td><td>Continuous rapid green (&gt;2 min) = SIM / mast attach failure</td></tr>
+                  <tr><td><strong>GPRS Box</strong></td><td>Power Yellow; Comm ~1 blink/s</td><td>Continuous rapid green (&gt;1 min) = SIM / mast attach failure</td></tr>
                 </tbody>
               </table>
             </div>
@@ -764,7 +814,7 @@
               <table>
                 <thead><tr><th>Module</th><th>Fallback</th><th>Rural Nigeria Verdict</th></tr></thead>
                 <tbody>
-                  <tr><td class="mono"><strong>EC600U-EU</strong></td><td>4G + 2G</td><td><span class="badge badge-pass">Best Fit</span> Full B1/3/5/7/8/20/28 + GSM 900/1800</td></tr>
+                  <tr><td class="mono"><strong>EC600U-EU</strong></td><td>4G + 2G (No 3G)</td><td><span class="badge badge-pass">Best Fit</span> Full B1/3/5/7/8/20/28 + GSM 900/1800</td></tr>
                   <tr><td class="mono"><strong>EC600M-EU</strong></td><td>4G ONLY</td><td><span class="badge badge-fail">High Risk</span> Locks permanently offline if 4G drops</td></tr>
                   <tr><td class="mono"><strong>EC600U-CN</strong></td><td>4G CN + 2G</td><td><span class="badge badge-warn">Missing Low-Band</span> No B7, B20 (800), B28 (700)</td></tr>
                   <tr><td class="mono"><strong>TSG-2G</strong></td><td>2G Only</td><td><span class="badge badge-warn">Slow</span> 1–4 s+ latency, timeouts, queue saturation</td></tr>
@@ -800,6 +850,30 @@
     </section>
   </main>
 
+  <!-- Mobile Thumb-Reachable Bottom 5-Tab Navigation (<720px) -->
+  <nav class="mobile-nav" aria-label="Mobile diagnostic tabs">
+    <button type="button" class="tab-btn active" data-tab="setup">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Setup</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="mast">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+      <span id="mobTabMast">Mast</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="wizard">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span>Wizard</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="polls">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span>Log (<span id="mobPollCountBadge">0</span>)</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="report">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Report</span>
+    </button>
+  </nav>
+
   <!-- Google Sheets Sync Settings Modal -->
   <div id="syncModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
     <div class="modal">
@@ -831,9 +905,9 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./js/dcu-catalog.js?v=2"></script>
-  <script src="./js/diagnostics-engine.js?v=2"></script>
-  <script src="./js/sheets-sync.js?v=2"></script>
-  <script src="./js/app.js?v=2"></script>
+  <script src="./js/dcu-catalog.js?v=3"></script>
+  <script src="./js/diagnostics-engine.js?v=3"></script>
+  <script src="./js/sheets-sync.js?v=3"></script>
+  <script src="./js/app.js?v=3"></script>
 </body>
 </html>

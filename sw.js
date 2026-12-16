@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stron-dcu-diag-v3';
+const CACHE_NAME = 'stron-dcu-diag-v4';
 const ASSETS = [
   './',
   './index.html',

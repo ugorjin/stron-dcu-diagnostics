@@ -1092,3 +1092,98 @@ details.ref-acc[open] summary::after {
   color: var(--ink-muted);
   font-size: 13px;
 }
+
+/* ---------- Blinking LED Animation (matches STC18-A rapid blink) ---------- */
+@keyframes ledBlinkFast {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.led-blink {
+  animation: ledBlinkFast 0.55s infinite;
+}
+
+/* ---------- Tab 4 Compact Poll Summary Stats ---------- */
+.poll-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 600px) {
+  .poll-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.poll-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.poll-stat-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.poll-stat-val {
+  font-size: 22px;
+  font-weight: 800;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Mobile Thumb-Reachable Bottom Nav (< 720px) ---------- */
+.mobile-nav {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .tabs-wrap {
+    display: none;
+  }
+  .container {
+    padding-bottom: 90px;
+  }
+  .mobile-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    background: var(--surface);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: 0 -4px 14px rgba(15, 29, 46, 0.1);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 4px 2px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+  .mobile-nav button {
+    background: none;
+    border: none;
+    padding: 6px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+  }
+  .mobile-nav button.active {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+}
+

@@ -128,7 +128,7 @@
 
     const stats = sectors.map((sec) => {
       const sub = polls.filter((p) => p.sector === sec);
-      const ok = sub.filter((p) => p.result === 'Cleared / Success').length;
+      const ok = sub.filter((p) => Diag.isPollReached(p.result)).length;
       const pct = sub.length ? ok / sub.length : 0;
       return { sec, total: sub.length, ok, pct };
     });
@@ -239,12 +239,12 @@
     $('kpiCriticalSub').textContent = `${critVisits} visit faults · ${onlineNoAns} online-no-ans · ${mismatchCount} IMEI mismatch`;
 
     const totalP = filteredPolls.length;
-    const okP = filteredPolls.filter((p) => p.result === 'Cleared / Success').length;
+    const okP = filteredPolls.filter((p) => Diag.isPollReached(p.result)).length;
     const closeP = filteredPolls.filter((p) => p.dist === '0-100m');
-    const closeOk = closeP.filter((p) => p.result === 'Cleared / Success').length;
+    const closeOk = closeP.filter((p) => Diag.isPollReached(p.result)).length;
     $('kpiReach').textContent = totalP ? `${Math.round((okP / totalP) * 100)}%` : '—';
     $('kpiReachSub').textContent = totalP
-      ? `${okP}/${totalP} polls` + (closeP.length ? ` · 0–100m: ${Math.round((closeOk / closeP.length) * 100)}%` : '')
+      ? `${okP}/${totalP} RF reached` + (closeP.length ? ` · 0–100m: ${Math.round((closeOk / closeP.length) * 100)}%` : '')
       : 'No meter polls logged yet';
 
     const noises = filteredPolls.map((p) => parseFloat(p.noise)).filter(Number.isFinite);
@@ -296,7 +296,7 @@
     $('dashDistanceBars').innerHTML = distBands
       .map((b) => {
         const sub = filteredPolls.filter((p) => p.dist === b);
-        const ok = sub.filter((p) => p.result === 'Cleared / Success').length;
+        const ok = sub.filter((p) => Diag.isPollReached(p.result)).length;
         const pct = sub.length ? Math.round((ok / sub.length) * 100) : 0;
         const cls = !sub.length ? '' : pct >= 75 ? '' : pct >= 45 ? 'warn' : 'fail';
         return `<div class="reach-item" style="padding:8px 10px;">
@@ -427,7 +427,7 @@
                     <td class="mono">${escapeHtml(p.meter)}</td>
                     <td>${escapeHtml(p.dist)} ${escapeHtml(p.sector)}</td>
                     <td style="font-size:11.5px;">${escapeHtml(p.led)}</td>
-                    <td><span class="badge ${p.result === 'Cleared / Success' ? 'badge-pass' : 'badge-fail'}">${escapeHtml(p.result)}</span></td>
+                    <td><span class="badge ${p.result === 'Still Tamper' ? 'badge-warn' : Diag.isPollReached(p.result) ? 'badge-pass' : 'badge-fail'}">${escapeHtml(p.result)}</span></td>
                     <td class="mono" style="font-size:11px;">${escapeHtml(p.noise || '—')} / ${escapeHtml(p.peak || '—')} / ${escapeHtml(p.snr || '—')}</td>
                   </tr>`
                 )
