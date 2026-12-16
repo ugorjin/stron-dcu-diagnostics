@@ -512,37 +512,21 @@
       rootCauses.push('Power LED dims or flickers during TX bursts — voltage sag or failing PSU capacitors.');
       actions.push('Check AC feed connections, tighten neutral/live lugs, and test on known-good 230 V supply.');
     } else if (wiz.powerLed === 'steady_yellow') {
-      if (
-        wiz.onlineLed === 'off_flicker' ||
-        wiz.gprsBox === 'rapid_stuck' ||
-        wiz.gprsBox === 'off' ||
-        wiz.gprsBox === 'eth_net_off' ||
-        wiz.modeLed === 'eth_mode_off'
-      ) {
+      if (wiz.onlineLed === 'off_flicker') {
         setSev('fail');
         headline = setup.moduleType === 'Ethernet'
           ? 'Backhaul Offline — Ethernet / Starlink / Subnet Fault'
           : 'Cellular Backhaul Offline — Modem, SIM, or Mast Compatibility Fault';
         if (setup.moduleType === 'Ethernet') {
-          rootCauses.push(
-            wiz.modeLed === 'eth_mode_off'
-              ? 'Ethernet Bay LEFT LED (Mode) is OFF — plug-in RJ45 module may be unseated or dead.'
-              : wiz.gprsBox === 'eth_net_off'
-              ? 'Ethernet Bay RIGHT LED (Net) is OFF — no LAN/TCP link (check RJ45 cable, 192.168.1.1 subnet, LAN-Only port, or 10/100 switch).'
-              : 'DCU powered on but Front Panel ON-line LED is off/flickering on Ethernet backhaul.'
-          );
+          rootCauses.push('DCU powered on, but Front Panel 3rd Light (ON-line) is OFF / flickering on Ethernet backhaul.');
           actions.push(...evaluateEthernet(eth).actions);
+          actions.push('Optional bay check (Ethernet unit): verify LEFT (Mode) is ON and RIGHT (Net) shows active LAN link.');
         } else {
           const comp = evaluateCompatibility(setup.moduleType, mast);
-          rootCauses.push(
-            wiz.gprsBox === 'off'
-              ? 'SIM Bay LEFT LED (Net) is OFF — plug-in J2 cellular module may be unseated or failed.'
-              : wiz.gprsBox === 'slow_blink' && wiz.onlineLed === 'off_flicker'
-              ? 'SIM Bay LEFT LED (Net) blinks slowly (attached to mobile network), but Front Panel ON-line LED is OFF — SIM is out of data, wrong APN, or STRON AMI server unreachable.'
-              : 'DCU powered on but failed cellular attach / AMI TCP session (ON-line LED off or SIM Bay LEFT Net LED stuck rapid-blinking >1 min).'
-          );
+          rootCauses.push('DCU powered on, but Front Panel 3rd Light (ON-line) is OFF / flickering — failed cellular attach or STRON AMI server session.');
           if (comp.issues.length) rootCauses.push(...comp.issues);
           actions.push('Verify SIM active data bundle & APN, reseat 12-pin J2 module (AC OFF + 60 s wait), and test SIM in phone with NetMonster at pole.');
+          actions.push('Optional bay check (4G unit): LEFT (Net) should settle to slow blink (~1x / 1–2 s); fast blinking stuck >1 min means failed mast attach, OFF means loose/dead module.');
           actions.push(...comp.recommendations);
         }
       } else if (wiz.onlineLed === 'steady_green') {

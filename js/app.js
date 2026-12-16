@@ -506,10 +506,6 @@
   function renderWizardTab() {
     const s = activeSession();
     const w = s.wizard;
-    const isEth = s.setup.moduleType === 'Ethernet';
-
-    if ($('wiz2CellBay')) $('wiz2CellBay').style.display = isEth ? 'none' : 'block';
-    if ($('wiz2EthBay')) $('wiz2EthBay').style.display = isEth ? 'block' : 'none';
 
     // Progressive step reveal
     $('wizStep1').style.display = 'block';
