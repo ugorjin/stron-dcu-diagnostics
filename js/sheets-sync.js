@@ -9,9 +9,8 @@
 (function (global) {
   'use strict';
 
-  // Once you deploy your Google Apps Script Web App, paste its /exec URL here so every field
-  // phone and the Dashboard connect automatically without manual settings entry:
-  const DEFAULT_WEBHOOK_URL = '';
+  // Deployed Google Apps Script Web App URL (pre-configured for all field phones & Fleet Dashboard)
+  const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx9WniSi6n5O8LHdzB7ylSK48TVOZUqXp6yLa38fKx2Cw2hEu_cFBaE0H7PjX3SExwwEg/exec';
 
   const CONFIG_KEY = 'stron_stc18a_sheets_config_v1';
   const QUEUE_KEY = 'stron_stc18a_sync_queue_v1';
