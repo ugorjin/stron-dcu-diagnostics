@@ -718,16 +718,16 @@
           </div>
           <div class="choice-grid">
             <button type="button" class="choice-btn" data-wiz="portalOut" data-val="success">
-              <span class="led-dot led-blue"></span>2·Data Blue &rarr; <span class="led-dot led-red"></span>4·Gprs Red &rarr; Portal OK
-              <small>Both front-panel lights flashed &amp; reading/token succeeded on portal</small>
+              <span style="color:#15803d; font-weight:800; margin-right:6px;">&#10003;</span>Portal OK (End-to-End Confirmed)
+              <small>2·Data Blue &rarr; 4·Gprs Red &rarr; portal shows reading or cleared status</small>
             </button>
             <button type="button" class="choice-btn" data-wiz="portalOut" data-val="timeout_uncleared">
-              <span class="led-dot led-red"></span>Portal Timed Out / Uncleared
-              <small>Meter answered at pole, but backhaul reply lagged or dropped</small>
+              <span style="color:#b91c1c; font-weight:800; margin-right:6px;">&#10005;</span>Portal Timed Out / Uncleared
+              <small>2·Data Blue, then 4·Gprs Red missing/late &rarr; portal timed out (backhaul drop or lag)</small>
             </button>
             <button type="button" class="choice-btn" data-wiz="portalOut" data-val="tamper_error">
-              <span class="led-dot led-yellow"></span>Still Tamper / Token Error
-              <small>RF &amp; backhaul healthy — meter replied, send fresh clear-tamper token</small>
+              <span style="color:#b45309; font-weight:800; margin-right:6px;">&#9888;</span>Still Tamper / Token Error
+              <small>2·Data Blue &rarr; 4·Gprs Red &rarr; portal returned tamper/token error (RF &amp; backhaul OK; send fresh token)</small>
             </button>
           </div>
         </div>
