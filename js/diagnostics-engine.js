@@ -524,8 +524,10 @@
           const comp = evaluateCompatibility(setup.moduleType, mast);
           rootCauses.push(
             wiz.gprsBox === 'off'
-              ? 'GPRS Box is OFF/dead — J2 plug-in cellular module may be unseated or failed.'
-              : 'DCU powered on but failed cellular attach / AMI TCP session (ON-line LED off or GPRS Comm stuck rapid-blinking >1 min).'
+              ? 'Plug-in SIM/Modem Module Net LED is OFF — J2 cellular cartridge may be unseated or failed.'
+              : wiz.gprsBox === 'slow_blink' && wiz.onlineLed === 'off_flicker'
+              ? 'SIM/Modem Module Net LED blinks slowly (attached to mobile network), but Front Panel ON-line LED is OFF — SIM is out of data, wrong APN, or STRON AMI server unreachable.'
+              : 'DCU powered on but failed cellular attach / AMI TCP session (ON-line LED off or SIM/Modem Module Net LED stuck rapid-blinking >1 min).'
           );
           if (comp.issues.length) rootCauses.push(...comp.issues);
           actions.push('Verify SIM active data bundle & APN, reseat 12-pin J2 module (AC OFF + 60 s wait), and test SIM in phone with NetMonster at pole.');
@@ -575,7 +577,7 @@
           headline = 'Backhaul Online — Trigger Manual Read & Watch Gprs LED (Step 3)';
         }
       } else {
-        headline = 'Power OK — Complete Step 2 (GPRS Box & ON-line LED)';
+        headline = 'Power OK — Complete Step 2 (SIM/Modem Module Net & ON-line LED)';
       }
     }
 
