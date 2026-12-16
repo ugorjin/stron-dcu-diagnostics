@@ -502,7 +502,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">STC18-A 5-Step LED &amp; RF Isolation Wizard</h2>
-            <p class="card-subtitle">Normal poll sequence (3–8 s): <span class="led-dot led-green"></span>Gprs RX &rarr; <span class="led-dot led-green"></span>RF OK &rarr; <span class="led-dot led-blue"></span>Data &rarr; <span class="led-dot led-red"></span>Gprs TX</p>
+            <p class="card-subtitle">Normal front-panel poll sequence (3–8 s): <span class="led-dot led-green"></span>4·Gprs RX &rarr; <span class="led-dot led-green"></span>5·RF OK &rarr; <span class="led-dot led-blue"></span>2·Data &rarr; <span class="led-dot led-red"></span>4·Gprs TX</p>
           </div>
           <button type="button" id="resetWizardBtn" class="btn btn-sm">Reset Wizard</button>
         </div>
@@ -669,7 +669,7 @@
 
         <!-- Step 3: Gprs RX on Manual Read -->
         <div class="wizard-step" id="wizStep3" style="display:none;">
-          <div class="wizard-q"><span class="step-num">3</span> Trigger Manual Read (&lt;100 m Meter) — Watch Gprs LED (4th)</div>
+          <div class="wizard-q"><span class="step-num">3</span> Trigger Manual Read (&lt;100 m Meter) — Watch Front Panel 4th Light (<code>Gprs</code>)</div>
           <div class="choice-grid">
             <button type="button" class="choice-btn" data-wiz="gprsRx" data-val="flashes_green">
               <span class="led-dot led-green"></span>Flashes Green (Command RX)
@@ -684,7 +684,7 @@
 
         <!-- Step 4: RF LED -->
         <div class="wizard-step" id="wizStep4" style="display:none;">
-          <div class="wizard-q"><span class="step-num">4</span> Immediately After Gprs Green — Watch RF LED (5th, Rightmost)</div>
+          <div class="wizard-q"><span class="step-num">4</span> Immediately After 4th Light Green — Watch Front Panel 5th Light (<code>RF</code>, Rightmost)</div>
           <div class="choice-grid">
             <button type="button" class="choice-btn" data-wiz="rfLed" data-val="flashes_green">
               <span class="led-dot led-green"></span>Flashes Green (1x)
@@ -703,19 +703,31 @@
 
         <!-- Step 5: Data / Gprs TX & Portal Outcome -->
         <div class="wizard-step" id="wizStep5" style="display:none;">
-          <div class="wizard-q"><span class="step-num">5</span> Data Blue &rarr; Gprs Red (TX) &rarr; Portal Result</div>
+          <div class="wizard-q"><span class="step-num">5</span> Front Panel 2nd Light (<code>Data</code>, Blue) &rarr; 4th Light (<code>Gprs</code>, Red TX) &rarr; Portal Result</div>
+          <div class="led-loc-map" style="margin-bottom:8px;">
+            <div class="led-loc-box">
+              <div class="led-loc-title">Two separate Front Panel lights flash in sequence, then check STRON portal</div>
+              <div class="led-loc-row">
+                <span>1·Pwr</span>
+                <span class="led-loc-pill hl"><span class="led-dot led-blue"></span>2·Data (Blue = meter reply)</span>
+                <span>3·ON-line</span>
+                <span class="led-loc-pill hl"><span class="led-dot led-red"></span>4·Gprs (Red = sending to portal)</span>
+                <span>5·RF</span>
+              </div>
+            </div>
+          </div>
           <div class="choice-grid">
             <button type="button" class="choice-btn" data-wiz="portalOut" data-val="success">
-              <span class="led-dot led-blue"></span><span class="led-dot led-red"></span>Data Blue &rarr; Gprs Red &rarr; Portal OK
-              <small>End-to-end poll confirmed</small>
+              <span class="led-dot led-blue"></span>2·Data Blue &rarr; <span class="led-dot led-red"></span>4·Gprs Red &rarr; Portal OK
+              <small>Both front-panel lights flashed &amp; reading/token succeeded on portal</small>
             </button>
             <button type="button" class="choice-btn" data-wiz="portalOut" data-val="timeout_uncleared">
               <span class="led-dot led-red"></span>Portal Timed Out / Uncleared
-              <small>RF answered at pole, but backhaul reply lagged or dropped</small>
+              <small>Meter answered at pole, but backhaul reply lagged or dropped</small>
             </button>
             <button type="button" class="choice-btn" data-wiz="portalOut" data-val="tamper_error">
               <span class="led-dot led-yellow"></span>Still Tamper / Token Error
-              <small>RF &amp; backhaul healthy — send fresh clear-tamper token</small>
+              <small>RF &amp; backhaul healthy — meter replied, send fresh clear-tamper token</small>
             </button>
           </div>
         </div>
