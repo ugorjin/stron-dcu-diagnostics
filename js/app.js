@@ -923,6 +923,7 @@
         const v = btn.dataset.val;
         s.wizard[k] = s.wizard[k] === v ? null : v;
         if (k === 'powerLed' && s.wizard.powerLed !== 'steady_yellow') {
+          s.wizard.modeLed = null;
           s.wizard.gprsBox = null;
           s.wizard.onlineLed = null;
           s.wizard.gprsRx = null;
@@ -948,7 +949,7 @@
     });
 
     $('resetWizardBtn').addEventListener('click', () => {
-      activeSession().wizard = { powerLed: null, gprsBox: null, onlineLed: null, gprsRx: null, rfLed: null, portalOut: null };
+      activeSession().wizard = { powerLed: null, modeLed: null, gprsBox: null, onlineLed: null, gprsRx: null, rfLed: null, portalOut: null };
       persistState();
       renderWizardTab();
       renderReportTab();

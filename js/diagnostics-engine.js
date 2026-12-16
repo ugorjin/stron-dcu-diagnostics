@@ -577,7 +577,19 @@
           headline = 'Backhaul Online — Trigger Manual Read & Watch Gprs LED (Step 3)';
         }
       } else {
-        headline = 'Power OK — Complete Step 2 (SIM/Modem Module Net & ON-line LED)';
+        headline = 'Power OK — Complete Step 2 (SIM Module Left/Right & ON-line LED)';
+      }
+
+      // Check Left LED (Mode) on 4G modules: Net slow blink + Mode OFF confirms 2G fallback!
+      if (
+        setup.moduleType !== 'Ethernet' &&
+        setup.moduleType !== 'TSG-2G' &&
+        wiz.gprsBox === 'slow_blink' &&
+        wiz.modeLed === 'off_2g_unreg'
+      ) {
+        if (severity === 'pass') setSev('warn');
+        rootCauses.push('SIM Module Right LED (Net) blinks slowly while Left LED (Mode) is OFF — modem has fallen back to slow 2G GSM/GPRS instead of 4G LTE.');
+        actions.push('Check 4G bands on NetMonster (if EC600U-CN, it misses B7/B20/B28) or add a directional 698–2700 MHz 4G Yagi to hold stable LTE.');
       }
     }
 

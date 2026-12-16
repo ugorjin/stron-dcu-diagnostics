@@ -526,21 +526,39 @@
           </div>
         </div>
 
-        <!-- Step 2: Plug-in SIM/Modem Module (Net / Mode) & Front Panel ON-line LED -->
+        <!-- Step 2: Plug-in SIM/Modem Module (Left=Mode, Right=Net) & Front Panel ON-line LED -->
         <div class="wizard-step" id="wizStep2" style="display:none;">
-          <div class="wizard-q"><span class="step-num">2</span> SIM/Modem Module <code>Net</code> LED (inside DCU bay) &amp; Front Panel <code>ON-line</code> LED (3rd)</div>
-          <p class="field-hint" style="margin:-4px 0 10px; line-height:1.45;">Look through the clear bay cover on the plug-in SIM/modem cartridge inside the DCU: <strong><code>Net</code></strong> shows cellular registration (slow blink = attached, rapid &gt;1 min = searching/failed), while <strong><code>Mode</code></strong> shows radio mode on Quectel 4G modules (<strong>ON = 4G LTE</strong>, <strong>OFF = 2G fallback or not registered</strong>).</p>
-          <div class="choice-grid" style="margin-bottom:10px;">
+          <div class="wizard-q"><span class="step-num">2</span> SIM/Modem Module LEDs (inside DCU bay) &amp; Front Panel <code>ON-line</code> LED (3rd)</div>
+          <p class="field-hint" style="margin:-4px 0 12px; line-height:1.45;">Look through the clear bay cover on the plug-in SIM/modem cartridge inside the DCU (the labels aren't printed on the outer cover): the <strong>Left light is <code>Mode</code></strong> (4G LTE vs. 2G) and the <strong>Right light is <code>Net</code></strong> (cellular network attach).</p>
+
+          <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-secondary); margin:0 0 6px;">A. SIM/Modem Module — Left LED (<code>Mode</code>: 4G vs 2G)</div>
+          <div class="choice-grid" style="margin-bottom:12px;">
+            <button type="button" class="choice-btn" data-wiz="modeLed" data-val="on_4g">
+              <span class="led-dot led-green"></span>Left LED (<code>Mode</code>): ON (Solid)
+              <small>Locked on 4G LTE (Quectel EC600)</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="modeLed" data-val="off_2g_unreg">
+              <span class="led-dot led-off"></span>Left LED (<code>Mode</code>): OFF
+              <small>Fallen back to 2G GSM/GPRS or not yet registered</small>
+            </button>
+            <button type="button" class="choice-btn" data-wiz="modeLed" data-val="na_eth">
+              <span class="led-dot led-blue"></span>N/A (Ethernet / 2G-only DCU)
+              <small>No 4G Mode indicator</small>
+            </button>
+          </div>
+
+          <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-secondary); margin:0 0 6px;">B. SIM/Modem Module — Right LED (<code>Net</code>: Cellular Registration)</div>
+          <div class="choice-grid" style="margin-bottom:12px;">
             <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="slow_blink">
-              <span class="led-dot led-green"></span>SIM Module <code>Net</code>: Slow (~1 blink/1–2 s)
+              <span class="led-dot led-green"></span>Right LED (<code>Net</code>): Slow (~1 blink/1–2 s)
               <small>Registered on cellular network (normal)</small>
             </button>
             <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="rapid_stuck">
-              <span class="led-dot led-green led-blink"></span>SIM Module <code>Net</code>: Rapid &gt;1 min
+              <span class="led-dot led-green led-blink"></span>Right LED (<code>Net</code>): Rapid &gt;1 min
               <small>Stuck searching — bad SIM, no signal, or band mismatch</small>
             </button>
             <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="off">
-              <span class="led-dot led-off"></span>SIM Module <code>Net</code>: Off / Dead
+              <span class="led-dot led-off"></span>Right LED (<code>Net</code>): Off / Dead
               <small>Plug-in J2 modem unpowered or unseated</small>
             </button>
             <button type="button" class="choice-btn" data-wiz="gprsBox" data-val="na_eth">
@@ -548,6 +566,8 @@
               <small>Wired RJ45 plug-in module</small>
             </button>
           </div>
+
+          <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-secondary); margin:0 0 6px;">C. Front Panel — 3rd LED (<code>ON-line</code>: STRON Server)</div>
           <div class="choice-grid">
             <button type="button" class="choice-btn" data-wiz="onlineLed" data-val="steady_green">
               <span class="led-dot led-green"></span>Front Panel <code>ON-line</code>: Steady Green
@@ -555,7 +575,7 @@
             </button>
             <button type="button" class="choice-btn" data-wiz="onlineLed" data-val="off_flicker">
               <span class="led-dot led-red led-blink"></span>Front Panel <code>ON-line</code>: OFF / Flickering
-              <small>Offline from server (check data/APN if <code>Net</code> blinks slow)</small>
+              <small>Offline from server (check data/APN if Right <code>Net</code> blinks slow)</small>
             </button>
           </div>
         </div>
@@ -807,8 +827,8 @@
                   <tr><td><strong>3. ON-line</strong> (Front)</td><td>Steady Green (AMI connected)</td><td>Off / flickering = offline from STRON server (check data/APN if <code>Net</code> blinks slow)</td></tr>
                   <tr><td><strong>4. Gprs</strong> (Front)</td><td>Green = RX from server; Red = TX</td><td>No Green on manual read = zombie TCP or wrong binding</td></tr>
                   <tr><td><strong>5. RF</strong> (Front)</td><td>Flashes Green = 433 MHz OK</td><td><strong>Flashes RED = 433 MHz failed</strong> (choked pole / RG316 / sleeping meter)</td></tr>
-                  <tr><td><strong><code>Net</code></strong> (SIM Module Bay)</td><td>Slow blink (~1 blink/1–2 s); fast flicker on data</td><td>Stuck rapid blink (&gt;1 min) = searching / failed cell attach; Off = module unpowered/unseated</td></tr>
-                  <tr><td><strong><code>Mode</code></strong> (SIM Module Bay)</td><td><strong>ON = Registered on 4G LTE</strong> (Quectel EC600)</td><td><strong>OFF = 2G fallback or not registered</strong> (not a power light — confirms 4G vs 2G!)</td></tr>
+                  <tr><td><strong>Left LED — <code>Mode</code></strong> (SIM Bay)</td><td><strong>ON = Registered on 4G LTE</strong> (Quectel EC600)</td><td><strong>OFF = 2G fallback or not registered</strong> (text is inside cover; confirms 4G vs 2G)</td></tr>
+                  <tr><td><strong>Right LED — <code>Net</code></strong> (SIM Bay)</td><td>Slow blink (~1 blink/1–2 s); fast flicker on data</td><td>Stuck rapid blink (&gt;1 min) = searching / failed cell attach; Off = module unpowered/unseated</td></tr>
                 </tbody>
               </table>
             </div>
@@ -925,9 +945,9 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./js/dcu-catalog.js?v=3"></script>
-  <script src="./js/diagnostics-engine.js?v=3"></script>
-  <script src="./js/sheets-sync.js?v=3"></script>
-  <script src="./js/app.js?v=3"></script>
+  <script src="./js/dcu-catalog.js?v=4"></script>
+  <script src="./js/diagnostics-engine.js?v=4"></script>
+  <script src="./js/sheets-sync.js?v=4"></script>
+  <script src="./js/app.js?v=4"></script>
 </body>
 </html>

@@ -120,7 +120,10 @@
         dropsTo2g3g: !!session.mast?.dropsTo2g3g,
         backhaulVerdict: comp.verdict || '',
         powerLed: session.wizard?.powerLed || '',
-        gprsBox: session.wizard?.gprsBox || '',
+        gprsBox: [
+          session.wizard?.gprsBox ? `Net:${session.wizard.gprsBox}` : '',
+          session.wizard?.modeLed ? `Mode:${session.wizard.modeLed}` : ''
+        ].filter(Boolean).join(' | '),
         onlineLed: session.wizard?.onlineLed || '',
         gprsRx: session.wizard?.gprsRx || '',
         rfLed: session.wizard?.rfLed || '',
