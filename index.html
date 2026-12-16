@@ -347,10 +347,28 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Pole Cellular Mast Survey (Android + NetMonster)</h2>
-              <p class="card-subtitle">Measure right at the DCU pole to test cellular coverage against the installed modem module.</p>
+              <p class="card-subtitle">Stand right beside the DCU pole with an Android phone running <strong>NetMonster</strong>, <strong>CellMapper</strong>, or <strong>Network Cell Info Lite</strong>.</p>
             </div>
             <span id="signalQualityBadge" class="badge badge-warn">Marginal</span>
           </div>
+
+          <details class="ref-acc" style="margin-bottom:14px;">
+            <summary>How to Run the Pole Cellular Mast Survey (Step-by-Step)</summary>
+            <div class="ref-body">
+              <ol style="margin:0; padding-left:18px; line-height:1.58;">
+                <li><strong>Stand right at the DCU pole (outdoors, not inside a vehicle/building):</strong> Open <strong>NetMonster</strong> (or <strong>CellMapper</strong> / <strong>Network Cell Info Lite</strong>) with the site SIM (or test MTN, Airtel, and Glo SIMs to compare).</li>
+                <li><strong>Record Live 4G LTE Bands, RSRP &amp; SINR:</strong> Tap every LTE band displayed (e.g., MTN <code>B20 (800)</code>, <code>B28 (700)</code>, <code>B7 (2600)</code>, <code>B3 (1800)</code>; Airtel <code>B3</code>/<code>B1</code>; Glo <code>B28</code>/<code>B3</code>), then enter the <strong>RSRP (dBm)</strong> and <strong>SINR (dB)</strong> below.</li>
+                <li><strong>Watch for 4G &rarr; 2G/3G Drops (1–2 min):</strong> Load a webpage or quick speed test at the pole. If 4G drops to 3G/2G, tick <em>"Phone drops from 4G to 2G/3G"</em> (critical because <code>EC600M-EU</code> has <strong>no 2G fallback</strong>).</li>
+                <li><strong>Run the Forced 2G-Only Check:</strong> Temporarily set Android SIM Preferred Network to <strong>2G Only (GSM)</strong> (or dial <code>*#*#4636#*#*</code> &rarr; Phone Info &rarr; <code>GSM only</code>) to confirm <strong>GSM 900/1800</strong> exists and read 2G RxLev (<code>&gt; -85 dBm</code> = strong). <em>Why: EC600 modules have NO 3G radio, so a 3G-only mast without 2G leaves the DCU offline.</em> Switch phone back to 4G/Auto afterward.</li>
+                <li><strong>Find Mast Direction (Bearing):</strong> Check the tower map in CellMapper/NetMonster—or walk around the pole shielding the phone with your body to see which compass direction gives the strongest RSRP (needed if aiming a directional 698–2700 MHz 4G Yagi).</li>
+              </ol>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
+                <span class="badge badge-pass">Pass: 4G RSRP &gt; -95 dBm &amp; SINR &gt; 5 dB (2G &gt; -85 dBm)</span>
+                <span class="badge badge-warn">Marginal: -95 to -112 dBm &rarr; Add 4G Yagi</span>
+                <span class="badge badge-fail">Fail: &lt; -112 dBm or SINR &lt; 0 dB &rarr; Switch SIM / Starlink</span>
+              </div>
+            </div>
+          </details>
 
           <div class="form-grid">
             <div class="field">
