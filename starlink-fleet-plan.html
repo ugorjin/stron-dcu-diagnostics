@@ -227,10 +227,13 @@
     <div class="card controls-bar no-print">
       <div class="controls-group">
         <label class="inline-ctrl" style="font-weight:600">
-          Radio Band:
+          BOQ Option:
           <select id="bandSelect">
-            <option value="5ghz">5 GHz Ubiquiti (Primary &mdash; Clear LOS)</option>
-            <option value="24ghz">2.4 GHz MikroTik (Fallback &mdash; Dense Trees)</option>
+            <option value="tplink_pharos">TP-Link Pharos CPE510/210 (Best Value &middot; Nigeria Stock)</option>
+            <option value="tenda_os3">Tenda OS3 5 GHz (Ultra-Budget &middot; 4&times;10/100 Ports)</option>
+            <option value="mikrotik_24">MikroTik 2.4 GHz (Best Foliage &amp; Carrier Reliability)</option>
+            <option value="ubiquiti_5">Ubiquiti airMAX 5 GHz (Baseline Carrier-Grade)</option>
+            <option value="omada_cloud">TP-Link Omada Bridge 5 GHz (Cloud SDN Managed)</option>
           </select>
         </label>
         <label class="inline-ctrl">
@@ -260,6 +263,32 @@
     <!-- ===================== FLEET OVERVIEW VIEW ===================== -->
     <div id="fleetView" class="stack">
       <section class="kpi-grid" id="fleetKpis"></section>
+
+      <!-- Alternate BOQ Comparison Matrix -->
+      <div class="card card-flush">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <h2>Cost-Effective Alternate BOQs &mdash; 5 Vendor Architectures Compared (10 Ready Sites &middot; 91 DCUs)</h2>
+            <p class="subtitle">Since AMI polling uses &lt;100 kbps per site, budget 10/100 outdoor CPEs with included PoE save <strong>$3,500&ndash;$6,000+</strong> with zero performance loss. Click any row to load its full BOQ.</p>
+          </div>
+          <span class="badge badge-ok">Click Any Row to Switch BOQ</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>BOQ Tier &amp; Vendor</th>
+                <th>Base AP &amp; CPE Models</th>
+                <th class="text-right">10-Site Backhaul</th>
+                <th class="text-right">Per DCU</th>
+                <th class="text-right">Savings vs Ubiquiti</th>
+                <th>Key Pros &amp; Trade-Offs (Nigeria Field Context)</th>
+              </tr>
+            </thead>
+            <tbody id="altBoqBody"></tbody>
+          </table>
+        </div>
+      </div>
 
       <!-- 12-Site Matrix -->
       <div class="card card-flush">
@@ -475,13 +504,51 @@
       return '$' + Math.round(usd).toLocaleString('en-US');
     }
 
-    function buildBoqRows(bc, siteCount, siteNameLabel) {
-      const band = document.getElementById('bandSelect').value;
+    const BOQ_PRESETS = {
+      tenda_os3: {
+        short: 'Tenda OS3 5 GHz (Ultra-Budget)',
+        badge: 'Lowest Cost',
+        badgeCls: 'badge-ok',
+        models: 'Tenda OS3 (60\u00b0 12 dBi, 4\u00d710/100, PoE incl.) + hEX lite',
+        notes: 'Stocked in Ikeja (~₦46k/unit); 4 built-in 10/100 ports eliminate relay switches & STRON auto-neg trap. Basic web UI (no cloud); best for 3\u201314 DCU sites.'
+      },
+      tplink_pharos: {
+        short: 'TP-Link Pharos CPE510/210 (Best Value)',
+        badge: 'Recommended',
+        badgeCls: 'badge-pri',
+        models: 'TP-Link CPE510/210 (PoE + 6 kV ESD incl.) + hEX lite',
+        notes: 'Ubiquitous in Nigeria; native 10/100 port avoids STRON GbE trap; MAXtream TDMA + free Pharos Control. Uses 2\u00d7 back-to-back CPEs on >60\u00b0 sectors.'
+      },
+      mikrotik_24: {
+        short: 'MikroTik 2.4 GHz (Best Foliage)',
+        badge: 'Best Reliability',
+        badgeCls: 'badge-ok',
+        models: 'mANTBox 2 12s (120\u00b0) + SXTsq Lite2 (PoE incl.) + hEX lite',
+        notes: 'True 120\u00b0 carrier sectors + best rural tree-canopy penetration + native 10/100 CPEs + RouterOS watchdog scripts. Ideal for Orakamu & dense-tree sites.'
+      },
+      ubiquiti_5: {
+        short: 'Ubiquiti airMAX 5 GHz (Baseline)',
+        badge: 'Carrier 5 GHz',
+        badgeCls: 'badge',
+        models: 'LiteAP AC (LAP-120) + NanoStation 5AC Loco + POE-24-12W-G',
+        notes: 'Polished airMAX AC TDMA UI & highest speed, but Loco5AC ships without PoE (+$12/unit) and GbE ports can need 10/100 switch for STRON DCUs.'
+      },
+      omada_cloud: {
+        short: 'TP-Link Omada Bridge (Cloud SDN)',
+        badge: 'Cloud Managed',
+        badgeCls: 'badge-warn',
+        models: 'Omada Sector Bridge 5 + EAP215-Bridge (3\u00d7GbE, PoE+12V DC)',
+        notes: 'NOT cheaper, but gives free Omada Cloud SDN across all 12 sites from Abuja HQ + 3 built-in GbE ports (no relay switches). Note: Omada EAP110/225-Outdoor Wi-Fi APs are too short-range (200\u2013300 m) for 1\u20132 km links.'
+      }
+    };
+
+    function buildBoqRows(bc, siteCount, siteNameLabel, forcedPreset) {
+      const band = forcedPreset || document.getElementById('bandSelect').value;
       const hasPole = document.getElementById('hasPoleChk').checked;
       const gen2 = document.getElementById('gen2Chk').checked;
       const rows = [];
 
-      // Mandatory STRON Ethernet DCUs (separate hardware quote, priced as TBD/Vendor)
+      // Mandatory STRON Ethernet DCUs
       rows.push({
         cat: 'STRON DCU (Mandatory)',
         item: 'Full STRON Ethernet DCU (RJ45 Factory Unit \u2014 NO J2 Module Swap)',
@@ -489,21 +556,46 @@
         note: 'Full swap required (J2 swap does not preserve ID or work in 4G board); re-bind meters in STRON/Volta'
       });
 
-      if (band === '5ghz') {
+      let routerModel = 'MikroTik hEX lite (RB750r2) 5-Port 10/100 Router';
+      let routerUnit = 40;
+      let switchQty = bc.switches;
+      let switchNote = 'Relay hub interconnects + 1 spare per site for STRON 10/100 auto-negotiation';
+
+      if (band === 'tenda_os3') {
+        const apQty = Math.ceil(bc.sector_aps * 1.5);
+        rows.push({ cat: 'Base Station AP', item: 'Tenda OS3 5 GHz 12 dBi 60\u00b0 Outdoor CPE (AP Mode \u2014 PoE + 4\u00d710/100 incl.)', qty: apQty, unit: 32, note: '1\u00d7 for narrow arcs (<60\u00b0); 2\u00d7 side-by-side for wide 120\u00b0 sectors ($64 vs $130)' });
+        rows.push({ cat: 'Remote / Relay CPEs', item: 'Tenda OS3 5 GHz 12 dBi Outdoor CPE (Client / Relay \u2014 PoE + 4\u00d710/100 incl.)', qty: bc.cpes, unit: 32, note: 'Built-in 4-port 10/100 switch eliminates relay switches & STRON GbE mismatch!' });
+        switchQty = siteCount; // only 1 spare per site needed (OS3 has 4 built-in ports)
+        switchNote = 'Tenda OS3 has 4 built-in 10/100 ports (no relay switches needed); 1 spare per site';
+      } else if (band === 'tplink_pharos') {
+        const apQty = Math.ceil(bc.sector_aps * 1.5);
+        rows.push({ cat: 'Base Station AP', item: 'TP-Link Pharos CPE510 (5 GHz 13 dBi) or CPE210 (2.4 GHz 9 dBi) \u2014 PoE incl.', qty: apQty, unit: 40, note: '1\u00d7 for narrow arcs; 2\u00d7 side-by-side for wide sectors; 6 kV lightning + Pharos Control' });
+        rows.push({ cat: 'Remote / Relay CPEs', item: 'TP-Link Pharos CPE510 (5 GHz) or CPE210 (2.4 GHz) \u2014 PoE + 10/100 incl.', qty: bc.cpes, unit: 40, note: 'Native 10/100 shielded port (no STRON GbE trap), 24 V PoE + strap included' });
+      } else if (band === 'mikrotik_24') {
+        rows.push({ cat: 'Base Station AP', item: 'MikroTik mANTBox 2 12s \u2014 2.4 GHz 120\u00b0 12 dBi Sector (PoE incl.)', qty: bc.sector_aps, unit: 99, note: 'True 120\u00b0 carrier sector; best foliage penetration; RouterOS watchdog' });
+        rows.push({ cat: 'Remote / Relay CPEs', item: 'MikroTik SXTsq Lite2 \u2014 2.4 GHz 10 dBi Outdoor CPE (PoE + 10/100 incl.)', qty: bc.cpes, unit: 39, note: 'Official $39 MSRP incl. 24 V PoE + clamp; native 10/100 port' });
+      } else if (band === 'omada_cloud') {
+        rows.push({ cat: 'Base Station AP', item: 'TP-Link Omada Sector Bridge 5 \u2014 5 GHz 120\u00b0 Cloud-Managed Sector (PoE incl.)', qty: bc.sector_aps, unit: 180, note: 'Centralized Omada Cloud SDN monitoring across all 12 sites from Abuja HQ' });
+        rows.push({ cat: 'Remote / Relay CPEs', item: 'TP-Link Omada EAP215-Bridge (5 GHz 5 km \u2014 3\u00d7 GbE + PoE + 12 V DC incl.)', qty: bc.cpes, unit: 70, note: '3 built-in GbE ports eliminate relay switches; supports direct 12 V solar DC' });
+        routerModel = 'TP-Link Omada ER605 Gigabit VPN Router (Omada SDN)';
+        routerUnit = 60;
+        switchQty = siteCount;
+        switchNote = 'EAP215-Bridge has 3 built-in Ethernet ports (1 spare 10/100 switch/site for STRON fix)';
+      } else {
+        // ubiquiti_5 baseline
         rows.push({ cat: 'Base Station AP', item: 'Ubiquiti LiteAP AC (LAP-120) \u2014 5 GHz 120\u00b0 16 dBi Sector', qty: bc.sector_aps, unit: 130, note: 'Includes 24 V PoE injector & pole mount' });
         rows.push({ cat: 'Remote / Relay CPEs', item: 'Ubiquiti NanoStation 5AC Loco (Loco5AC)', qty: bc.cpes, unit: 55, note: 'DCU poles + PtP relay radios (ships WITHOUT PoE!)' });
         rows.push({ cat: 'PoE Injectors', item: 'Ubiquiti POE-24-12W-G (24 V 0.5 A Gigabit Passive PoE)', qty: bc.cpes, unit: 12, note: 'Mandatory power injectors for all Loco5AC units' });
-      } else {
-        rows.push({ cat: 'Base Station AP', item: 'MikroTik mANTBox 2 12s \u2014 2.4 GHz 120\u00b0 12 dBi Sector', qty: bc.sector_aps, unit: 115, note: 'Foliage-tolerant 2.4 GHz sector; PoE included' });
-        rows.push({ cat: 'Remote / Relay CPEs', item: 'MikroTik SXTsq Lite2 \u2014 2.4 GHz 10 dBi Outdoor CPE', qty: bc.cpes, unit: 48, note: 'Includes 24 V PoE injector & pole clamp' });
+        routerModel = 'MikroTik hEX (RB750Gr3) 5-Port Gigabit Router';
+        routerUnit = 65;
       }
 
-      rows.push({ cat: 'Core Router', item: 'MikroTik hEX (RB750Gr3) 5-Port Gigabit Router', qty: siteCount, unit: 65, note: '1 per Solar Site; static DHCP (.101+) & ping watchdog' });
+      rows.push({ cat: 'Core Router', item: routerModel, qty: siteCount, unit: routerUnit, note: '1 per Solar Site; static DHCP (.101+) & ping watchdog (100 kbps AMI needs <1% CPU)' });
       if (bc.fiber_kits > 0) {
         rows.push({ cat: 'Direct Fiber Kit', item: '150 m Pre-Term Outdoor Armored SM Fiber (LC-LC) + 2\u00d7 Media Converters & SFPs', qty: bc.fiber_kits, unit: 95, note: 'Direct drop for DCUs within 140 m of Solar Site; 100% lightning isolation' });
       }
-      rows.push({ cat: 'Relay / Field Switch', item: '5-Port / 8-Port Unmanaged 10/100 Switch (TP-Link TL-SF1005D/1008D)', qty: bc.switches, unit: 15, note: 'Relay hub interconnects + 1 spare per site for STRON 10/100 auto-negotiation' });
-      rows.push({ cat: 'Surge Protection', item: 'Ubiquiti ETH-SP-G2 Outdoor Ethernet Surge Protector', qty: bc.surge_protectors, unit: 15, note: 'Top+bottom on hub masts + 1 per remote pole radio' });
+      rows.push({ cat: 'Relay / Field Switch', item: '5-Port / 8-Port Unmanaged 10/100 Switch (TP-Link TL-SF1005D/1008D)', qty: switchQty, unit: 15, note: switchNote });
+      rows.push({ cat: 'Surge Protection', item: 'Ubiquiti ETH-SP-G2 Outdoor Ethernet Surge Protector', qty: bc.surge_protectors, unit: 15, note: 'Top+bottom on hub masts + 1 per remote pole radio (critical in Benue/Nasarawa)' });
       if (gen2) {
         rows.push({ cat: 'Starlink Adapter', item: 'Starlink Gen 2 Ethernet Adapter', qty: siteCount, unit: 40, note: 'Skip on sites with Starlink Gen 3 router (built-in RJ45)' });
       }
@@ -524,8 +616,8 @@
       }));
     }
 
-    function sumSiteBackhaulUsd(bc) {
-      const rows = buildBoqRows(bc, 1, '');
+    function sumSiteBackhaulUsd(bc, forcedPreset) {
+      const rows = buildBoqRows(bc, 1, '', forcedPreset);
       return rows.reduce((s, r) => s + (r.total || 0), 0);
     }
 
@@ -569,6 +661,7 @@
     function renderFleetView() {
       const ready = FLEET.filter(s => s.ready);
       const { counts, readyCount } = getConsolidatedCounts();
+      const activeBand = document.getElementById('bandSelect').value;
       const fleetRows = buildBoqRows(counts, readyCount, 'Fleet');
       const totalBackhaul = fleetRows.reduce((s, r) => s + (r.total || 0), 0);
       const totalMetersReady = ready.reduce((s, x) => s + x.totalMeters, 0);
@@ -578,7 +671,7 @@
         <div class="card">
           <div class="kpi-label">Backhaul Capex (10 Ready Sites)</div>
           <div class="kpi-val">${fmtMoney(totalBackhaul)}</div>
-          <div class="kpi-sub">${fmtMoney(totalBackhaul / counts.stron_eth_dcus)}/DCU avg &middot; Excl. STRON</div>
+          <div class="kpi-sub">${fmtMoney(totalBackhaul / counts.stron_eth_dcus)}/DCU &middot; ${(BOQ_PRESETS[activeBand] || {}).short || ''}</div>
         </div>
         <div class="card">
           <div class="kpi-label">STRON Ethernet DCUs Required</div>
@@ -596,6 +689,37 @@
           <div class="kpi-sub">From Betse, Saminaka, Udeni, Wuese</div>
         </div>
       `;
+
+      // Render 5-Option Alternate BOQ Comparison Table
+      const ubiBase = buildBoqRows(counts, readyCount, 'Fleet', 'ubiquiti_5').reduce((s, r) => s + (r.total || 0), 0);
+      document.getElementById('altBoqBody').innerHTML = Object.entries(BOQ_PRESETS).map(([key, p]) => {
+        const tot = buildBoqRows(counts, readyCount, 'Fleet', key).reduce((s, r) => s + (r.total || 0), 0);
+        const diff = ubiBase - tot;
+        const pct = Math.round((diff / ubiBase) * 100);
+        const isAct = key === activeBand;
+        const savTxt = diff > 0 ? `<span class="c-success" style="font-weight:700">-${fmtMoney(diff)} (${pct}%)</span>`
+          : (diff < 0 ? `<span class="c-warning">+${fmtMoney(-diff)}</span>` : '<span class="muted">Baseline</span>');
+        return `
+          <tr class="clickable-row" data-preset="${key}" style="${isAct ? 'background:var(--primary-soft)' : ''}">
+            <td class="nowrap">
+              <strong>${p.short}</strong>
+              <div style="margin-top:3px"><span class="badge ${isAct ? 'badge-pri' : p.badgeCls}">${isAct ? 'ACTIVE BOQ' : p.badge}</span></div>
+            </td>
+            <td style="font-size:12px">${p.models}</td>
+            <td class="text-right mono tnum" style="font-weight:700">${fmtMoney(tot)}</td>
+            <td class="text-right mono tnum muted">${fmtMoney(tot / counts.stron_eth_dcus)}</td>
+            <td class="text-right mono tnum">${savTxt}</td>
+            <td class="muted" style="font-size:12px">${p.notes}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('altBoqBody').querySelectorAll('[data-preset]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          document.getElementById('bandSelect').value = tr.dataset.preset;
+          renderFleetView();
+        });
+      });
 
       document.getElementById('fleetMatrixBody').innerHTML = FLEET.map(s => {
         if (!s.ready) {
@@ -642,6 +766,7 @@
 
     function renderBoqTable(bodyId, footId, rows, footLabel) {
       const grand = rows.reduce((s, r) => s + (r.total || 0), 0);
+      const activePreset = BOQ_PRESETS[document.getElementById('bandSelect').value] || {};
       document.getElementById(bodyId).innerHTML = rows.map(r => `
         <tr ${r.unit === null ? 'style="background:var(--warning-soft)"' : ''}>
           <td class="muted tnum">${r.num}</td>
@@ -658,7 +783,7 @@
         <tr>
           <td colspan="5" class="text-right">${footLabel}</td>
           <td class="text-right mono tnum c-primary" style="font-size:15px">${fmtMoney(grand)}</td>
-          <td class="muted" style="font-size:12px;font-weight:400">${document.getElementById('bandSelect').value === '5ghz' ? '5 GHz Ubiquiti PtMP' : '2.4 GHz MikroTik Foliage PtMP'}</td>
+          <td class="muted" style="font-size:12px;font-weight:400">${activePreset.short || ''}</td>
         </tr>
       `;
     }
@@ -735,7 +860,7 @@
         <div class="card">
           <div class="kpi-label">${site.name} Backhaul Est.</div>
           <div class="kpi-val">${fmtMoney(backhaulUsd)}</div>
-          <div class="kpi-sub">${document.getElementById('bandSelect').value === '5ghz' ? '5 GHz Ubiquiti' : '2.4 GHz MikroTik'} &middot; Excl. STRON</div>
+          <div class="kpi-sub">${(BOQ_PRESETS[document.getElementById('bandSelect').value] || {}).short || ''} &middot; Excl. STRON</div>
         </div>
         <div class="card">
           <div class="kpi-label">STRON Ethernet DCUs</div>
