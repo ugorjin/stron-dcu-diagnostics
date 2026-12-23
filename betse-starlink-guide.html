@@ -165,7 +165,8 @@
     <!-- Top Links -->
     <div class="top-nav no-print">
       <div style="display:flex;gap:14px;flex-wrap:wrap;">
-        <a href="./index.html">&larr; STRON DCU Field Diagnostics</a>
+        <a href="./starlink-fleet-plan.html">&larr; All 12 DARES I Sites (Fleet Plan)</a>
+        <a href="./index.html">DCU Field Diagnostics</a>
         <a href="./dashboard.html">Fleet Dashboard</a>
       </div>
       <button id="themeBtn" class="btn" type="button">Toggle Dark Mode</button>
@@ -254,7 +255,7 @@
             <ul class="rules-list">
               <li>
                 <span class="c-warning" style="font-weight:800">1.</span>
-                <span><strong>Bench-test 1 Ethernet J2 module first</strong> &mdash; confirm <code class="mono">STC18-A-V2.0</code> firmware detects RJ45 and keeps Concentrator ID (otherwise buy 6 full Ethernet DCUs &amp; reuse 4G units elsewhere).</span>
+                <span><strong>Full STRON Ethernet DCU swap required (6 units)</strong> &mdash; Ethernet J2 modules cannot swap into 4G mainboards and module swaps do not preserve Concentrator IDs. Plan meter re-binding in STRON/Volta and keep pulled 4G <code class="mono">EC600</code> DCUs as spares.</span>
               </li>
               <li>
                 <span class="c-primary" style="font-weight:800">2.</span>
@@ -326,11 +327,9 @@
       </div>
 
       <div class="card" style="font-size:13px">
-        <h3 style="margin-bottom:6px">Separate Line Item: STRON DCU Hardware (Order After Phase 0 Bench Test)</h3>
+        <h3 style="margin-bottom:6px">Mandatory STRON Hardware Swap: 6&times; Full STRON Ethernet DCUs</h3>
         <p class="muted" style="margin:0">
-          <strong style="color:var(--fg)">Option 1 (Cheaper):</strong> 6&times; STRON <code class="mono">STC18-A</code> J2 Plug-In Ethernet (RJ45) modules (buy 1 first to verify firmware + Concentrator ID retention).
-          &nbsp;|&nbsp;
-          <strong style="color:var(--fg)">Option 2 (Zero-Risk):</strong> 6&times; Full STRON Ethernet DCUs (redeploy recovered 4G <code class="mono">EC600</code> DCUs to strong-LTE sites as spares).
+          <strong style="color:var(--fg)">Confirmed:</strong> Ethernet J2 modules cannot swap into 4G mainboards and module swaps do not preserve Concentrator IDs. Order <strong style="color:var(--fg)">6&times; full STRON Ethernet DCUs</strong>, re-bind the 1,085 meters in STRON/Volta, and keep the 6 recovered 4G <code class="mono">EC600</code> DCUs as spares for strong-LTE sites.
         </p>
       </div>
     </section>
@@ -487,15 +486,14 @@
       { cat: 'Outdoor Cabling', item: 'Outdoor UV-Rated Shielded FTP Cat6 (305 m Box) + Shielded RJ45s', qty: 1, unit: 115, note: 'Mast runs, pole drops & weatherproof jumpers' },
       { cat: 'Enclosures', item: 'IP65 Outdoor Weatherproof Junction Box (250\u00d7200\u00d7120 mm)', qty: 6, unit: 15, note: '1 per DCU pole (houses PoE, AC tap, fiber converter / switch)' },
       { cat: 'Earthing Kit', item: '16 mm\u00b2 Bare Copper Earth Wire (20 m) + Copper Earth Rod + Clamps', qty: 1, unit: 45, note: 'Grounds Solar Site GI mast & Ethernet surge arrestors' },
-      { cat: 'DCU Glands', item: 'M20 / PG13.5 Waterproof RJ45 Cable Glands', qty: 6, unit: 3, note: 'Weatherproofs Cat6 entry into STC18-A enclosures' },
     ];
 
     const CHECKLIST = [
       {
-        phase: 'Phase 0 \u2014 Bench Validation & Site Check (Before Bulk Order)',
+        phase: 'Phase 0 \u2014 Pre-Procurement Verification',
         items: [
           { id: 'c1', text: 'Check Betse Starlink router model (Gen 3 has built-in RJ45; Gen 2 requires Starlink Ethernet Adapter).' },
-          { id: 'c2', text: 'Bench-test 1 STRON Ethernet J2 module (or spare Ethernet DCU) directly on Starlink \u2014 confirm Mode/Net LEDs, 3\u00b7ON-line, Volta meter polling, and whether Concentrator ID is preserved.' },
+          { id: 'c2', text: 'Procure 6\u00d7 full STRON Ethernet DCUs (module swaps do not work in 4G boards or preserve IDs) and pre-register their IDs in STRON/Volta.' },
           { id: 'c3', text: 'Stand at Solar Site with phone compass and check tree height along 70\u00b0 (DCU 3), 104\u00b0 (DCU 4), 270\u00b0 (DCU 5), 332\u00b0 (DCU 6) \u2192 finalize 5 GHz vs 2.4 GHz radio order.' },
         ]
       },

@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DARES I 12-Site Starlink-to-DCU Backhaul Master Plan, Interactive GPS Topology Maps, Consolidated & Per-Site BOQs, Compass Aiming Sheets, and Rollout Checklists." />
+  <title>DARES I Fleet: Starlink-to-DCU Backhaul Planner &amp; BOQ</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --fg: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0b57b7;
+      --primary-soft: rgba(11, 87, 183, 0.09);
+      --primary-fg: #ffffff;
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.1);
+      --warning: #b45309;
+      --warning-soft: rgba(180, 83, 9, 0.1);
+      --error: #dc2626;
+      --error-soft: rgba(220, 38, 38, 0.09);
+      --hover: #f1f5f9;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    html.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-fg: #ffffff;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --error: #ef4444;
+      --error-soft: rgba(239, 68, 68, 0.14);
+      --hover: #1e293b;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 18px 16px 48px; }
+    .stack > * + * { margin-top: 18px; }
+    .top-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+    .top-nav a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { text-decoration: underline; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 5px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+      background: var(--card); border: 1px solid var(--border); color: var(--fg);
+    }
+    .badge-ok { background: var(--success-soft); color: var(--success); border-color: transparent; }
+    .badge-warn { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+    .badge-err { background: var(--error-soft); color: var(--error); border-color: transparent; }
+    .badge-pri { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px;
+      font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:hover { background: var(--hover); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+
+    .alert-banner {
+      padding: 12px 14px; border-radius: 8px; border: 1px solid var(--warning);
+      background: var(--warning-soft); font-size: 12.5px;
+    }
+    .alert-banner strong { color: var(--fg); }
+
+    .site-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--border);
+    }
+    .site-pill {
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .site-pill:hover { background: var(--hover); }
+    .site-pill.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .site-pill.pending { opacity: 0.78; border-style: dashed; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; box-shadow: var(--shadow);
+    }
+    .card-flush { padding: 0; overflow: hidden; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .progress-track { width: 100%; height: 6px; border-radius: 99px; background: var(--border); margin-top: 8px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.2s; }
+
+    .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border); overflow-x: auto; white-space: nowrap; }
+    .tab-btn {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      padding: 0 2px 10px; font-size: 13.5px; cursor: pointer; color: var(--muted); font-weight: 500;
+    }
+    .tab-btn[aria-selected="true"] { border-bottom-color: var(--primary); color: var(--fg); font-weight: 700; }
+    .hidden { display: none !important; }
+
+    .controls-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; font-size: 12px;
+    }
+    .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    select, input[type="number"] {
+      padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--fg); font-size: 12px;
+    }
+    input[type="checkbox"] { accent-color: var(--primary); cursor: pointer; }
+    label.inline-ctrl { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    thead th { background: var(--bg); font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    tbody tr:hover { background: var(--hover); }
+    tfoot td { background: var(--bg); font-weight: 700; border-top: 2px solid var(--border); border-bottom: none; }
+    .clickable-row { cursor: pointer; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .nowrap { white-space: nowrap; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .muted { color: var(--muted); }
+    .c-primary { color: var(--primary); }
+    .c-success { color: var(--success); }
+    .c-warning { color: var(--warning); }
+    .c-error { color: var(--error); }
+
+    .map-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 960px) { .map-grid { grid-template-columns: 2fr 1fr; } }
+    .map-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+    .map-svg { width: 100%; min-width: 480px; height: auto; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-line { width: 14px; height: 2.5px; display: inline-block; }
+
+    .insp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; margin-top: 10px; }
+    .col-span-2 { grid-column: span 2; }
+    .note-box { margin-top: 10px; padding: 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+
+    .traps-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 768px) { .traps-grid { grid-template-columns: repeat(3, 1fr); } }
+    .chk-phase { display: flex; flex-direction: column; gap: 10px; }
+    .chk-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 13px; }
+    .chk-row input { margin-top: 3px; }
+    .chk-done { text-decoration: line-through; color: var(--muted); }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container stack">
+
+    <!-- Top Nav -->
+    <div class="top-nav no-print">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="./index.html">&larr; STRON DCU Field Diagnostics</a>
+        <a href="./dashboard.html">Fleet Dashboard</a>
+        <a href="./betse-starlink-guide.html">Betse Quick Sheet</a>
+      </div>
+      <button id="themeBtn" class="btn" type="button">Toggle Dark Mode</button>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px">
+          <span class="badge badge-pri">DARES I &middot; 12 COMMUNITIES</span>
+          <span class="muted" style="font-size:12px">Prado Power &middot; Starlink-to-DCU Backhaul Master Plan &amp; BOQ</span>
+        </div>
+        <h1>Fleet Starlink-to-DCU Backhaul Action Guide</h1>
+        <p class="subtitle">
+          Terrain-verified wireless &amp; fiber topologies, full STRON Ethernet DCU swap counts, compass aiming sheets &amp; exportable BOQs across all 12 DARES I sites.
+        </p>
+      </div>
+      <div class="btn-row no-print">
+        <button id="exportCsvBtn" class="btn" type="button">Export BOQ CSV</button>
+        <button onclick="window.print()" class="btn btn-primary" type="button">Print / Save PDF</button>
+      </div>
+    </header>
+
+    <!-- Confirmed Hardware Rule Banner -->
+    <div class="alert-banner">
+      <strong>Confirmed Hardware Rule (Full DCU Swap Required):</strong>
+      STRON Ethernet J2 modules <strong>cannot</strong> swap into existing 4G <code class="mono">STC18-A</code> mainboards, and module swaps do not preserve Concentrator IDs.
+      Every site migrating to Starlink requires <strong>full STRON Ethernet DCUs</strong> (with meter re-binding in STRON/Volta). Recovered 4G <code class="mono">EC600</code> DCUs from live sites (21 units across Betse, Saminaka, Udeni, Wuese) become fleet spares for non-Starlink sites.
+    </div>
+
+    <!-- Site Switcher Strip -->
+    <div id="siteStrip" class="site-strip no-print"></div>
+
+    <!-- Global Controls Bar (applies to Fleet BOQ & Site BOQ) -->
+    <div class="card controls-bar no-print">
+      <div class="controls-group">
+        <label class="inline-ctrl" style="font-weight:600">
+          Radio Band:
+          <select id="bandSelect">
+            <option value="5ghz">5 GHz Ubiquiti (Primary &mdash; Clear LOS)</option>
+            <option value="24ghz">2.4 GHz MikroTik (Fallback &mdash; Dense Trees)</option>
+          </select>
+        </label>
+        <label class="inline-ctrl">
+          <input id="hasPoleChk" type="checkbox" />
+          <span>Use existing Prado HT poles (exclude from cost)</span>
+        </label>
+        <label class="inline-ctrl">
+          <input id="gen2Chk" type="checkbox" checked />
+          <span>Include Starlink Gen 2 Adapter</span>
+        </label>
+      </div>
+      <div class="controls-group">
+        <label class="inline-ctrl">
+          Currency:
+          <select id="currencySelect">
+            <option value="USD">USD ($)</option>
+            <option value="NGN">NGN (&#8358;)</option>
+          </select>
+        </label>
+        <label id="fxWrap" class="inline-ctrl hidden">
+          Rate:
+          <input id="fxRate" type="number" value="1550" min="500" max="5000" step="50" style="width:82px" class="mono tnum" />
+        </label>
+      </div>
+    </div>
+
+    <!-- ===================== FLEET OVERVIEW VIEW ===================== -->
+    <div id="fleetView" class="stack">
+      <section class="kpi-grid" id="fleetKpis"></section>
+
+      <!-- 12-Site Matrix -->
+      <div class="card card-flush">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <h2>All 12 DARES I Communities &mdash; Starlink Backhaul Feasibility &amp; Capex Matrix</h2>
+            <p class="subtitle">Click any site row to open its GPS topology map, exact pole aiming table, BOQ, and rollout checklist.</p>
+          </div>
+          <span class="badge badge-ok">10 Ready (91/91 DCUs = 100% LOS)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Site</th>
+                <th>State / Stage</th>
+                <th class="text-center">Ethernet DCUs</th>
+                <th class="text-right">Meters</th>
+                <th class="text-center">Span (m)</th>
+                <th>Topology (Sectors / Fiber / Relays)</th>
+                <th class="text-right">Backhaul Est.</th>
+                <th class="text-center no-print">Plan</th>
+              </tr>
+            </thead>
+            <tbody id="fleetMatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Consolidated Fleet BOQ -->
+      <div class="card card-flush">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+          <h2>Consolidated Procurement BOQ &mdash; All 10 Ready Sites Combined (91 DCUs)</h2>
+          <p class="subtitle">Aggregated hardware list across Betse, Saminaka, Udeni, Wuese, Adabu, Lobi, Uduo, Ashangwa, Assakio, and Orakamu.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Category</th>
+                <th>Item &amp; Exact Model / Spec</th>
+                <th class="text-center">Total Qty</th>
+                <th class="text-right">Unit</th>
+                <th class="text-right">Total</th>
+                <th>Fleet Allocation Notes</th>
+              </tr>
+            </thead>
+            <tbody id="fleetBoqBody"></tbody>
+            <tfoot id="fleetBoqFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Key Fleet Engineering Highlights -->
+      <div class="traps-grid">
+        <div class="card">
+          <h3 class="c-success" style="margin-bottom:6px">5 Zero-Relay Direct-LOS Sites</h3>
+          <p class="muted" style="margin:0;font-size:12.5px"><strong>Udeni (4), Wuese (3), Adabu (4), Ashangwa (9), and Assakio (14)</strong> have 100% direct line-of-sight from their Solar Site concrete pole mast &mdash; fastest sites to deploy (1&ndash;2 days each).</p>
+        </div>
+        <div class="card">
+          <h3 class="c-primary" style="margin-bottom:6px">4 Single-Relay Sites + Direct Fiber</h3>
+          <p class="muted" style="margin:0;font-size:12.5px"><strong>Betse</strong> (DCU 3&rarr;2 + DCU 1 fiber), <strong>Saminaka</strong> (DCU 2&rarr;3), <strong>Lobi</strong> (DCU 1&rarr;2 + DCU 4 fiber at 17 m), and <strong>Uduo</strong> (DCU 1&rarr;12, 350 m hop) each clear 100% of DCUs with just 1 local relay.</p>
+        </div>
+        <div class="card">
+          <h3 class="c-warning" style="margin-bottom:6px">Orakamu Hilltop Hub Architecture</h3>
+          <p class="muted" style="margin:0;font-size:12.5px">Orakamu's Solar Site sits in a 380 m valley blocking 21/25 DCUs directly. Shooting 1 PtP link up to <strong>DCU 13 (439 m)</strong> + 1 summit hop to <strong>DCU 25 (496 m)</strong> achieves <strong>25/25 (100%)</strong> coverage with zero trenching.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PER-SITE VIEW ===================== -->
+    <div id="siteView" class="stack hidden">
+      <section class="kpi-grid" id="siteKpis"></section>
+
+      <!-- Site Summary Card -->
+      <div id="siteSummaryCard" class="card" style="font-size:13px"></div>
+
+      <!-- Pending Site Special Panel (Utonkon / Azara) -->
+      <div id="pendingPanel" class="stack hidden"></div>
+
+      <!-- Ready Site Tabs -->
+      <div id="readySitePanels" class="stack">
+        <nav class="tabs no-print" role="tablist">
+          <button class="tab-btn" role="tab" aria-selected="true" data-tab="map">1. Map &amp; Topology</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="boq">2. Site BOQ</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="aiming">3. Pole, Aiming &amp; IP Sheet</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="checklist">4. Rollout Checklist</button>
+        </nav>
+
+        <!-- Subtab 1: Map -->
+        <section id="subtab-map" class="subtab-panel">
+          <div class="map-grid">
+            <div class="card">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px">
+                <div>
+                  <h2 id="mapTitle">Site Wireless &amp; Fiber Topology</h2>
+                  <p class="subtitle">True GPS scale. Click any node for pole height, aiming bearing, DEM clearance &amp; IP.</p>
+                </div>
+                <div class="legend">
+                  <span class="legend-item"><span class="legend-line" style="background:var(--success)"></span>Armored Fiber</span>
+                  <span class="legend-item"><span class="legend-line" style="background:var(--primary)"></span>Direct PtMP</span>
+                  <span class="legend-item"><span class="legend-line" style="border-top:2.5px dashed var(--warning);height:0"></span>Relay / Hilltop Hop</span>
+                </div>
+              </div>
+              <div class="map-wrap">
+                <svg id="siteMap" viewBox="0 0 720 470" class="map-svg" role="img" aria-label="Site wireless topology map"></svg>
+              </div>
+            </div>
+
+            <div class="stack" style="margin-top:0">
+              <div class="card">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px">Selected Node Details</div>
+                <div id="nodeInspector"></div>
+              </div>
+              <div class="card" style="font-size:12.5px">
+                <h3 style="margin-bottom:8px">Commissioning Guardrails</h3>
+                <ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px;color:var(--muted)">
+                  <li><strong style="color:var(--fg)">Full Ethernet DCUs only:</strong> Swap out cellular units and re-bind meters in STRON/Volta.</li>
+                  <li><strong style="color:var(--fg)">Unique IPs (.101+):</strong> Avoid STRON's default <code class="mono">192.168.1.x</code> collision with DHCP reservations on the MikroTik hEX.</li>
+                  <li><strong style="color:var(--fg)">10/100 link fix:</strong> If a DCU Ethernet <code class="mono">Net</code> LED stays dark on a working cable, insert a 5-port 10/100 switch.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Subtab 2: Site BOQ -->
+        <section id="subtab-boq" class="subtab-panel hidden stack">
+          <div class="card card-flush">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Category</th>
+                    <th>Item &amp; Exact Model / Spec</th>
+                    <th class="text-center">Qty</th>
+                    <th class="text-right">Unit</th>
+                    <th class="text-right">Total</th>
+                    <th>Field Note</th>
+                  </tr>
+                </thead>
+                <tbody id="siteBoqBody"></tbody>
+                <tfoot id="siteBoqFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Subtab 3: Aiming & IP -->
+        <section id="subtab-aiming" class="subtab-panel hidden stack">
+          <div class="card card-flush">
+            <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+              <h2 id="aimingTitle">Field Installation, Compass Aiming &amp; IP Sheet</h2>
+              <p class="subtitle">Subnet <code class="mono">192.168.1.0/24</code> &middot; Gateway <code class="mono">192.168.1.1</code> &middot; Radios in Layer-2 Transparent Bridge (WDS ON), 20 MHz width.</p>
+            </div>
+            <div class="table-wrap">
+              <table style="font-size:12.5px">
+                <thead>
+                  <tr>
+                    <th>Node / Mount Pole</th>
+                    <th class="text-center">Meters</th>
+                    <th>Backhaul Link</th>
+                    <th>Pole / GI Height</th>
+                    <th>Compass Aiming</th>
+                    <th class="text-center">5 GHz F60</th>
+                    <th>IP Plan</th>
+                  </tr>
+                </thead>
+                <tbody id="aimingBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Subtab 4: Checklist -->
+        <section id="subtab-checklist" class="subtab-panel hidden stack">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+            <div>
+              <h2 id="chkTitle">4-Phase Rollout Checklist</h2>
+              <p class="subtitle">Saved independently per site on this device.</p>
+            </div>
+            <button id="resetChecksBtn" class="btn no-print" type="button">Reset Site Checklist</button>
+          </div>
+          <div id="checklistBody" class="stack"></div>
+        </section>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="./js/starlink-fleet-data.js"></script>
+  <script>
+    const FLEET = (window.STARLINK_FLEET && window.STARLINK_FLEET.sites) || [];
+    let currentView = 'fleet'; // 'fleet' or site.id
+    let currentSubtab = 'map';
+    let selectedNodeId = 'SOLAR';
+
+    // Theme
+    try { if (localStorage.getItem('betse_guide_theme') === 'dark') document.documentElement.classList.add('dark'); } catch {}
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('betse_guide_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+    });
+
+    // Formatting
+    function fmtMoney(usd) {
+      if (usd === null || usd === undefined) return 'TBD';
+      const cur = document.getElementById('currencySelect').value;
+      const fx = Number(document.getElementById('fxRate').value) || 1550;
+      if (cur === 'NGN') return '\u20a6' + Math.round(usd * fx).toLocaleString('en-US');
+      return '$' + Math.round(usd).toLocaleString('en-US');
+    }
+
+    function buildBoqRows(bc, siteCount, siteNameLabel) {
+      const band = document.getElementById('bandSelect').value;
+      const hasPole = document.getElementById('hasPoleChk').checked;
+      const gen2 = document.getElementById('gen2Chk').checked;
+      const rows = [];
+
+      // Mandatory STRON Ethernet DCUs (separate hardware quote, priced as TBD/Vendor)
+      rows.push({
+        cat: 'STRON DCU (Mandatory)',
+        item: 'Full STRON Ethernet DCU (RJ45 Factory Unit \u2014 NO J2 Module Swap)',
+        qty: bc.stron_eth_dcus, unit: null, total: null,
+        note: 'Full swap required (J2 swap does not preserve ID or work in 4G board); re-bind meters in STRON/Volta'
+      });
+
+      if (band === '5ghz') {
+        rows.push({ cat: 'Base Station AP', item: 'Ubiquiti LiteAP AC (LAP-120) \u2014 5 GHz 120\u00b0 16 dBi Sector', qty: bc.sector_aps, unit: 130, note: 'Includes 24 V PoE injector & pole mount' });
+        rows.push({ cat: 'Remote / Relay CPEs', item: 'Ubiquiti NanoStation 5AC Loco (Loco5AC)', qty: bc.cpes, unit: 55, note: 'DCU poles + PtP relay radios (ships WITHOUT PoE!)' });
+        rows.push({ cat: 'PoE Injectors', item: 'Ubiquiti POE-24-12W-G (24 V 0.5 A Gigabit Passive PoE)', qty: bc.cpes, unit: 12, note: 'Mandatory power injectors for all Loco5AC units' });
+      } else {
+        rows.push({ cat: 'Base Station AP', item: 'MikroTik mANTBox 2 12s \u2014 2.4 GHz 120\u00b0 12 dBi Sector', qty: bc.sector_aps, unit: 115, note: 'Foliage-tolerant 2.4 GHz sector; PoE included' });
+        rows.push({ cat: 'Remote / Relay CPEs', item: 'MikroTik SXTsq Lite2 \u2014 2.4 GHz 10 dBi Outdoor CPE', qty: bc.cpes, unit: 48, note: 'Includes 24 V PoE injector & pole clamp' });
+      }
+
+      rows.push({ cat: 'Core Router', item: 'MikroTik hEX (RB750Gr3) 5-Port Gigabit Router', qty: siteCount, unit: 65, note: '1 per Solar Site; static DHCP (.101+) & ping watchdog' });
+      if (bc.fiber_kits > 0) {
+        rows.push({ cat: 'Direct Fiber Kit', item: '150 m Pre-Term Outdoor Armored SM Fiber (LC-LC) + 2\u00d7 Media Converters & SFPs', qty: bc.fiber_kits, unit: 95, note: 'Direct drop for DCUs within 140 m of Solar Site; 100% lightning isolation' });
+      }
+      rows.push({ cat: 'Relay / Field Switch', item: '5-Port / 8-Port Unmanaged 10/100 Switch (TP-Link TL-SF1005D/1008D)', qty: bc.switches, unit: 15, note: 'Relay hub interconnects + 1 spare per site for STRON 10/100 auto-negotiation' });
+      rows.push({ cat: 'Surge Protection', item: 'Ubiquiti ETH-SP-G2 Outdoor Ethernet Surge Protector', qty: bc.surge_protectors, unit: 15, note: 'Top+bottom on hub masts + 1 per remote pole radio' });
+      if (gen2) {
+        rows.push({ cat: 'Starlink Adapter', item: 'Starlink Gen 2 Ethernet Adapter', qty: siteCount, unit: 40, note: 'Skip on sites with Starlink Gen 3 router (built-in RJ45)' });
+      }
+      if (!hasPole) {
+        rows.push({ cat: 'Hub Mast Pole', item: '12 m HT Concrete Pole (or 10.5 m HT)', qty: bc.ht_poles, unit: 140, note: 'Plant 2 m deep (~10 m AGL) at Solar Site (+ hilltop hubs on Orakamu)' });
+      }
+      rows.push({ cat: 'GI Extensions', item: '2" (50 mm) Heavy-Duty Galvanized Iron (GI) Pipe (2\u20133 m lengths)', qty: bc.gi_pipes, unit: 25, note: 'Clamped on hub masts (~13 m AGL) & designated ridge-clearance poles' });
+      const clampLotUnit = bc.stron_eth_dcus <= 10 ? 45 : 85;
+      rows.push({ cat: 'Mounts & Clamps', item: 'Pole-Band U-Clamps + Stainless Hose Clamps & Fiber Hardware (Lot)', qty: siteCount, unit: siteCount > 1 ? 61 : clampLotUnit, note: 'Secures GI extensions, sector APs, CPEs & fiber drops' });
+      rows.push({ cat: 'Outdoor Cabling', item: 'Outdoor UV-Rated Shielded FTP Cat6 (305 m Box) + Shielded RJ45s', qty: bc.cat6_boxes, unit: 115, note: 'Mast drops, pole jumpers & weatherproof interconnects' });
+      rows.push({ cat: 'Enclosures', item: 'IP65 Outdoor Weatherproof Junction Box (250\u00d7200\u00d7120 mm)', qty: bc.ip65_boxes, unit: 15, note: '1 per DCU pole (houses PoE injector, AC tap, switch/media converter)' });
+      rows.push({ cat: 'Earthing Kit', item: '16 mm\u00b2 Bare Copper Earth Wire (20 m) + Copper Earth Rod + Clamps', qty: bc.earthing_kits, unit: 45, note: 'Grounds GI mast pipe & Ethernet surge arrestors' });
+
+      return rows.map((r, i) => ({
+        ...r,
+        num: i + 1,
+        total: r.unit !== null ? r.qty * r.unit : null
+      }));
+    }
+
+    function sumSiteBackhaulUsd(bc) {
+      const rows = buildBoqRows(bc, 1, '');
+      return rows.reduce((s, r) => s + (r.total || 0), 0);
+    }
+
+    function getConsolidatedCounts() {
+      const keys = ['sector_aps','cpes','fiber_kits','ht_poles','gi_pipes','switches','surge_protectors','ip65_boxes','cat6_boxes','earthing_kits','stron_eth_dcus'];
+      const tot = {};
+      keys.forEach(k => tot[k] = 0);
+      const ready = FLEET.filter(s => s.ready);
+      ready.forEach(s => keys.forEach(k => tot[k] += (s.boqCounts[k] || 0)));
+      return { counts: tot, readyCount: ready.length };
+    }
+
+    // Render Site Switcher
+    function renderStrip() {
+      const strip = document.getElementById('siteStrip');
+      let html = `<button class="site-pill ${currentView === 'fleet' ? 'active' : ''}" data-view="fleet">All 12 Sites (Fleet)</button>`;
+      FLEET.forEach(s => {
+        const cls = ['site-pill', currentView === s.id ? 'active' : '', !s.ready ? 'pending' : ''].join(' ');
+        const tag = s.ready ? `${s.dcuCount}` : 'TBD';
+        html += `<button class="${cls}" data-view="${s.id}">${s.name} <span style="opacity:0.75;font-weight:500">(${tag})</span></button>`;
+      });
+      strip.innerHTML = html;
+      strip.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => selectView(btn.dataset.view));
+      });
+    }
+
+    function selectView(viewId) {
+      currentView = viewId;
+      selectedNodeId = 'SOLAR';
+      renderStrip();
+      const isFleet = viewId === 'fleet';
+      document.getElementById('fleetView').classList.toggle('hidden', !isFleet);
+      document.getElementById('siteView').classList.toggle('hidden', isFleet);
+      if (isFleet) renderFleetView();
+      else renderSiteView(FLEET.find(s => s.id === viewId));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Fleet View
+    function renderFleetView() {
+      const ready = FLEET.filter(s => s.ready);
+      const { counts, readyCount } = getConsolidatedCounts();
+      const fleetRows = buildBoqRows(counts, readyCount, 'Fleet');
+      const totalBackhaul = fleetRows.reduce((s, r) => s + (r.total || 0), 0);
+      const totalMetersReady = ready.reduce((s, x) => s + x.totalMeters, 0);
+      const liveRecovered4g = FLEET.filter(s => s.stage === 'Live / Deployed').reduce((s, x) => s + x.dcuCount, 0);
+
+      document.getElementById('fleetKpis').innerHTML = `
+        <div class="card">
+          <div class="kpi-label">Backhaul Capex (10 Ready Sites)</div>
+          <div class="kpi-val">${fmtMoney(totalBackhaul)}</div>
+          <div class="kpi-sub">${fmtMoney(totalBackhaul / counts.stron_eth_dcus)}/DCU avg &middot; Excl. STRON</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">STRON Ethernet DCUs Required</div>
+          <div class="kpi-val">${counts.stron_eth_dcus} units</div>
+          <div class="kpi-sub">10 ready sites (+~27 for UTK &amp; AZR)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Meters Covered (10 Sites)</div>
+          <div class="kpi-val">${totalMetersReady.toLocaleString('en-US')}</div>
+          <div class="kpi-sub">$0/mo cellular SIM cost</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">4G DCUs Recovered as Spares</div>
+          <div class="kpi-val">${liveRecovered4g} units</div>
+          <div class="kpi-sub">From Betse, Saminaka, Udeni, Wuese</div>
+        </div>
+      `;
+
+      document.getElementById('fleetMatrixBody').innerHTML = FLEET.map(s => {
+        if (!s.ready) {
+          return `
+            <tr class="clickable-row" data-open="${s.id}">
+              <td><strong>${s.name}</strong> <span class="muted mono" style="font-size:11px">${s.code}</span></td>
+              <td>${s.state} <span class="badge badge-warn" style="margin-left:4px">${s.stage}</span></td>
+              <td class="text-center muted">TBD</td>
+              <td class="text-right tnum muted">${s.totalMeters.toLocaleString('en-US')}*</td>
+              <td class="text-center muted">${s.maxDistM ? s.minDistM + '&ndash;' + s.maxDistM : '&mdash;'}</td>
+              <td class="muted" style="font-size:12px">${s.id === 'utk' ? 'Solar + 5 transformers checked; awaiting DCU poles' : 'My Maps private (403) + awaiting DCU poles'}</td>
+              <td class="text-right muted">TBD</td>
+              <td class="text-center no-print"><button class="btn" type="button">Details</button></td>
+            </tr>
+          `;
+        }
+        const bc = s.boqCounts;
+        const cost = sumSiteBackhaulUsd(bc);
+        const relays = s.links.filter(l => l.type === 'relay').length;
+        const stageCls = s.stage === 'Live / Deployed' ? 'badge-ok' : (s.stage === 'Pack Ready' ? 'badge-pri' : 'badge-warn');
+        const topoDesc = `${bc.sector_aps}&times; Sector`
+          + (bc.fiber_kits ? ` &middot; ${bc.fiber_kits}&times; Fiber` : '')
+          + (s.name === 'Orakamu' ? ' &middot; 2 Hilltop Hubs' : (relays ? ` &middot; ${relays}&times; Relay` : ' &middot; 0 Relays'));
+        return `
+          <tr class="clickable-row" data-open="${s.id}">
+            <td><strong>${s.name}</strong> <span class="muted mono" style="font-size:11px">${s.code}</span></td>
+            <td>${s.state} <span class="badge ${stageCls}" style="margin-left:4px">${s.stage}</span></td>
+            <td class="text-center mono tnum" style="font-weight:700">${s.dcuCount}</td>
+            <td class="text-right tnum">${s.totalMeters.toLocaleString('en-US')}</td>
+            <td class="text-center tnum muted">${s.minDistM}&ndash;${s.maxDistM}</td>
+            <td style="font-size:12.5px">${topoDesc}</td>
+            <td class="text-right mono tnum" style="font-weight:700">${fmtMoney(cost)}</td>
+            <td class="text-center no-print"><button class="btn" type="button">Open &rarr;</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('fleetMatrixBody').querySelectorAll('[data-open]').forEach(tr => {
+        tr.addEventListener('click', () => selectView(tr.dataset.open));
+      });
+
+      renderBoqTable('fleetBoqBody', 'fleetBoqFoot', fleetRows, 'Consolidated 10-Site Backhaul Total (Excl. 91 STRON Ethernet DCUs)');
+    }
+
+    function renderBoqTable(bodyId, footId, rows, footLabel) {
+      const grand = rows.reduce((s, r) => s + (r.total || 0), 0);
+      document.getElementById(bodyId).innerHTML = rows.map(r => `
+        <tr ${r.unit === null ? 'style="background:var(--warning-soft)"' : ''}>
+          <td class="muted tnum">${r.num}</td>
+          <td class="nowrap" style="font-weight:700">${r.cat}</td>
+          <td>${r.item}</td>
+          <td class="text-center mono tnum" style="font-weight:700">${r.qty}</td>
+          <td class="text-right mono tnum muted">${r.unit !== null ? fmtMoney(r.unit) : 'Vendor Quote'}</td>
+          <td class="text-right mono tnum" style="font-weight:700">${r.total !== null ? fmtMoney(r.total) : 'Separate PO'}</td>
+          <td class="muted" style="font-size:12px">${r.note}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById(footId).innerHTML = `
+        <tr>
+          <td colspan="5" class="text-right">${footLabel}</td>
+          <td class="text-right mono tnum c-primary" style="font-size:15px">${fmtMoney(grand)}</td>
+          <td class="muted" style="font-size:12px;font-weight:400">${document.getElementById('bandSelect').value === '5ghz' ? '5 GHz Ubiquiti PtMP' : '2.4 GHz MikroTik Foliage PtMP'}</td>
+        </tr>
+      `;
+    }
+
+    // Per-Site View
+    function renderSiteView(site) {
+      if (!site) return;
+      if (!site.ready) {
+        document.getElementById('readySitePanels').classList.add('hidden');
+        document.getElementById('pendingPanel').classList.remove('hidden');
+        document.getElementById('siteKpis').innerHTML = `
+          <div class="card"><div class="kpi-label">Site Status</div><div class="kpi-val c-warning">${site.stage}</div><div class="kpi-sub">${site.state} State</div></div>
+          <div class="card"><div class="kpi-label">Planned Connections</div><div class="kpi-val">${site.totalMeters.toLocaleString('en-US')}</div><div class="kpi-sub">Est. ~${Math.ceil(site.totalMeters / 250)} Ethernet DCUs</div></div>
+          <div class="card"><div class="kpi-label">Solar Site Elev.</div><div class="kpi-val">${site.solarElev ? site.solarElev + ' m ASL' : 'Pending'}</div><div class="kpi-sub">${site.maxDistM ? 'Poles span up to ' + site.maxDistM + ' m' : 'Map link currently private (403)'}</div></div>
+          <div class="card"><div class="kpi-label">Google My Maps</div><div class="kpi-val" style="font-size:15px;margin-top:8px"><a href="${site.mapUrl}" target="_blank" rel="noopener" style="color:var(--primary)">Open Site Map &nearr;</a></div><div class="kpi-sub">Source KML</div></div>
+        `;
+        document.getElementById('siteSummaryCard').innerHTML = `<strong>${site.name} Engineering Assessment:</strong> ${site.summary}`;
+
+        let pendingHtml = '';
+        if (site.utonkonTx) {
+          pendingHtml += `
+            <div class="card card-flush">
+              <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+                <h2>Utonkon Preliminary LOS Check: Solar Site (95 m ASL) &rarr; 5 Transformers</h2>
+                <p class="subtitle">Once Utonkon's DCU mount-pole pack is assigned, plug it into this exact topology.</p>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Substation / Zone</th><th class="text-right">Distance</th><th class="text-center">Bearing</th><th class="text-center">Elev. (Solar &rarr; Zone)</th><th class="text-center">5 GHz F60 (13&rarr;7.5 m)</th><th>Preliminary Verdict</th></tr></thead>
+                  <tbody>
+                    ${site.utonkonTx.map(t => `
+                      <tr>
+                        <td style="font-weight:700">${t.name}</td>
+                        <td class="text-right mono tnum">${t.dist} m</td>
+                        <td class="text-center mono">${t.az}&deg;</td>
+                        <td class="text-center mono">${t.solarElev} m &rarr; ${t.txElev} m</td>
+                        <td class="text-center mono ${t.f60_75 >= 0 ? 'c-success' : 'c-error'}" style="font-weight:700">${t.f60_75 >= 0 ? '+' : ''}${t.f60_75} m</td>
+                        <td>${t.f60_75 >= 0 ? 'Clean direct LOS from Solar Site mast' : 'Blocked by western rise &mdash; relay via Jericho / central high pole'}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else {
+          pendingHtml += `
+            <div class="card">
+              <h2 style="margin-bottom:8px">Action Needed to Complete ${site.name}</h2>
+              <ol style="margin:0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px">
+                <li>Open <a href="${site.mapUrl}" target="_blank" rel="noopener" style="color:var(--primary)">Azara Distribution Network My Maps</a> (owner: <code class="mono">obinnaonuoraonochie@gmail.com</code>) and set sharing to <strong>Anyone with the link can view</strong>.</li>
+                <li>Share the finalized <strong>DCU mount-pole coordinates / Excel pack</strong> for Azara Maisamri (same format as Betse/Saminaka/Uduo).</li>
+                <li>We will run the exact DEM terrain profile &amp; Fresnel optimizer to generate Azara's full sector/relay plan and add it to the consolidated fleet BOQ.</li>
+              </ol>
+            </div>
+          `;
+        }
+        document.getElementById('pendingPanel').innerHTML = pendingHtml;
+        return;
+      }
+
+      document.getElementById('pendingPanel').classList.add('hidden');
+      document.getElementById('readySitePanels').classList.remove('hidden');
+
+      const bc = site.boqCounts;
+      const rows = buildBoqRows(bc, 1, site.name);
+      const backhaulUsd = rows.reduce((s, r) => s + (r.total || 0), 0);
+      const checks = getSiteChecks(site.id);
+      const checkItems = buildSiteChecklist(site);
+      const totalC = checkItems.reduce((s, g) => s + g.items.length, 0);
+      const doneC = checkItems.reduce((s, g) => s + g.items.filter(it => checks[it.id]).length, 0);
+
+      document.getElementById('siteKpis').innerHTML = `
+        <div class="card">
+          <div class="kpi-label">${site.name} Backhaul Est.</div>
+          <div class="kpi-val">${fmtMoney(backhaulUsd)}</div>
+          <div class="kpi-sub">${document.getElementById('bandSelect').value === '5ghz' ? '5 GHz Ubiquiti' : '2.4 GHz MikroTik'} &middot; Excl. STRON</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">STRON Ethernet DCUs</div>
+          <div class="kpi-val">${site.dcuCount} swaps</div>
+          <div class="kpi-sub">${site.totalMeters.toLocaleString('en-US')} meters &middot; $0/mo SIM</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Distance &amp; Elev.</div>
+          <div class="kpi-val">${site.minDistM}&ndash;${site.maxDistM} m</div>
+          <div class="kpi-sub">Solar Site: ${site.solarElev} m ASL &middot; ${bc.ht_poles}&times; HT Mast</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Site Rollout Progress</div>
+          <div class="kpi-val">${doneC} / ${totalC}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${Math.round(doneC/totalC*100)}%"></div></div>
+        </div>
+      `;
+
+      document.getElementById('siteSummaryCard').innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+          <div><strong>${site.name} (${site.state}) Architecture:</strong> ${site.summary}</div>
+          <a href="${site.mapUrl}" target="_blank" rel="noopener" class="btn no-print" style="white-space:nowrap">Open Google My Map &nearr;</a>
+        </div>
+      `;
+
+      document.getElementById('mapTitle').textContent = `${site.name} Wireless & Fiber Topology (${site.dcuCount} DCUs)`;
+      document.getElementById('aimingTitle').textContent = `${site.name} Pole Height, Compass Aiming & IP Sheet`;
+      document.getElementById('chkTitle').textContent = `${site.name} 4-Phase Rollout Checklist`;
+
+      renderSiteMap(site);
+      renderNodeInspector(site);
+      renderBoqTable('siteBoqBody', 'siteBoqFoot', rows, `${site.name} Backhaul Total (Excl. ${site.dcuCount} STRON Ethernet DCUs)`);
+      renderAimingTable(site);
+      renderSiteChecklist(site);
+    }
+
+    // Subtabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentSubtab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        document.querySelectorAll('.subtab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'subtab-' + currentSubtab));
+      });
+    });
+
+    // Site SVG Map
+    function renderSiteMap(site) {
+      const svg = document.getElementById('siteMap');
+      const W = 720, H = 470, pad = 54;
+      const nodes = site.nodes;
+      const lats = nodes.map(n => n.lat), lons = nodes.map(n => n.lon);
+      const latSpan = Math.max(0.0025, Math.max(...lats) - Math.min(...lats));
+      const lonSpan = Math.max(0.0025, Math.max(...lons) - Math.min(...lons));
+      const minLat = Math.min(...lats) - latSpan * 0.14, maxLat = Math.max(...lats) + latSpan * 0.14;
+      const minLon = Math.min(...lons) - lonSpan * 0.14, maxLon = Math.max(...lons) + lonSpan * 0.14;
+
+      const avgLat = (minLat + maxLat) / 2;
+      const cosLat = Math.cos(avgLat * Math.PI / 180);
+      const spanX = (maxLon - minLon) * cosLat;
+      const spanY = (maxLat - minLat);
+      const scale = Math.min((W - 2*pad) / spanX, (H - 2*pad) / spanY);
+      const offX = (W - spanX * scale) / 2;
+      const offY = (H - spanY * scale) / 2;
+
+      const proj = (lat, lon) => [
+        offX + (lon - minLon) * cosLat * scale,
+        H - (offY + (lat - minLat) * scale)
+      ];
+
+      const pos = {};
+      nodes.forEach(n => { pos[n.id] = proj(n.lat, n.lon); });
+
+      function sectorPath(cx, cy, r, degCenter, halfWidth) {
+        const a1 = (degCenter - halfWidth - 90) * Math.PI / 180;
+        const a2 = (degCenter + halfWidth - 90) * Math.PI / 180;
+        const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        return `M ${cx.toFixed(1)} ${cy.toFixed(1)} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+      }
+
+      const [sx, sy] = pos['SOLAR'];
+      const scaleDistM = site.maxDistM > 1800 ? 1000 : (site.maxDistM > 900 ? 500 : 250);
+      const pxPerBar = (scaleDistM / 111320) * scale;
+
+      let html = `
+        <g opacity="0.28" stroke="var(--border)" stroke-width="1">
+          <line x1="0" y1="${sy.toFixed(1)}" x2="${W}" y2="${sy.toFixed(1)}" stroke-dasharray="3,4"/>
+          <line x1="${sx.toFixed(1)}" y1="0" x2="${sx.toFixed(1)}" y2="${H}" stroke-dasharray="3,4"/>
+        </g>
+        <g transform="translate(${W - 42}, 34)" fill="var(--muted)">
+          <polygon points="0,-15 -5,-2 0,-5 5,-2" fill="var(--fg)"/>
+          <text x="0" y="13" text-anchor="middle" font-size="12" font-weight="700">N</text>
+        </g>
+        <g transform="translate(22, ${H - 20})">
+          <line x1="0" y1="0" x2="${pxPerBar.toFixed(1)}" y2="0" stroke="var(--fg)" stroke-width="2"/>
+          <line x1="0" y1="-4" x2="0" y2="4" stroke="var(--fg)" stroke-width="2"/>
+          <line x1="${pxPerBar.toFixed(1)}" y1="-4" x2="${pxPerBar.toFixed(1)}" y2="4" stroke="var(--fg)" stroke-width="2"/>
+          <text x="${(pxPerBar/2).toFixed(1)}" y="-7" text-anchor="middle" font-size="12" fill="var(--muted)">${scaleDistM} m</text>
+        </g>
+      `;
+
+      // Sector Cones
+      const coneR = Math.min(185, Math.max(95, (W - 2*pad) * 0.34));
+      (site.sectorsVis || []).forEach(sec => {
+        if (!pos[sec.origin]) return;
+        const [ox, oy] = pos[sec.origin];
+        html += `<path d="${sectorPath(ox, oy, coneR, sec.center, sec.halfWidth)}" fill="var(--primary)" opacity="0.085" stroke="var(--primary)" stroke-opacity="0.25" stroke-width="1"/>`;
+      });
+
+      // Links
+      const showLinkLabels = site.links.length <= 10;
+      site.links.forEach(l => {
+        if (!pos[l.from] || !pos[l.to]) return;
+        const [x1, y1] = pos[l.from], [x2, y2] = pos[l.to];
+        const col = l.type === 'fiber' ? 'var(--success)' : (l.type === 'relay' ? 'var(--warning)' : 'var(--primary)');
+        const sw = l.type === 'fiber' ? '3' : (l.type === 'relay' ? '2.4' : '1.9');
+        const dash = l.type === 'relay' ? 'stroke-dasharray="6,4"' : '';
+        html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${sw}" ${dash} opacity="0.88" />`;
+        if (showLinkLabels || l.type !== 'direct') {
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 5;
+          html += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${l.label}</text>`;
+        }
+      });
+
+      // Nodes
+      const roleColor = { hub: 'var(--error)', fiber: 'var(--success)', direct: 'var(--primary)', relay_hub: 'var(--warning)', relayed: 'var(--warning)' };
+      const compact = nodes.length > 15;
+      nodes.forEach(n => {
+        const [x, y] = pos[n.id];
+        const col = roleColor[n.role] || 'var(--primary)';
+        const isSel = n.id === selectedNodeId;
+        const r = n.role === 'hub' ? 10 : (n.role === 'relay_hub' ? 9 : (compact ? 6.5 : 8));
+        const dy = n.role === 'hub' ? -15 : -11;
+        const lbl = compact && n.id.startsWith('DCU') ? n.id.replace('DCU', '') + (n.role === 'relay_hub' ? '\u2605' : '') : n.short;
+        html += `
+          <g style="cursor:pointer" data-node="${n.id}">
+            ${isSel ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + 6}" fill="${col}" opacity="0.24"/>` : ''}
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}" stroke="var(--bg)" stroke-width="2"/>
+            <text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="${isSel || n.role==='hub' || n.role==='relay_hub' ? '700' : '600'}" fill="var(--fg)">${lbl}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+      svg.querySelectorAll('[data-node]').forEach(el => {
+        el.addEventListener('click', () => {
+          selectedNodeId = el.dataset.node;
+          renderSiteMap(site);
+          renderNodeInspector(site);
+        });
+      });
+    }
+
+    function renderNodeInspector(site) {
+      const n = site.nodes.find(x => x.id === selectedNodeId) || site.nodes[0];
+      document.getElementById('nodeInspector').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border)">
+          <div style="font-weight:700;font-size:14px">${n.label}</div>
+          <span class="badge mono">${n.elev} m ASL</span>
+        </div>
+        <div class="insp-grid">
+          <div><div class="muted">Mount Pole</div><div class="mono" style="font-weight:600">${n.pole}</div></div>
+          <div><div class="muted">Meters / RF P90</div><div style="font-weight:600">${n.meters ? n.meters + ' (P90 ' + n.p90 + ')' : 'Backhaul Hub'}</div></div>
+          <div class="col-span-2"><div class="muted">Backhaul Link</div><div style="font-weight:600">${n.link}</div></div>
+          <div class="col-span-2"><div class="muted">Pole / Antenna Height</div><div style="font-weight:600">${n.height}</div></div>
+          <div class="col-span-2"><div class="muted">Compass Aiming</div><div style="font-weight:600">${n.aim}</div></div>
+          <div><div class="muted">5 GHz F60 Margin</div><div class="c-success" style="font-weight:700">${n.f60}</div></div>
+          <div><div class="muted">IP Plan</div><div class="mono" style="font-weight:600">${n.ip}</div></div>
+        </div>
+        <div class="note-box">${n.notes}</div>
+      `;
+    }
+
+    function renderAimingTable(site) {
+      document.getElementById('aimingBody').innerHTML = site.nodes.map(n => `
+        <tr>
+          <td class="nowrap" style="font-weight:700">${n.short}<div class="muted mono" style="font-weight:400;font-size:11.5px">${n.pole}</div></td>
+          <td class="text-center tnum">${n.meters || '\u2014'}</td>
+          <td>${n.link}</td>
+          <td>${n.height}</td>
+          <td style="font-weight:600">${n.aim}</td>
+          <td class="text-center mono ${String(n.f60).startsWith('+') ? 'c-success' : ''}" style="font-weight:700">${n.f60}</td>
+          <td class="mono nowrap">${n.ip}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Site Checklist
+    function getSiteChecks(siteId) {
+      try { return JSON.parse(localStorage.getItem('starlink_chk_' + siteId) || '{}'); } catch { return {}; }
+    }
+    function saveSiteChecks(siteId, map) {
+      try { localStorage.setItem('starlink_chk_' + siteId, JSON.stringify(map)); } catch {}
+    }
+
+    function buildSiteChecklist(site) {
+      const bc = site.boqCounts;
+      const fiberNodes = site.nodes.filter(n => n.role === 'fiber').map(n => n.short).join(', ');
+      const relayHubs = site.nodes.filter(n => n.role === 'relay_hub').map(n => n.short.replace(' \u2605','')).join(', ');
+      return [
+        {
+          phase: 'Phase 0 \u2014 Pre-Procurement Verification',
+          items: [
+            { id: 'p0_1', text: `Verify ${site.name} Starlink router model (Gen 3 has built-in RJ45; Gen 2 needs Starlink Ethernet Adapter).` },
+            { id: 'p0_2', text: `Order ${site.dcuCount}\u00d7 full STRON Ethernet DCUs (module swaps do not work in 4G boards or preserve IDs) and pre-register their IDs in STRON/Volta.` },
+            { id: 'p0_3', text: `Stand at ${site.name} Solar Site with phone compass and check tree height along sector bearings \u2192 lock in 5 GHz Ubiquiti vs 2.4 GHz MikroTik BOQ.` },
+          ]
+        },
+        {
+          phase: 'Phase 1 \u2014 Solar Site Mast, Core Router & Quick Wins',
+          items: [
+            { id: 'p1_1', text: `Plant ${bc.ht_poles}\u00d7 12 m HT concrete pole(s), clamp 3 m GI pipe (~13 m AGL), install 16 mm\u00b2 copper earth wire + rod, and mount ${bc.sector_aps}\u00d7 sector APs + ETH-SP-G2 surge protectors.` },
+            { id: 'p1_2', text: `Configure MikroTik hEX (192.168.1.1) behind Starlink with static DHCP leases (.101\u2013.${100+site.dcuCount}) and set all radios to Layer-2 WDS Bridge (20 MHz).` },
+            ...(fiberNodes ? [{ id: 'p1_3', text: `Pull 150 m armored single-mode fiber to ${fiberNodes}, install media converters in IP65 box, swap in STRON Ethernet DCU, and verify live Volta polling.` }] : [])
+          ]
+        },
+        {
+          phase: 'Phase 2 \u2014 Remote Pole CPEs, Relays & Full DCU Swaps',
+          items: [
+            { id: 'p2_1', text: `Install CPEs, IP65 boxes, surge protectors, and required GI pipe extensions (${bc.gi_pipes} total) on all remote DCU poles; aim to achieve -50 to -68 dBm RSSI.` },
+            ...(relayHubs ? [{ id: 'p2_2', text: `Commission relay hub(s) at ${relayHubs} (with unmanaged 10/100 switch in IP65 box) and verify downstream relayed DCU pings < 10 ms to 192.168.1.1.` }] : []),
+            { id: 'p2_3', text: `Swap in all ${site.dcuCount} STRON Ethernet DCUs, re-bind their ${site.totalMeters.toLocaleString('en-US')} meters in STRON/Volta, and log recovered 4G DCUs into fleet spares inventory.` },
+          ]
+        },
+        {
+          phase: 'Phase 3 \u2014 Final Verification & 433 MHz RF Audit',
+          items: [
+            { id: 'p3_1', text: `Verify all ${site.dcuCount} DCUs show ONLINE in Volta with zero IP conflicts (insert 5-port 10/100 switch if any Ethernet Net LED stays dark).` },
+            { id: 'p3_2', text: `Run meter poll checks in the STRON DCU Diagnostics App to verify 433 MHz edge-meter reach now that WAN backhaul is rock-solid.` },
+          ]
+        }
+      ];
+    }
+
+    function renderSiteChecklist(site) {
+      const checks = getSiteChecks(site.id);
+      const groups = buildSiteChecklist(site);
+      const el = document.getElementById('checklistBody');
+      el.innerHTML = groups.map(g => `
+        <div class="card chk-phase">
+          <h3>${g.phase}</h3>
+          ${g.items.map(it => {
+            const done = !!checks[it.id];
+            return `
+              <label class="chk-row">
+                <input type="checkbox" data-chk="${it.id}" ${done ? 'checked' : ''} />
+                <span class="${done ? 'chk-done' : ''}">${it.text}</span>
+              </label>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+
+      el.querySelectorAll('[data-chk]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          checks[cb.dataset.chk] = cb.checked;
+          saveSiteChecks(site.id, checks);
+          renderSiteView(site);
+        });
+      });
+    }
+
+    document.getElementById('resetChecksBtn').addEventListener('click', () => {
+      if (currentView !== 'fleet') {
+        saveSiteChecks(currentView, {});
+        renderSiteView(FLEET.find(s => s.id === currentView));
+      }
+    });
+
+    // Global Control Events
+    ['bandSelect', 'hasPoleChk', 'gen2Chk', 'currencySelect', 'fxRate'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        document.getElementById('fxWrap').classList.toggle('hidden', document.getElementById('currencySelect').value !== 'NGN');
+        if (currentView === 'fleet') renderFleetView();
+        else renderSiteView(FLEET.find(s => s.id === currentView));
+      });
+    });
+
+    // CSV Export (Fleet or Current Site)
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const cur = document.getElementById('currencySelect').value;
+      const fx = cur === 'NGN' ? (Number(document.getElementById('fxRate').value) || 1550) : 1;
+      const band = document.getElementById('bandSelect').value;
+      let rows, fname, title;
+      if (currentView === 'fleet') {
+        const { counts, readyCount } = getConsolidatedCounts();
+        rows = buildBoqRows(counts, readyCount, 'Fleet');
+        fname = `dares_10sites_starlink_boq_${band}.csv`;
+        title = 'CONSOLIDATED 10-SITE BACKHAUL TOTAL (Excl. 91 STRON Ethernet DCUs)';
+      } else {
+        const s = FLEET.find(x => x.id === currentView);
+        if (!s || !s.ready) return;
+        rows = buildBoqRows(s.boqCounts, 1, s.name);
+        fname = `${s.name.toLowerCase()}_starlink_boq_${band}.csv`;
+        title = `${s.name.toUpperCase()} BACKHAUL TOTAL (Excl. ${s.dcuCount} STRON Ethernet DCUs)`;
+      }
+      const header = ['#', 'Category', 'Item & Model', 'Qty', `Unit (${cur})`, `Total (${cur})`, 'Notes'];
+      const csvRows = rows.map(r => [
+        r.num, r.cat, r.item, r.qty,
+        r.unit !== null ? Math.round(r.unit * fx) : 'Vendor Quote',
+        r.total !== null ? Math.round(r.total * fx) : 'Separate PO',
+        r.note
+      ]);
+      const grand = rows.reduce((s, r) => s + (r.total || 0), 0);
+      csvRows.push(['', '', title, '', '', Math.round(grand * fx), '']);
+      const csv = [header, ...csvRows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+    });
+
+    // Init (support ?site=betse URL param)
+    const params = new URLSearchParams(window.location.search);
+    const reqSite = (params.get('site') || '').toLowerCase();
+    const match = FLEET.find(s => s.id === reqSite || s.name.toLowerCase() === reqSite);
+    renderStrip();
+    selectView(match ? match.id : 'fleet');
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
