@@ -1,8 +1,9 @@
-const CACHE_NAME = 'stron-dcu-diag-v12';
+const CACHE_NAME = 'stron-dcu-diag-v13';
 const ASSETS = [
   './',
   './index.html',
   './dashboard.html',
+  './betse-starlink-guide.html',
   './css/styles.css',
   './js/dcu-catalog.js',
   './js/diagnostics-engine.js',

@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Betse Mini-Grid Starlink-to-DCU Backhaul Action Guide, Interactive GPS Topology Map, BOQ Calculator, Compass Aiming Sheet & Field Checklist." />
+  <title>Betse Starlink-to-DCU Action Guide &amp; BOQ</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --fg: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0b57b7;
+      --primary-fg: #ffffff;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --hover: #f1f5f9;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    html.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --hover: #1e293b;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1152px; margin: 0 auto; padding: 20px 16px 40px; }
+    .stack > * + * { margin-top: 20px; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 5px; font-weight: 700;
+      background: var(--card); border: 1px solid var(--border); color: var(--fg); letter-spacing: 0.02em;
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px;
+      font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn:hover { background: var(--hover); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; box-shadow: var(--shadow);
+    }
+    .card-flush { padding: 0; overflow: hidden; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .progress-track { width: 100%; height: 6px; border-radius: 99px; background: var(--border); margin-top: 8px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.2s; }
+
+    .tabs {
+      display: flex; gap: 20px; border-bottom: 1px solid var(--border);
+      overflow-x: auto; white-space: nowrap;
+    }
+    .tab-btn {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      padding: 0 2px 10px; font-size: 14px; cursor: pointer; color: var(--muted); font-weight: 500;
+    }
+    .tab-btn[aria-selected="true"] { border-bottom-color: var(--primary); color: var(--fg); font-weight: 700; }
+    .hidden { display: none !important; }
+
+    .map-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 960px) { .map-grid { grid-template-columns: 2fr 1fr; } }
+    .map-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-line { width: 14px; height: 2.5px; display: inline-block; }
+    .map-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+    .map-svg { width: 100%; min-width: 460px; height: auto; display: block; }
+
+    .insp-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; }
+    .insp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+    .insp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; }
+    .col-span-2 { grid-column: span 2; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .muted { color: var(--muted); }
+    .note-box { margin-top: 10px; padding: 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .rules-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 10px; font-size: 12px; color: var(--muted); }
+    .rules-list li { display: flex; gap: 8px; }
+    .rules-list strong { color: var(--fg); }
+
+    .controls-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; font-size: 12px;
+    }
+    .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    select, input[type="number"] {
+      padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--fg); font-size: 12px;
+    }
+    input[type="checkbox"] { accent-color: var(--primary); cursor: pointer; }
+    label.inline-ctrl { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    thead th { background: var(--bg); font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    tbody tr:hover { background: var(--hover); }
+    tfoot td { background: var(--bg); font-weight: 700; border-top: 2px solid var(--border); border-bottom: none; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .nowrap { white-space: nowrap; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .c-primary { color: var(--primary); }
+    .c-success { color: var(--success); }
+    .c-warning { color: var(--warning); }
+    .c-error { color: var(--error); }
+
+    .traps-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 768px) { .traps-grid { grid-template-columns: repeat(3, 1fr); } }
+    .chk-phase { display: flex; flex-direction: column; gap: 10px; }
+    .chk-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 13px; }
+    .chk-row input { margin-top: 3px; }
+    .chk-done { text-decoration: line-through; color: var(--muted); }
+
+    .top-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 12px; }
+    .top-nav a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { text-decoration: underline; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+      .tab-panel { display: block !important; margin-top: 24px; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container stack">
+
+    <!-- Top Links -->
+    <div class="top-nav no-print">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="./index.html">&larr; STRON DCU Field Diagnostics</a>
+        <a href="./dashboard.html">Fleet Dashboard</a>
+      </div>
+      <button id="themeBtn" class="btn" type="button">Toggle Dark Mode</button>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="badge-row">
+          <span class="badge">BETSE, BENUE</span>
+          <span>Prado Power &middot; 6 STRON STC18-A DCUs &middot; 1,085 Meters</span>
+        </div>
+        <h1>Starlink-to-DCU Backhaul Action Guide &amp; BOQ</h1>
+        <p class="subtitle">
+          12 m HT concrete pole + 3 m GI mast &middot; Direct armored fiber to DCU 1 &middot; 2&times; 120&deg; PtMP sectors &middot; DCU 3 &rarr; DCU 2 relay
+        </p>
+      </div>
+      <div class="btn-row no-print">
+        <button id="exportCsvBtn" class="btn" type="button">Export BOQ CSV</button>
+        <button onclick="window.print()" class="btn btn-primary" type="button">Print / Save PDF</button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Total Backhaul Est.</div>
+        <div id="kpiTotal" class="kpi-val">$1,564</div>
+        <div id="kpiSub" class="kpi-sub">5 GHz Ubiquiti &middot; Excl. STRON</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Meters Covered</div>
+        <div class="kpi-val">1,085</div>
+        <div class="kpi-sub">6 DCUs &middot; $0/mo SIM cost</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Solar Site Mast</div>
+        <div class="kpi-val">~13 m AGL</div>
+        <div class="kpi-sub">12 m HT Pole + 3 m GI Pipe</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Rollout Progress</div>
+        <div id="kpiProgress" class="kpi-val">0 / 12</div>
+        <div class="progress-track">
+          <div id="kpiProgressBar" class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs no-print" role="tablist">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="overview">1. Map &amp; Topology</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="boq">2. Interactive BOQ</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="field">3. Pole, Aiming &amp; IP Sheet</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="checklist">4. Step-by-Step Checklist</button>
+    </nav>
+
+    <!-- TAB 1: MAP & TOPOLOGY -->
+    <section id="tab-overview" class="tab-panel">
+      <div class="map-grid">
+        <div class="card">
+          <div class="map-header">
+            <div>
+              <h2>Betse Site Wireless &amp; Fiber Topology (True GPS Scale)</h2>
+              <p class="subtitle">Click any node for pole height, aiming bearing, terrain clearance &amp; IP.</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-line" style="background:var(--success)"></span>Armored Fiber</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--primary)"></span>PtMP Sector</span>
+              <span class="legend-item"><span class="legend-line" style="border-top:2.5px dashed var(--warning);height:0"></span>DCU 3&rarr;2 Relay</span>
+            </div>
+          </div>
+          <div class="map-wrap">
+            <svg id="siteMap" viewBox="0 0 700 460" class="map-svg" role="img" aria-label="Betse Starlink to DCU network map"></svg>
+          </div>
+        </div>
+
+        <div class="stack" style="margin-top:0">
+          <div class="card">
+            <div class="insp-title">Selected Node Details</div>
+            <div id="inspContent"></div>
+          </div>
+
+          <div class="card">
+            <h3>3 Golden Rules Before Buying</h3>
+            <ul class="rules-list">
+              <li>
+                <span class="c-warning" style="font-weight:800">1.</span>
+                <span><strong>Bench-test 1 Ethernet J2 module first</strong> &mdash; confirm <code class="mono">STC18-A-V2.0</code> firmware detects RJ45 and keeps Concentrator ID (otherwise buy 6 full Ethernet DCUs &amp; reuse 4G units elsewhere).</span>
+              </li>
+              <li>
+                <span class="c-primary" style="font-weight:800">2.</span>
+                <span><strong>Check Starlink router model</strong> &mdash; Gen 2 needs the Starlink Ethernet Adapter; Gen 3 already has 2 RJ45 LAN ports.</span>
+              </li>
+              <li>
+                <span class="c-success" style="font-weight:800">3.</span>
+                <span><strong>Visual tree check from Solar Site</strong> &mdash; clear above trees &rarr; buy <strong>5 GHz Ubiquiti</strong>; dense 12&ndash;15 m mango/palm canopy &rarr; toggle BOQ to <strong>2.4 GHz MikroTik</strong>.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE BOQ -->
+    <section id="tab-boq" class="tab-panel hidden stack">
+      <div class="card controls-bar no-print">
+        <div class="controls-group">
+          <label class="inline-ctrl" style="font-weight:600">
+            Radio Band:
+            <select id="bandSelect">
+              <option value="5ghz">5 GHz Ubiquiti (Primary &mdash; Clear LOS)</option>
+              <option value="24ghz">2.4 GHz MikroTik (Fallback &mdash; Dense Trees)</option>
+            </select>
+          </label>
+          <label class="inline-ctrl">
+            <input id="hasPoleChk" type="checkbox" />
+            <span>Already have 12 m HT pole in stock</span>
+          </label>
+          <label class="inline-ctrl">
+            <input id="gen2Chk" type="checkbox" checked />
+            <span>Include Starlink Gen 2 Adapter</span>
+          </label>
+        </div>
+        <div class="controls-group">
+          <label class="inline-ctrl">
+            Currency:
+            <select id="currencySelect">
+              <option value="USD">USD ($)</option>
+              <option value="NGN">NGN (&#8358;)</option>
+            </select>
+          </label>
+          <label id="fxWrap" class="inline-ctrl hidden">
+            Rate:
+            <input id="fxRate" type="number" value="1550" min="500" max="5000" step="50" style="width:82px" class="mono tnum" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card card-flush">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Category</th>
+                <th>Item &amp; Exact Model / Spec</th>
+                <th class="text-center">Qty</th>
+                <th class="text-right">Unit</th>
+                <th class="text-right">Total</th>
+                <th>Where Used / Field Note</th>
+              </tr>
+            </thead>
+            <tbody id="boqBody"></tbody>
+            <tfoot id="boqFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="font-size:13px">
+        <h3 style="margin-bottom:6px">Separate Line Item: STRON DCU Hardware (Order After Phase 0 Bench Test)</h3>
+        <p class="muted" style="margin:0">
+          <strong style="color:var(--fg)">Option 1 (Cheaper):</strong> 6&times; STRON <code class="mono">STC18-A</code> J2 Plug-In Ethernet (RJ45) modules (buy 1 first to verify firmware + Concentrator ID retention).
+          &nbsp;|&nbsp;
+          <strong style="color:var(--fg)">Option 2 (Zero-Risk):</strong> 6&times; Full STRON Ethernet DCUs (redeploy recovered 4G <code class="mono">EC600</code> DCUs to strong-LTE sites as spares).
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 3: POLE, AIMING & IP SHEET -->
+    <section id="tab-field" class="tab-panel hidden stack">
+      <div class="card card-flush">
+        <div style="padding:14px 16px; border-bottom:1px solid var(--border)">
+          <h2>Field Installation, Compass Aiming &amp; IP Assignment Sheet</h2>
+          <p class="subtitle">Subnet: <code class="mono">192.168.1.0/24</code> &middot; Gateway: <code class="mono">192.168.1.1</code> &middot; All radios in Layer-2 Transparent Bridge (WDS ON), 20 MHz channel width.</p>
+        </div>
+        <div class="table-wrap">
+          <table style="font-size:12.5px">
+            <thead>
+              <tr>
+                <th>Node / Mount Pole</th>
+                <th class="text-center">Meters</th>
+                <th>Backhaul Link</th>
+                <th>Pole / GI Extension</th>
+                <th>Compass Aiming</th>
+                <th class="text-center">5 GHz F60</th>
+                <th>Static / Reserved IPs</th>
+              </tr>
+            </thead>
+            <tbody id="fieldBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="traps-grid">
+        <div class="card">
+          <h3 class="c-warning" style="margin-bottom:6px">Static IP Collision Trap</h3>
+          <p class="muted" style="margin:0;font-size:12.5px">STRON Ethernet DCUs often ship hardcoded on <code class="mono">192.168.1.x</code>. Configure each DCU to DHCP (with MikroTik reservations <code class="mono">.101&ndash;.106</code>) or unique static IPs before connecting all 6.</p>
+        </div>
+        <div class="card">
+          <h3 class="c-primary" style="margin-bottom:6px">10/100 Auto-Negotiation Fix</h3>
+          <p class="muted" style="margin:0;font-size:12.5px">If a DCU's Ethernet <code class="mono">Net</code> LED stays dark even when a laptop gets internet on the same cable, insert a cheap <strong>5-port 10/100 unmanaged switch</strong> between the PoE injector and the DCU.</p>
+        </div>
+        <div class="card">
+          <h3 class="c-success" style="margin-bottom:6px">Separate Backhaul from 433 MHz</h3>
+          <p class="muted" style="margin:0;font-size:12.5px">DCU 2 (P90 762 m), DCU 5 (520 m), DCU 6 (502 m) exceed the ~350 m 433 MHz limit, and DCU 3 is already <code class="mono">Online &middot; NO_ANSWER</code>. Audit 433 MHz antennas after backhaul is live.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STEP-BY-STEP CHECKLIST -->
+    <section id="tab-checklist" class="tab-panel hidden stack">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <h2>Actionable 4-Phase Rollout Checklist</h2>
+          <p class="subtitle">Check off items as you complete them (saved automatically on your device).</p>
+        </div>
+        <button id="resetChecksBtn" class="btn no-print" type="button">Reset Checklist</button>
+      </div>
+      <div id="checklistContainer" class="stack"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const NODES = [
+      {
+        id: 'SOLAR', label: 'Solar Site (Starlink)', short: 'Solar Hub', pole: 'New 12 m HT Pole + 3 m GI',
+        lat: 6.655534, lon: 9.090712, elev: 160, meters: 0,
+        link: 'Starlink + MikroTik hEX + 2\u00d7 120\u00b0 Sectors',
+        height: '12 m HT concrete pole (10 m AGL) + 3 m GI pipe \u2248 13 m AGL',
+        aim: 'East Sector: 87\u00b0 E \u00b7 West-NW Sector: 301\u00b0 WNW',
+        f60: 'Hub', ip: 'Router .1 | AP-E .10 | AP-W .11',
+        p90: '\u2014', color: 'var(--error)',
+        notes: 'Power Starlink + router + APs 24/7 from Solar Site inverter bus (~80 W total). Bond 16 mm\u00b2 copper earth from GI pipe to ground rod.'
+      },
+      {
+        id: 'DCU1', label: 'DCU 1 (EC600-11424)', short: 'DCU 1', pole: 'PPL/BET/003',
+        lat: 6.654736, lon: 9.090873, elev: 165, meters: 226,
+        link: 'Direct 150 m Armored Fiber (46 m from SE fence)',
+        height: 'Existing concrete pole (wired drop)',
+        aim: 'Wired \u2014 No wireless needed',
+        f60: 'Wired', ip: 'DCU: 192.168.1.101',
+        p90: '365 m', color: 'var(--success)',
+        notes: 'Quickest pilot win (226 meters). Armored fiber eliminates 100 m Cat6 distance risk from NW corner (140 m) and blocks lightning surges into inverter room.'
+      },
+      {
+        id: 'DCU4', label: 'DCU 4 (EC600-69572)', short: 'DCU 4', pole: 'PPL/BET/197',
+        lat: 6.654460, lon: 9.094930, elev: 172, meters: 273,
+        link: 'East Sector \u00b7 481 m',
+        height: 'Standard 9 m LT pole (~7.5 m AGL)',
+        aim: '284\u00b0 WNW (toward Solar Site)',
+        f60: '+5.5 m', ip: 'CPE .24 \u00b7 DCU .104',
+        p90: '293 m', color: 'var(--primary)',
+        notes: 'Highest meter count (273) and cleanest uphill wireless link (+6.6 m ground clearance, +5.5 m 5 GHz F60 margin).'
+      },
+      {
+        id: 'DCU5', label: 'DCU 5 (EC600-26112)', short: 'DCU 5', pole: 'PPL/BET/185',
+        lat: 6.655483, lon: 9.084024, elev: 146, meters: 189,
+        link: 'West-NW Sector \u00b7 739 m',
+        height: 'Standard 9 m LT pole (~7.5 m AGL)',
+        aim: '90\u00b0 E (toward Solar Site)',
+        f60: '+3.8 m', ip: 'CPE .25 \u00b7 DCU .105',
+        p90: '520 m', color: 'var(--primary)',
+        notes: 'Clean downhill slope from Solar Site. Note high 433 MHz P90 (520 m) \u2014 inspect 433 MHz antenna height once online.'
+      },
+      {
+        id: 'DCU3', label: 'DCU 3 (EC600-96674)', short: 'DCU 3 \u2605', pole: 'PPL/BET/129',
+        lat: 6.657998, lon: 9.097423, elev: 170, meters: 198,
+        link: 'East Sector (790 m) + Relay AP to DCU 2',
+        height: 'Existing pole + 2 m GI pipe (~9.5 m AGL)',
+        aim: '3A: 250\u00b0 WSW (Solar) | 3B: 2\u00b0 N (DCU 2)',
+        f60: '+2.5 m', ip: 'CPE .23 \u00b7 Relay .27 \u00b7 DCU .103',
+        p90: '334 m', color: 'var(--warning)',
+        notes: 'Relay hub for DCU 2. Install IP65 box with 5-port 10/100 switch linking Radio 3A + Radio 3B + DCU 3. Also audit existing Online\u00b7NO_ANSWER 433 MHz stage.'
+      },
+      {
+        id: 'DCU6', label: 'DCU 6 (EC600-96633)', short: 'DCU 6', pole: 'PPL/BET/166',
+        lat: 6.662115, lon: 9.087217, elev: 151, meters: 93,
+        link: 'West-NW Sector \u00b7 827 m',
+        height: 'Existing pole + 3 m GI pipe (~10.5 m AGL)',
+        aim: '152\u00b0 SSE (toward Solar Site)',
+        f60: '+0.9 m', ip: 'CPE .26 \u00b7 DCU .106',
+        p90: '502 m', color: 'var(--primary)',
+        notes: '3 m GI pipe extension is essential to clear the +6.6 m mid-path ridge. Also note Name/IMEI mismatch in Volta catalog (EC600-96633 vs ...26658).'
+      },
+      {
+        id: 'DCU2', label: 'DCU 2 (EC600-69580)', short: 'DCU 2', pole: 'PPL/BET/057',
+        lat: 6.666132, lon: 9.097703, elev: 153, meters: 106,
+        link: 'PtP Relay from DCU 3 \u00b7 905 m',
+        height: 'Standard 9 m LT pole (~7.5 m AGL)',
+        aim: '182\u00b0 S (toward DCU 3)',
+        f60: '+3.7 m', ip: 'CPE .22 \u00b7 DCU .102',
+        p90: '762 m', color: 'var(--warning)',
+        notes: 'Direct link from Solar Site (1,409 m) is blocked by a +9.6 m ridge; downhill relay from DCU 3 is wide open (+5.2 m ground, +3.7 m F60). Check 433 MHz reach (P90 762 m).'
+      }
+    ];
+
+    const BOQ_5GHZ = [
+      { cat: 'Base Station AP', item: 'Ubiquiti LiteAP AC (LAP-120) \u2014 5 GHz 120\u00b0 16 dBi Sector', qty: 2, unit: 130, note: 'Solar Site mast (East 87\u00b0 + West 301\u00b0); includes 24 V PoE + mount' },
+      { cat: 'Remote CPEs', item: 'Ubiquiti NanoStation 5AC Loco (Loco5AC)', qty: 6, unit: 55, note: 'DCU 4, 5, 6, 3A, 3B (relay), DCU 2 \u2014 ships WITHOUT PoE!' },
+      { cat: 'PoE Injectors', item: 'Ubiquiti POE-24-12W-G (24 V 0.5 A Gigabit Passive PoE)', qty: 6, unit: 12, note: 'Mandatory power supply for the 6\u00d7 Loco5AC units' },
+    ];
+
+    const BOQ_24GHZ = [
+      { cat: 'Base Station AP', item: 'MikroTik mANTBox 2 12s \u2014 2.4 GHz 120\u00b0 12 dBi Sector', qty: 2, unit: 115, note: 'Solar Site mast (East 87\u00b0 + West 301\u00b0); PoE included \u2014 foliage safe' },
+      { cat: 'Remote CPEs', item: 'MikroTik SXTsq Lite2 \u2014 2.4 GHz 10 dBi Outdoor CPE', qty: 6, unit: 48, note: 'DCU 4, 5, 6, 3A, 3B (relay), DCU 2 \u2014 includes 24 V PoE + clamp' },
+    ];
+
+    const BOQ_COMMON = [
+      { cat: 'Core Router', item: 'MikroTik hEX (RB750Gr3) 5-Port Gigabit Router', qty: 1, unit: 65, note: 'Behind Starlink; static DHCP (.101\u2013.106) & ping watchdog' },
+      { cat: 'DCU 1 Fiber Kit', item: '150 m Pre-Term Outdoor Armored SM Fiber (LC-LC) + 2\u00d7 Media Converters & SFPs', qty: 1, unit: 95, note: 'Solar Site \u2192 DCU 1 (100% lightning isolation; beats 100 m Cat6 limit)' },
+      { cat: 'Relay / Switch', item: '5-Port Unmanaged 10/100 Switch (TP-Link TL-SF1005D)', qty: 2, unit: 12, note: '1\u00d7 DCU 3 relay interconnect + 1\u00d7 spare for STRON 10/100 link fix' },
+      { cat: 'Surge Protection', item: 'Ubiquiti ETH-SP-G2 Outdoor Ethernet Surge Protector', qty: 10, unit: 15, note: '4\u00d7 Solar Site (top+bottom \u00d7 2 APs) + 6\u00d7 remote DCU poles' },
+      { cat: 'Starlink Adapter', item: 'Starlink Gen 2 Ethernet Adapter', qty: 1, unit: 40, note: 'Only needed if Betse has Gen 2 router (skip for Gen 3)', flag: 'gen2' },
+      { cat: 'Solar Site Mast', item: '12 m HT Concrete Pole (or 10.5 m HT)', qty: 1, unit: 140, note: 'Plant 2 m deep inside Solar Site (~10 m AGL)', flag: 'pole' },
+      { cat: 'GI Extensions', item: '2" (50 mm) Heavy-Duty Galvanized Iron (GI) Pipe (3 m Solar, 3 m DCU 6, 2 m DCU 3)', qty: 3, unit: 25, note: 'Overlap concrete pole by ~1 m with U-clamps' },
+      { cat: 'Mounts & Clamps', item: 'Heavy-Duty Pole-Band U-Clamps + Stainless Steel Hose Clamps', qty: 1, unit: 45, note: 'Secures GI pipes, APs, CPEs & fiber drop clamps' },
+      { cat: 'Outdoor Cabling', item: 'Outdoor UV-Rated Shielded FTP Cat6 (305 m Box) + Shielded RJ45s', qty: 1, unit: 115, note: 'Mast runs, pole drops & weatherproof jumpers' },
+      { cat: 'Enclosures', item: 'IP65 Outdoor Weatherproof Junction Box (250\u00d7200\u00d7120 mm)', qty: 6, unit: 15, note: '1 per DCU pole (houses PoE, AC tap, fiber converter / switch)' },
+      { cat: 'Earthing Kit', item: '16 mm\u00b2 Bare Copper Earth Wire (20 m) + Copper Earth Rod + Clamps', qty: 1, unit: 45, note: 'Grounds Solar Site GI mast & Ethernet surge arrestors' },
+      { cat: 'DCU Glands', item: 'M20 / PG13.5 Waterproof RJ45 Cable Glands', qty: 6, unit: 3, note: 'Weatherproofs Cat6 entry into STC18-A enclosures' },
+    ];
+
+    const CHECKLIST = [
+      {
+        phase: 'Phase 0 \u2014 Bench Validation & Site Check (Before Bulk Order)',
+        items: [
+          { id: 'c1', text: 'Check Betse Starlink router model (Gen 3 has built-in RJ45; Gen 2 requires Starlink Ethernet Adapter).' },
+          { id: 'c2', text: 'Bench-test 1 STRON Ethernet J2 module (or spare Ethernet DCU) directly on Starlink \u2014 confirm Mode/Net LEDs, 3\u00b7ON-line, Volta meter polling, and whether Concentrator ID is preserved.' },
+          { id: 'c3', text: 'Stand at Solar Site with phone compass and check tree height along 70\u00b0 (DCU 3), 104\u00b0 (DCU 4), 270\u00b0 (DCU 5), 332\u00b0 (DCU 6) \u2192 finalize 5 GHz vs 2.4 GHz radio order.' },
+        ]
+      },
+      {
+        phase: 'Phase 1 \u2014 DCU 1 Quick Win (Day 1 Morning \u00b7 226 Meters Online)',
+        items: [
+          { id: 'c4', text: 'Pull 150 m armored single-mode fiber from Solar Site control room to DCU 1 (PPL/BET/003) and connect media converters in IP65 box.' },
+          { id: 'c5', text: 'Assign 192.168.1.101 to DCU 1 and verify all 226 bound meters poll cleanly in Volta before deploying radios.' },
+        ]
+      },
+      {
+        phase: 'Phase 2 \u2014 Solar Site Mast & PtMP Rollout (Days 1\u20132 \u00b7 859 Meters)',
+        items: [
+          { id: 'c6', text: 'Plant 12 m HT concrete pole at Solar Site, clamp 3 m GI pipe (~13 m AGL), install 16 mm\u00b2 copper earth wire + ground rod.' },
+          { id: 'c7', text: 'Mount East Sector (87\u00b0 E) & West-NW Sector (301\u00b0 WNW) with ETH-SP-G2 surge protectors; configure MikroTik hEX (192.168.1.1) with static DHCP leases .101\u2013.106 and radios in WDS Bridge (20 MHz).' },
+          { id: 'c8', text: 'Install CPEs + IP65 boxes + surge protectors on DCU 4 (284\u00b0 WNW) and DCU 5 (90\u00b0 E) on existing poles; verify -50 to -68 dBm RSSI.' },
+          { id: 'c9', text: 'Clamp +3 m GI pipe on DCU 6 (aim 152\u00b0 SSE) and +2 m GI pipe on DCU 3 (Radio 3A aim 250\u00b0 WSW; Radio 3B PtP AP aim 2\u00b0 N; 5-port 10/100 switch in box).' },
+          { id: 'c10', text: 'Install CPE on DCU 2 (existing pole, aim 182\u00b0 S at DCU 3) and confirm clean <10 ms ping to 192.168.1.1.' },
+        ]
+      },
+      {
+        phase: 'Phase 3 \u2014 Commissioning & 433 MHz Cleanup (Day 3)',
+        items: [
+          { id: 'c11', text: 'Confirm all 6 DCUs (.101\u2013.106) show ONLINE in Volta with zero IP collisions (use 5-port 10/100 switch if any Ethernet Net LED stays dark).' },
+          { id: 'c12', text: 'Audit 433 MHz RF reach on DCU 2 (P90 762 m), DCU 5 (520 m), DCU 6 (502 m), and DCU 3 (Online \u00b7 NO_ANSWER) using the STRON DCU Diagnostics App.' },
+        ]
+      }
+    ];
+
+    let selectedNodeId = 'SOLAR';
+    let checkedMap = {};
+    try { checkedMap = JSON.parse(localStorage.getItem('betse_starlink_checks_v1') || '{}'); } catch {}
+
+    // Theme toggle
+    try {
+      if (localStorage.getItem('betse_guide_theme') === 'dark') document.documentElement.classList.add('dark');
+    } catch {}
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('betse_guide_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + target));
+      });
+    });
+
+    // SVG GPS Map
+    function renderMap() {
+      const svg = document.getElementById('siteMap');
+      const W = 700, H = 460, pad = 55;
+      const lats = NODES.map(n => n.lat), lons = NODES.map(n => n.lon);
+      const minLat = Math.min(...lats) - 0.0014, maxLat = Math.max(...lats) + 0.0014;
+      const minLon = Math.min(...lons) - 0.0020, maxLon = Math.max(...lons) + 0.0020;
+
+      const cosLat = Math.cos(6.66 * Math.PI / 180);
+      const spanX = (maxLon - minLon) * cosLat;
+      const spanY = (maxLat - minLat);
+      const scale = Math.min((W - 2*pad) / spanX, (H - 2*pad) / spanY);
+      const offX = (W - spanX * scale) / 2;
+      const offY = (H - spanY * scale) / 2;
+
+      const proj = (lat, lon) => [
+        offX + (lon - minLon) * cosLat * scale,
+        H - (offY + (lat - minLat) * scale)
+      ];
+
+      const pos = {};
+      NODES.forEach(n => { pos[n.id] = proj(n.lat, n.lon); });
+
+      function sectorPath(cx, cy, r, degCenter, halfWidth) {
+        const a1 = (degCenter - halfWidth - 90) * Math.PI / 180;
+        const a2 = (degCenter + halfWidth - 90) * Math.PI / 180;
+        const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        return `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+      }
+
+      const [sx, sy] = pos['SOLAR'];
+      const pxPer500m = (500 / 111320) * scale;
+      let html = `
+        <g opacity="0.3" stroke="var(--border)" stroke-width="1">
+          <line x1="0" y1="${sy}" x2="${W}" y2="${sy}" stroke-dasharray="3,4"/>
+          <line x1="${sx}" y1="0" x2="${sx}" y2="${H}" stroke-dasharray="3,4"/>
+        </g>
+        <g transform="translate(645, 36)" fill="var(--muted)">
+          <polygon points="0,-16 -5,-2 0,-5 5,-2" fill="var(--fg)"/>
+          <text x="0" y="13" text-anchor="middle" font-size="12" font-weight="700">N</text>
+        </g>
+        <g transform="translate(24, ${H - 22})">
+          <line x1="0" y1="0" x2="${pxPer500m.toFixed(1)}" y2="0" stroke="var(--fg)" stroke-width="2"/>
+          <line x1="0" y1="-4" x2="0" y2="4" stroke="var(--fg)" stroke-width="2"/>
+          <line x1="${pxPer500m.toFixed(1)}" y1="-4" x2="${pxPer500m.toFixed(1)}" y2="4" stroke="var(--fg)" stroke-width="2"/>
+          <text x="${(pxPer500m/2).toFixed(1)}" y="-7" text-anchor="middle" font-size="12" fill="var(--muted)">500 m</text>
+        </g>
+        <path d="${sectorPath(sx, sy, 235, 87, 45)}" fill="var(--primary)" opacity="0.09" stroke="var(--primary)" stroke-opacity="0.25" stroke-width="1"/>
+        <path d="${sectorPath(sx, sy, 255, 301, 45)}" fill="var(--primary)" opacity="0.09" stroke="var(--primary)" stroke-opacity="0.25" stroke-width="1"/>
+        <text x="${(sx + 145).toFixed(0)}" y="${(sy - 32).toFixed(0)}" font-size="12" fill="var(--primary)" opacity="0.85" font-weight="600">East Sector (87\u00b0)</text>
+        <text x="${(sx - 210).toFixed(0)}" y="${(sy - 92).toFixed(0)}" font-size="12" fill="var(--primary)" opacity="0.85" font-weight="600">West-NW Sector (301\u00b0)</text>
+        <line x1="${sx}" y1="${sy}" x2="${pos.DCU2[0]}" y2="${pos.DCU2[1]}" stroke="var(--error)" stroke-width="1.2" stroke-dasharray="3,5" opacity="0.4"/>
+        <text x="${((sx + pos.DCU2[0])/2 - 18).toFixed(0)}" y="${((sy + pos.DCU2[1])/2 - 6).toFixed(0)}" font-size="12" fill="var(--error)" opacity="0.8">Blocked (+9.6m ridge)</text>
+      `;
+
+      const links = [
+        ['SOLAR', 'DCU1', 'var(--success)', '3', '', 'Fiber 46\u2013140m', 12, 16],
+        ['SOLAR', 'DCU4', 'var(--primary)', '2.2', '', '481 m', 0, 14],
+        ['SOLAR', 'DCU3', 'var(--primary)', '2.2', '', '790 m', 0, -8],
+        ['SOLAR', 'DCU5', 'var(--primary)', '2.2', '', '739 m', 0, 15],
+        ['SOLAR', 'DCU6', 'var(--primary)', '2.2', '', '827 m', -26, 0],
+        ['DCU3', 'DCU2', 'var(--warning)', '2.5', '6,4', 'Relay 905 m (2\u00b0 N)', 12, 0],
+      ];
+
+      links.forEach(([a, b, col, sw, dash, lbl, dx, dy]) => {
+        const [x1, y1] = pos[a], [x2, y2] = pos[b];
+        const mx = (x1 + x2) / 2 + dx, my = (y1 + y2) / 2 + dy;
+        html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${sw}" ${dash ? `stroke-dasharray="${dash}"` : ''} />`;
+        html += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" font-size="12" fill="var(--muted)">${lbl}</text>`;
+      });
+
+      const labelOffsets = {
+        SOLAR: [0, -18, 'middle'], DCU1: [16, 16, 'start'], DCU2: [14, 4, 'start'],
+        DCU3: [15, 5, 'start'], DCU4: [14, 5, 'start'], DCU5: [0, -15, 'middle'], DCU6: [-14, 4, 'end'],
+      };
+
+      NODES.forEach(n => {
+        const [x, y] = pos[n.id];
+        const isSel = n.id === selectedNodeId;
+        const r = n.id === 'SOLAR' ? 10 : 8;
+        const [ldx, ldy, anchor] = labelOffsets[n.id];
+        html += `
+          <g style="cursor:pointer" data-node="${n.id}">
+            ${isSel ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + 6}" fill="${n.color}" opacity="0.22"/>` : ''}
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${n.color}" stroke="var(--bg)" stroke-width="2.5"/>
+            <text x="${(x + ldx).toFixed(1)}" y="${(y + ldy).toFixed(1)}" text-anchor="${anchor}" font-size="12" font-weight="${isSel ? '700' : '600'}" fill="var(--fg)">${n.short}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+      svg.querySelectorAll('[data-node]').forEach(el => {
+        el.addEventListener('click', () => {
+          selectedNodeId = el.dataset.node;
+          renderMap();
+          renderInspector();
+        });
+      });
+    }
+
+    function renderInspector() {
+      const n = NODES.find(x => x.id === selectedNodeId) || NODES[0];
+      document.getElementById('inspContent').innerHTML = `
+        <div class="insp-head">
+          <div style="font-weight:700;font-size:14px">${n.label}</div>
+          <span class="badge mono">${n.elev} m ASL</span>
+        </div>
+        <div class="insp-grid">
+          <div><div class="muted">Mount Pole</div><div class="mono" style="font-weight:600">${n.pole}</div></div>
+          <div><div class="muted">Bound Meters</div><div style="font-weight:600">${n.meters ? n.meters + ' (P90 ' + n.p90 + ')' : 'Backhaul Hub'}</div></div>
+          <div class="col-span-2"><div class="muted">Backhaul Link</div><div style="font-weight:600">${n.link}</div></div>
+          <div class="col-span-2"><div class="muted">Pole / Antenna Height</div><div style="font-weight:600">${n.height}</div></div>
+          <div class="col-span-2"><div class="muted">Compass Aiming</div><div style="font-weight:600">${n.aim}</div></div>
+          <div><div class="muted">5 GHz F60 Margin</div><div class="c-success" style="font-weight:700">${n.f60}</div></div>
+          <div><div class="muted">IP Plan</div><div class="mono" style="font-weight:600">${n.ip}</div></div>
+        </div>
+        <div class="note-box">${n.notes}</div>
+      `;
+    }
+
+    // BOQ
+    function getActiveBoq() {
+      const band = document.getElementById('bandSelect').value;
+      const hasPole = document.getElementById('hasPoleChk').checked;
+      const gen2 = document.getElementById('gen2Chk').checked;
+      const radios = band === '5ghz' ? BOQ_5GHZ : BOQ_24GHZ;
+      const common = BOQ_COMMON.filter(item => {
+        if (item.flag === 'pole' && hasPole) return false;
+        if (item.flag === 'gen2' && !gen2) return false;
+        return true;
+      });
+      return [...radios, ...common].map((r, idx) => ({ ...r, num: idx + 1, total: r.qty * r.unit }));
+    }
+
+    function fmtMoney(usd) {
+      const cur = document.getElementById('currencySelect').value;
+      const fx = Number(document.getElementById('fxRate').value) || 1550;
+      if (cur === 'NGN') return '\u20a6' + Math.round(usd * fx).toLocaleString('en-US');
+      return '$' + usd.toLocaleString('en-US');
+    }
+
+    function renderBoq() {
+      const items = getActiveBoq();
+      const grand = items.reduce((s, r) => s + r.total, 0);
+      document.getElementById('boqBody').innerHTML = items.map(r => `
+        <tr>
+          <td class="muted tnum">${r.num}</td>
+          <td class="nowrap" style="font-weight:600">${r.cat}</td>
+          <td>${r.item}</td>
+          <td class="text-center mono tnum">${r.qty}</td>
+          <td class="text-right mono tnum muted">${fmtMoney(r.unit)}</td>
+          <td class="text-right mono tnum" style="font-weight:700">${fmtMoney(r.total)}</td>
+          <td class="muted" style="font-size:12px">${r.note}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('boqFoot').innerHTML = `
+        <tr>
+          <td colspan="5" class="text-right">Estimated Backhaul Total (Excl. STRON J2 Modules / Ethernet DCUs)</td>
+          <td class="text-right mono tnum c-primary" style="font-size:15px">${fmtMoney(grand)}</td>
+          <td class="muted" style="font-size:12px;font-weight:400">${document.getElementById('bandSelect').value === '5ghz' ? '5 GHz Ubiquiti PtMP' : '2.4 GHz MikroTik Foliage PtMP'}</td>
+        </tr>
+      `;
+
+      document.getElementById('kpiTotal').textContent = fmtMoney(grand);
+      document.getElementById('kpiSub').textContent = (document.getElementById('bandSelect').value === '5ghz' ? '5 GHz Ubiquiti' : '2.4 GHz MikroTik') + ' \u00b7 Excl. STRON';
+    }
+
+    ['bandSelect', 'hasPoleChk', 'gen2Chk', 'currencySelect', 'fxRate'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        document.getElementById('fxWrap').classList.toggle('hidden', document.getElementById('currencySelect').value !== 'NGN');
+        renderBoq();
+      });
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const items = getActiveBoq();
+      const cur = document.getElementById('currencySelect').value;
+      const fx = cur === 'NGN' ? (Number(document.getElementById('fxRate').value) || 1550) : 1;
+      const header = ['#', 'Category', 'Item & Model', 'Qty', `Unit (${cur})`, `Total (${cur})`, 'Field Note'];
+      const rows = items.map(r => [r.num, r.cat, r.item, r.qty, Math.round(r.unit * fx), Math.round(r.total * fx), r.note]);
+      const grand = items.reduce((s, r) => s + r.total, 0);
+      rows.push(['', '', 'GRAND TOTAL (Excl. STRON Modules/DCUs)', '', '', Math.round(grand * fx), '']);
+      const csv = [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `betse_starlink_boq_${document.getElementById('bandSelect').value}.csv`;
+      a.click();
+    });
+
+    // Field table
+    function renderFieldTable() {
+      document.getElementById('fieldBody').innerHTML = NODES.map(n => `
+        <tr>
+          <td class="nowrap" style="font-weight:700">${n.short}<div class="muted mono" style="font-weight:400;font-size:11.5px">${n.pole}</div></td>
+          <td class="text-center tnum">${n.meters || '\u2014'}</td>
+          <td>${n.link}</td>
+          <td>${n.height}</td>
+          <td style="font-weight:600">${n.aim}</td>
+          <td class="text-center mono ${n.f60.startsWith('+') ? 'c-success' : ''}" style="font-weight:700">${n.f60}</td>
+          <td class="mono nowrap">${n.ip}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Checklist
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      let total = 0, done = 0;
+      container.innerHTML = CHECKLIST.map(group => `
+        <div class="card chk-phase">
+          <h3>${group.phase}</h3>
+          ${group.items.map(it => {
+            total++;
+            const isDone = !!checkedMap[it.id];
+            if (isDone) done++;
+            return `
+              <label class="chk-row">
+                <input type="checkbox" data-chk="${it.id}" ${isDone ? 'checked' : ''} />
+                <span class="${isDone ? 'chk-done' : ''}">${it.text}</span>
+              </label>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+
+      document.getElementById('kpiProgress').textContent = `${done} / ${total}`;
+      document.getElementById('kpiProgressBar').style.width = `${Math.round((done / total) * 100)}%`;
+
+      container.querySelectorAll('[data-chk]').forEach(el => {
+        el.addEventListener('change', () => {
+          checkedMap[el.dataset.chk] = el.checked;
+          try { localStorage.setItem('betse_starlink_checks_v1', JSON.stringify(checkedMap)); } catch {}
+          renderChecklist();
+        });
+      });
+    }
+
+    document.getElementById('resetChecksBtn').addEventListener('click', () => {
+      checkedMap = {};
+      try { localStorage.removeItem('betse_starlink_checks_v1'); } catch {}
+      renderChecklist();
+    });
+
+    renderMap();
+    renderInspector();
+    renderBoq();
+    renderFieldTable();
+    renderChecklist();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
