@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Step-by-step field setup guide for connecting Udeni's 4 STRON Ethernet DCUs (993 meters) to the Solar Site Starlink using TP-Link CPE210 on existing concrete poles." />
+  <title>Udeni Starlink-to-DCU Field Setup Guide | Prado Power</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --fg: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0b57b7;
+      --primary-soft: rgba(11, 87, 183, 0.09);
+      --primary-fg: #ffffff;
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.11);
+      --warning: #b45309;
+      --warning-soft: rgba(180, 83, 9, 0.11);
+      --error: #dc2626;
+      --error-soft: rgba(220, 38, 38, 0.10);
+      --hover: #f1f5f9;
+      --code-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+    html.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-fg: #ffffff;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --error: #ef4444;
+      --error-soft: rgba(239, 68, 68, 0.15);
+      --hover: #1e293b;
+      --code-bg: #1e293b;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px 16px 64px; }
+    .stack > * + * { margin-top: 20px; }
+
+    /* Top Nav */
+    .top-nav {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 12.5px;
+    }
+    .top-nav-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .top-nav a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { text-decoration: underline; }
+
+    /* Sticky Section Jump Bar */
+    .jump-bar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+      margin: 0 -16px;
+      padding-left: 16px;
+      padding-right: 16px;
+      display: flex; gap: 6px; overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .jump-bar::-webkit-scrollbar { display: none; }
+    .jump-link {
+      white-space: nowrap; padding: 5px 11px; border-radius: 99px;
+      font-size: 12px; font-weight: 600; text-decoration: none;
+      color: var(--muted); background: var(--card); border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+    .jump-link:hover { color: var(--primary); border-color: var(--primary); }
+
+    /* Header */
+    .header {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
+    h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.015em; }
+    h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    .subtitle { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); max-width: 720px; }
+
+    /* Badges & Buttons */
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+      background: var(--card); border: 1px solid var(--border); color: var(--fg);
+    }
+    .badge-pri { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+    .badge-ok { background: var(--success-soft); color: var(--success); border-color: transparent; }
+    .badge-warn { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+    .badge-err { background: var(--error-soft); color: var(--error); border-color: transparent; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .btn:hover { background: var(--hover); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow);
+    }
+    .card-flush { padding: 0; overflow: hidden; }
+    .card-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 3px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 860px) { .grid-2 { grid-template-columns: 1.15fr 0.85fr; } }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 780px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    /* Segmented Configurator */
+    .config-card {
+      background: var(--card); border: 2px solid var(--primary); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow);
+    }
+    .config-label { font-size: 12px; font-weight: 700; color: var(--fg); margin-bottom: 6px; display: block; }
+    .seg-group {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--bg); padding: 4px; border-radius: 9px; border: 1px solid var(--border);
+    }
+    .seg-btn {
+      padding: 8px 10px; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 700;
+      cursor: pointer; text-align: left; line-height: 1.3; transition: all 0.15s;
+    }
+    .seg-btn small { display: block; font-weight: 500; font-size: 11px; opacity: 0.85; margin-top: 2px; }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn.active {
+      background: var(--primary); color: var(--primary-fg);
+      box-shadow: 0 1px 3px rgba(11, 87, 183, 0.28);
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 13px 15px; border-radius: 10px; font-size: 13px; border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .callout-info { background: var(--primary-soft); border-color: rgba(59, 130, 246, 0.35); }
+    .callout-ok { background: var(--success-soft); border-color: rgba(34, 197, 94, 0.35); }
+    .callout-warn { background: var(--warning-soft); border-color: rgba(245, 158, 11, 0.4); }
+    .callout-err { background: var(--error-soft); border-color: rgba(239, 68, 68, 0.35); }
+    .callout strong { color: var(--fg); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+      color: var(--muted); background: var(--bg);
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--hover); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.2px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px; padding: 1px 5px; border-radius: 4px; background: var(--code-bg);
+    }
+    a.ext-link { color: var(--primary); font-weight: 600; text-decoration: none; }
+    a.ext-link:hover { text-decoration: underline; }
+
+    /* Progress Bar */
+    .progress-wrap { display: flex; align-items: center; gap: 12px; }
+    .progress-track { flex: 1; height: 9px; border-radius: 99px; background: var(--border); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--success); border-radius: 99px; transition: width 0.25s ease; }
+
+    /* Stepper / Checklist */
+    .stage-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow);
+    }
+    .stage-header {
+      padding: 14px 18px; background: var(--bg); border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .stage-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--primary); color: var(--primary-fg); font-weight: 800; font-size: 13px;
+      flex-shrink: 0;
+    }
+    .stage-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .step-list { list-style: none; margin: 0; padding: 0; }
+    .step-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 13px 18px; border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .step-item:last-child { border-bottom: none; }
+    .step-item.done { opacity: 0.68; }
+    .step-item.done .step-title { text-decoration: line-through; }
+    .step-chk {
+      width: 19px; height: 19px; margin-top: 2px; accent-color: var(--success);
+      cursor: pointer; flex-shrink: 0;
+    }
+    .step-body { flex: 1; min-width: 0; }
+    .step-title { font-weight: 700; font-size: 13.5px; color: var(--fg); cursor: pointer; }
+    .step-desc { font-size: 12.8px; color: var(--muted); margin-top: 3px; }
+
+    /* Interactive Map & Wiring SVGs */
+    .svg-box {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); overflow: hidden;
+    }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    .pole-node { cursor: pointer; transition: transform 0.15s; }
+    .pole-node:hover circle { stroke-width: 3.5; }
+    .pole-detail-box {
+      padding: 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 13px;
+    }
+
+    /* Accordion */
+    details {
+      border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+      overflow: hidden;
+    }
+    details + details { margin-top: 10px; }
+    summary {
+      padding: 12px 16px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-size: 18px; color: var(--primary); font-weight: 700; }
+    details[open] summary::after { content: "−"; }
+    details[open] summary { border-bottom: 1px solid var(--border); background: var(--bg); }
+    .details-body { padding: 13px 16px; font-size: 13px; color: var(--muted); }
+    .details-body strong { color: var(--fg); }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 99;
+      background: var(--fg); color: var(--bg); padding: 9px 14px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none;
+      transform: translateY(8px); transition: all 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #0f172a !important; font-size: 12px; }
+      .card, .stage-card, .config-card { box-shadow: none; break-inside: avoid; }
+      .jump-bar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container stack">
+
+    <!-- Top Nav -->
+    <nav class="top-nav no-print" aria-label="Site navigation">
+      <div class="top-nav-links">
+        <a href="./starlink-fleet-plan.html">&larr; 12-Site Starlink Planner</a>
+        <a href="./betse-starlink-guide.html">Betse Guide</a>
+        <a href="./index.html">STRON DCU Diagnostics</a>
+        <a href="./dashboard.html">Fleet Dashboard</a>
+      </div>
+      <button id="themeBtn" class="btn btn-sm" type="button">Dark Mode</button>
+    </nav>
+
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="badge-row">
+          <span class="badge badge-pri">UDENI SITE &middot; NASARAWA</span>
+          <span class="badge badge-ok">4 EXISTING POLES &middot; 0 RELAYS</span>
+          <span class="badge">993 METERS</span>
+        </div>
+        <h1>Udeni Starlink-to-DCU Field Setup Guide</h1>
+        <p class="subtitle">
+          Simple, step-by-step field manual to move all 4 Udeni DCUs off 4G/2G onto the Solar Site Starlink using <strong>6&times; TP-Link CPE210 (2.4 GHz)</strong> mounted on the existing concrete DCU poles.
+        </p>
+      </div>
+      <div class="btn-row no-print">
+        <button id="exportCsvBtn" class="btn" type="button">Export BOQ CSV</button>
+        <button onclick="window.print()" class="btn btn-primary" type="button">Print / Save PDF</button>
+      </div>
+    </header>
+
+    <!-- Sticky Jump Bar -->
+    <div class="jump-bar no-print">
+      <a class="jump-link" href="#config">1. Subnet &amp; Setup</a>
+      <a class="jump-link" href="#diagram">2. Wiring &amp; Map</a>
+      <a class="jump-link" href="#boq">3. Shopping List (&#8358;)</a>
+      <a class="jump-link" href="#ips">4. Radio &amp; IP Table</a>
+      <a class="jump-link" href="#steps">5. Step-by-Step Guide</a>
+      <a class="jump-link" href="#troubleshoot">6. Troubleshooting</a>
+    </div>
+
+    <!-- KPI Summary Strip -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Total Udeni Cost</div>
+        <div class="kpi-val" id="kpiCost">&#8358;—</div>
+        <div class="kpi-sub" id="kpiCostSub">Excl. 4&times; STRON Ethernet DCUs</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Wireless Hardware</div>
+        <div class="kpi-val">6&times; CPE210</div>
+        <div class="kpi-sub">2&times; Solar APs + 4&times; Pole Clients</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Extra Router Needed?</div>
+        <div class="kpi-val" id="kpiRouter">No</div>
+        <div class="kpi-sub" id="kpiRouterSub">Direct on Starlink 192.168.1.x</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Field Progress</div>
+        <div class="kpi-val" id="kpiProgress">0 / 18</div>
+        <div class="progress-wrap" style="margin-top:6px">
+          <div class="progress-track"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: INTERACTIVE SETUP CONFIGURATOR & SUBNET EXPLAINER -->
+    <section id="config" class="config-card stack">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+        <div>
+          <h2>1. Configure Your Udeni Setup (Updates Diagram, IPs &amp; Shopping List Live)</h2>
+          <p class="small muted" style="margin:2px 0 0">Flip any option below to match your hardware on site — everything on this page updates automatically.</p>
+        </div>
+        <span class="badge badge-pri" id="activeModeBadge">Mode A &middot; 192.168.1.x Direct</span>
+      </div>
+
+      <div class="grid-3">
+        <!-- Toggle 1: DCU Subnet -->
+        <div>
+          <span class="config-label">A. What IP Subnet Does Your STRON DCU Expect?</span>
+          <div class="seg-group" role="group" aria-label="DCU Subnet Mode">
+            <button type="button" class="seg-btn active" data-cfg="subnet" data-val="1">
+              192.168.1.x / DHCP
+              <small>Direct on Starlink (No router)</small>
+            </button>
+            <button type="button" class="seg-btn" data-cfg="subnet" data-val="0">
+              192.168.0.x Fixed
+              <small>Add cheap router at Solar</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Toggle 2: Starlink Version -->
+        <div>
+          <span class="config-label">B. Starlink Router at Udeni Solar Site</span>
+          <div class="seg-group" role="group" aria-label="Starlink Version">
+            <button type="button" class="seg-btn active" data-cfg="starlink" data-val="gen3">
+              Starlink Gen 3
+              <small>2 built-in LAN ports</small>
+            </button>
+            <button type="button" class="seg-btn" data-cfg="starlink" data-val="gen2">
+              Starlink Gen 2
+              <small>Needs Ethernet Adapter</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Toggle 3: Solar Site Pole -->
+        <div>
+          <span class="config-label">C. 12 m Concrete Pole at Solar Site</span>
+          <div class="seg-group" role="group" aria-label="Solar Pole Source">
+            <button type="button" class="seg-btn active" data-cfg="pole" data-val="stock">
+              Use Yard Stock
+              <small>&#8358;0 (Only buy 3 m GI pipe)</small>
+            </button>
+            <button type="button" class="seg-btn" data-cfg="pole" data-val="buy">
+              Buy 12 m HT Pole
+              <small>+&#8358;140,000 in BOQ</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Subnet Answer Box -->
+      <div id="subnetExplainer" class="callout callout-info"></div>
+    </section>
+
+    <!-- SECTION 2: VISUAL WIRING DIAGRAM & TRUE-SCALE GPS MAP -->
+    <section id="diagram" class="grid-2">
+      <!-- Live Adaptive Wiring Diagram -->
+      <div class="card stack" style="margin-top:0">
+        <div>
+          <h2>2A. Exact Cable &amp; Network Wiring</h2>
+          <p class="small muted" style="margin:2px 0 0" id="wiringSubtitle">Updates live with your toggles above.</p>
+        </div>
+        <div class="svg-box" id="wiringSvgWrap"></div>
+        <div class="callout callout-warn small" style="margin-top:0">
+          <strong>Full DCU Swap Rule:</strong> STRON Ethernet modules <strong>cannot</strong> swap into existing 4G/2G mainboards, and swaps do not preserve Concentrator IDs. Install <strong>4&times; full STRON Ethernet DCUs</strong> and keep the recovered 4G <code>EC600</code> units as spares for other sites.
+        </div>
+      </div>
+
+      <!-- Interactive Udeni GPS Site Map -->
+      <div class="card stack" style="margin-top:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div>
+            <h2>2B. Udeni True-Scale Site Map</h2>
+            <p class="small muted" style="margin:2px 0 0">Tap any pole to view GPS, compass bearing &amp; meters.</p>
+          </div>
+          <span class="badge badge-ok">All 4 Clear LOS (F60 &ge; +4.8 m)</span>
+        </div>
+        <div class="svg-box" id="mapSvgWrap"></div>
+        <div class="pole-detail-box" id="poleDetailBox"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SHOPPING LIST / BOQ WITH JIJI LINKS -->
+    <section id="boq" class="card card-flush">
+      <div class="card-head">
+        <div>
+          <h2>3. Udeni Shopping List &amp; Jiji.ng Prices (Live Total)</h2>
+          <p class="small muted" style="margin:2px 0 0">Verified Nigerian street/Jiji prices. 4&times; STRON Ethernet DCUs are supplied from Prado inventory (not included in total).</p>
+        </div>
+        <div class="btn-row">
+          <span class="badge badge-pri" id="boqTotalBadge">Total: &#8358;—</span>
+          <button id="exportCsvBtn2" class="btn btn-sm no-print" type="button">Download CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Where Used</th>
+              <th class="num">Qty</th>
+              <th class="num">Unit (&#8358;)</th>
+              <th class="num">Subtotal (&#8358;)</th>
+              <th class="no-print">Buy / Reference</th>
+            </tr>
+          </thead>
+          <tbody id="boqBody"></tbody>
+          <tfoot id="boqFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 4: RADIO CONFIG & IP ADDRESS SHEET -->
+    <section id="ips" class="card card-flush">
+      <div class="card-head">
+        <div>
+          <h2>4. Ready-to-Type Radio &amp; IP Address Sheet (6&times; TP-Link CPE210)</h2>
+          <p class="small muted" style="margin:2px 0 0">All radios use <strong>2.4 GHz</strong>, <strong>10 MHz channel width</strong>, <strong>WPA2-PSK</strong>, and <strong>Ping Watchdog</strong>. Click any IP to copy.</p>
+        </div>
+        <span class="badge badge-ok" id="ipSubnetBadge">Subnet: 192.168.1.0/24</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Marker Label</th>
+              <th>Location / Pole</th>
+              <th>Mode</th>
+              <th>Mgmt IP</th>
+              <th>Gateway</th>
+              <th>SSID &amp; Channel</th>
+              <th>Compass Aim</th>
+              <th>Meters</th>
+            </tr>
+          </thead>
+          <tbody id="ipTableBody"></tbody>
+        </table>
+      </div>
+      <div style="padding:12px 18px;border-top:1px solid var(--border);background:var(--bg);font-size:12.5px;color:var(--muted)">
+        <strong>Factory Tip:</strong> Every brand-new <code>TP-Link CPE210</code> ships on factory IP <code>192.168.0.254</code> (user: <code>admin</code>, pass: <code>admin</code>). You will set your laptop to <code>192.168.0.100</code> during Stage 1 to configure each unit one by one, then change its LAN IP to the table value above.
+      </div>
+    </section>
+
+    <!-- SECTION 5: 4-STAGE STEP-BY-STEP FIELD PLAYBOOK -->
+    <section id="steps" class="stack">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+        <div>
+          <h2>5. Step-by-Step Field Checklist</h2>
+          <p class="small muted" style="margin:2px 0 0">Check off each step as you go — your progress saves automatically on this device.</p>
+        </div>
+        <button id="resetChecksBtn" class="btn btn-sm no-print" type="button">Reset Checklist</button>
+      </div>
+      <div id="stagesContainer" class="stack"></div>
+    </section>
+
+    <!-- SECTION 6: FIELD TROUBLESHOOTING -->
+    <section id="troubleshoot" class="card stack">
+      <div>
+        <h2>6. Quick Field Troubleshooting</h2>
+        <p class="small muted" style="margin:2px 0 0">Tap any issue below for the fastest fix on site.</p>
+      </div>
+      <div>
+        <details>
+          <summary>DCU Ethernet port is plugged in, but "3&middot;ON-line" LED stays off or keeps blinking</summary>
+          <div class="details-body">
+            <ol style="margin:0;padding-left:18px">
+              <li><strong>Check the CPE210 Signal LEDs first:</strong> At least 2&ndash;3 green signal bars must be lit on the side of the Client CPE210. If no signal bars, re-check SSID spelling (<code>UDN_SE</code> vs <code>UDN_SW</code>), password, and compass aim.</li>
+              <li><strong>Plug a laptop into the PoE injector's LAN port (instead of the DCU):</strong> Open a browser or run <code>ping 8.8.8.8</code>. If the laptop has internet, the wireless link is 100% healthy and the issue is inside the DCU IP/subnet or STRON server settings.</li>
+              <li><strong>Check for 192.168.0.x vs 192.168.1.x mismatch:</strong> Run <code>ipconfig</code> on the laptop. If Starlink gives <code>192.168.1.x</code> but the STRON DCU is hardcoded to <code>192.168.0.x</code>, flip Toggle A at the top of this page to <strong>192.168.0.x Fixed</strong> and insert a cheap router serving <code>192.168.0.1/24</code> at the Solar Site.</li>
+              <li><strong>Confirm the Concentrator ID is registered in STRON/Volta</strong> and that the PoE injector's <code>LAN</code> port (not <code>POE</code>!) goes to the DCU.</li>
+            </ol>
+          </div>
+        </details>
+
+        <details>
+          <summary>I can't open 192.168.0.254 on my laptop during office setup</summary>
+          <div class="details-body">
+            A brand-new <code>CPE210</code> has DHCP turned <strong>OFF</strong> by default. Your laptop will not get an automatic IP from it.
+            <ul style="margin:6px 0 0;padding-left:18px">
+              <li>Set your laptop's Ethernet adapter manually to: IP <code>192.168.0.100</code>, Subnet Mask <code>255.255.255.0</code> (leave Gateway blank).</li>
+              <li>Make sure the <code>CPE210</code> is plugged into the injector's <strong>POE</strong> port and your laptop is plugged into the injector's <strong>LAN</strong> port.</li>
+              <li>Open <code>http://192.168.0.254</code> (not https). If still unreachable, hold the Reset button on the PoE injector for 8 seconds.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details>
+          <summary>Signal on a remote pole is weak (&lt; &minus;75 dBm) or only 1 green LED</summary>
+          <div class="details-body">
+            <ul style="margin:0;padding-left:18px">
+              <li>Confirm the CPE210 is mounted on the side of the concrete pole <strong>facing</strong> the Solar Site (don't let the concrete pole block the signal!).</li>
+              <li>Check that both AP and Client are set to <strong>10 MHz</strong> channel width and <strong>MAXtream</strong> is turned OFF (or ON on both ends — never mismatched).</li>
+              <li>Sweep the Client CPE left/right by &plusmn;15&deg; slowly while watching the PharosOS Status page or the 4 LED bars until signal peaks between <strong>&minus;52 and &minus;68 dBm</strong>.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details>
+          <summary>DCU 3 (PPL/UDN/062) is online on Starlink, but some distant meters aren't reporting</summary>
+          <div class="details-body">
+            DCU 3 has the widest meter spread at Udeni (<strong>P90 = 469 m</strong>, 213 meters). Starlink fixes the backhaul to the cloud, not the local 433 MHz RF reach to customer meters. If outer meters still miss reads after DCU 3 goes green, raise the DCU 3's <strong>433 MHz LoRa/RF antenna</strong> higher on the pole with a short low-loss coax jumper or evaluate a local 433 MHz repeater.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="small muted" style="text-align:center;padding-top:10px;border-top:1px solid var(--border)">
+      Prado Power &middot; Udeni Starlink-to-DCU Setup Guide &middot; Works offline once loaded &middot;
+      <a href="./starlink-fleet-plan.html" class="ext-link">View All 12 DARES I Sites</a>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= VERIFIED UDENI DATA ================= */
+      const FX_RATE = 1550;
+
+      const SOLAR = {
+        id: 'SOLAR',
+        name: 'Udeni Solar Site (Starlink Hub)',
+        lat: 8.291472,
+        lon: 7.978718,
+        elev: 128,
+        mast: '12 m HT Concrete Pole + 3 m GI Pipe (~13 m AGL)',
+        note: 'Hosts Starlink router + 2× TP-Link CPE210 Base Station APs (AP-SE aimed 128° SE; AP-SW aimed 225° SW).'
+      };
+
+      const DCUS = [
+        {
+          id: 'DCU1',
+          label: 'CL-DCU1',
+          pole: 'PPL/UDN/295',
+          oldDcu: 'stron-4G',
+          lat: 8.288388,
+          lon: 7.980693,
+          elev: 122,
+          meters: 299,
+          distM: 406,
+          ap: 'AP-SE',
+          ssid: 'UDN_SE',
+          ch: 'Ch 1',
+          aimFromSolar: '148° SSE',
+          aimToSolar: '328° NNW',
+          f60: '+7.7 m',
+          p90: 339,
+          ipSuffix: 21,
+          note: 'Clear line of sight on existing concrete pole. Mount CPE210 at ~7–8 m facing 328° NNW.'
+        },
+        {
+          id: 'DCU2',
+          label: 'CL-DCU2',
+          pole: 'PPL/UDN/198',
+          oldDcu: 'EC600-68707 (4G)',
+          lat: 8.290191,
+          lon: 7.982487,
+          elev: 124,
+          meters: 300,
+          distM: 438,
+          ap: 'AP-SE',
+          ssid: 'UDN_SE',
+          ch: 'Ch 1',
+          aimFromSolar: '109° ESE',
+          aimToSolar: '289° WNW',
+          f60: '+5.8 m',
+          p90: 307,
+          ipSuffix: 22,
+          note: 'Largest meter cluster (300 meters). Recover old EC600-68707 4G DCU as a fleet spare.'
+        },
+        {
+          id: 'DCU3',
+          label: 'CL-DCU3',
+          pole: 'PPL/UDN/062',
+          oldDcu: 'EC600-69796 (4G)',
+          lat: 8.287577,
+          lon: 7.974732,
+          elev: 129,
+          meters: 213,
+          distM: 616,
+          ap: 'AP-SW',
+          ssid: 'UDN_SW',
+          ch: 'Ch 11',
+          aimFromSolar: '225° SW',
+          aimToSolar: '45° NE',
+          f60: '+5.1 m',
+          p90: 469,
+          ipSuffix: 23,
+          flagP90: true,
+          note: 'Dedicated link to AP-SW (225° SW). Recover old EC600-69796 as fleet spare. Flag: P90 meter distance is 469 m — verify 433 MHz meter reach after online.'
+        },
+        {
+          id: 'DCU4',
+          label: 'CL-DCU4',
+          pole: 'PPL/UDN/293',
+          oldDcu: 'TSG-2G-809229 (2G)',
+          lat: 8.287785,
+          lon: 7.983734,
+          elev: 118,
+          meters: 181,
+          distM: 688,
+          ap: 'AP-SE',
+          ssid: 'UDN_SE',
+          ch: 'Ch 1',
+          aimFromSolar: '127° SE',
+          aimToSolar: '307° NW',
+          f60: '+4.8 m',
+          p90: 257,
+          ipSuffix: 24,
+          note: 'Replaces legacy 2G TSG DCU. Longest link (688 m) — still well within CPE210 2.4 GHz range with +4.8 m Fresnel clearance.'
+        }
+      ];
+
+      /* ================= STATE ================= */
+      const STORAGE_CFG = 'udeni_starlink_cfg_v1';
+      const STORAGE_CHK = 'udeni_starlink_checks_v1';
+
+      let cfg = { subnet: '1', starlink: 'gen3', pole: 'stock' };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_CFG) || 'null');
+        if (saved && (saved.subnet === '0' || saved.subnet === '1')) cfg = Object.assign(cfg, saved);
+      } catch (_) {}
+
+      let checks = {};
+      try {
+        checks = JSON.parse(localStorage.getItem(STORAGE_CHK) || '{}') || {};
+      } catch (_) {}
+
+      let selectedMapNode = 'SOLAR';
+
+      /* ================= HELPERS ================= */
+      const $ = (id) => document.getElementById(id);
+      const fmtNGN = (n) => '₦' + Math.round(n).toLocaleString('en-NG');
+      const fmtUSD = (n) => '~$' + Math.round(n / FX_RATE).toLocaleString('en-US');
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(showToast._tm);
+        showToast._tm = setTimeout(() => t.classList.remove('show'), 2100);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied ' + text)).catch(() => showToast(text));
+        } else {
+          showToast(text);
+        }
+      }
+
+      function netPrefix() {
+        return cfg.subnet === '0' ? '192.168.0' : '192.168.1';
+      }
+
+      /* ================= BOQ BUILDER ================= */
+      function getBoqItems() {
+        const items = [
+          {
+            name: 'TP-Link CPE210 Outdoor 2.4 GHz (9 dBi, 65° beam, 24V PoE incl.)',
+            where: '2× Solar Site APs + 4× Existing DCU Poles',
+            qty: 6,
+            unit: 50000,
+            url: 'https://jiji.ng/ikeja/networking-products/tp-link-cpe210-outdoor-cpe-2-4ghz-VgV5lQAn1CiY9TLuCQCskuw.html',
+            urlLabel: 'Jiji.ng (Ikeja)'
+          },
+          {
+            name: 'Ubiquiti ETH-SP-G2 Outdoor Ethernet Surge Protector',
+            where: '2× Solar Mast + 4× DCU Poles (lightning protection)',
+            qty: 6,
+            unit: 25000,
+            url: 'https://jiji.ng/lagos-island-west/networking-products/ubiquiti-ethernet-surge-protector-gen2-eth-sp-g2-wLYdvkjhsfWCp7h4WTIXA7K0.html',
+            urlLabel: 'Jiji.ng (Lagos)'
+          },
+          {
+            name: 'Outdoor Shielded FTP Cat6 Cable (305 m roll, 100% Pure Copper)',
+            where: 'Solar mast drops + 4× DCU pole drops + patch leads',
+            qty: 1,
+            unit: 143000,
+            url: 'https://jiji.ng/wuse-ii/networking-products/outdoor-cat6-cable-100-pure-copper-brand-rex-ftp-305m-A6JtHEKLiG0XHXNJjGkNc9q3.html',
+            urlLabel: 'Jiji.ng (Wuse 2, Abuja)'
+          },
+          {
+            name: '2" × 2 mm Galvanized Iron (GI) Pipe (5.3 m — cut 3 m mast top)',
+            where: 'Clamped to top of Solar Site concrete pole',
+            qty: 1,
+            unit: 21000,
+            url: 'https://jiji.ng/orile/building-materials/galvanized-pipe-2-inch-by-2mm-CzEFgKbu5xwtKg4p5QhmpwH6.html',
+            urlLabel: 'Jiji.ng (Orile)'
+          },
+          {
+            name: 'Pole-Band U-Clamps + Stainless Hose Clamps (150–250 mm)',
+            where: '3× U-clamps for Solar GI pipe + 8× hose clamps for 4 DCU poles',
+            qty: 12,
+            unit: 1500,
+            url: 'https://jiji.ng/lagos-island-west/hand-and-power-tools/hose-clamp-available-in-different-size-5vCSHdy3zdDapAeQOQZraLrg.html',
+            urlLabel: 'Jiji.ng (Hose Clamps)'
+          },
+          {
+            name: '16 mm Copper Earth Rod + 16 mm² Bare Copper Earthing Wire (15 m)',
+            where: 'Solar Site mast & surge arrestor earthing',
+            qty: 1,
+            unit: 66500,
+            url: 'https://jiji.ng/ojo/hardware-and-fasteners/pure-copper-earth-16mm-earth-rod-6qPkaaIAa5AFVWFIm5A8OoLT.html',
+            urlLabel: 'Jiji.ng (Earth Rod)'
+          },
+          {
+            name: 'IP65 Weatherproof Enclosures (200×150 mm) + Shielded RJ45 Plugs + UV Ties',
+            where: '4× DCU poles (houses PoE injector + power tap)',
+            qty: 4,
+            unit: 12000,
+            url: '',
+            urlLabel: 'Local electrical shop'
+          }
+        ];
+
+        if (cfg.subnet === '0') {
+          items.splice(1, 0, {
+            name: 'Subnet Router (TP-Link TL-WR840N or MikroTik hEX lite RB750r2)',
+            where: 'Solar Site — bridges Starlink 192.168.1.x to DCU 192.168.0.1/24',
+            qty: 1,
+            unit: 68000,
+            url: 'https://jiji.ng/ikeja/networking-products/mikrotik-hex-lite-rb750r2-routerboard-5-port-10-100-switch-router-rQzUZccyP1Niqp3I2V6DMPJn.html',
+            urlLabel: 'Jiji.ng (hEX lite)'
+          });
+        }
+
+        if (cfg.starlink === 'gen2') {
+          items.splice(1, 0, {
+            name: 'Starlink Gen 2 Ethernet Adapter',
+            where: 'Solar Site — adds wired RJ45 port to Gen 2 Starlink',
+            qty: 1,
+            unit: 35000,
+            url: 'https://jiji.ng/ikeja/networking-products/starlink-gen2-ethernet-adapter-hardwired-external-network-for-v2-snIcsw4sZYz6bvrI4CULik2a.html',
+            urlLabel: 'Jiji.ng (Ikeja)'
+          });
+          if (cfg.subnet === '1') {
+            items.splice(2, 0, {
+              name: 'TP-Link TL-SF1005D 5-Port 10/100 Unmanaged Switch',
+              where: 'Solar Site — splits 1 Gen 2 port into AP-SE + AP-SW',
+              qty: 1,
+              unit: 10000,
+              url: 'https://jiji.ng/ikeja/networking-products/tp-link-tl-sf1005d-5-ports-10-100-desktop-mbps-switch-4bacWZKO7HxuzDsNudvwkQav.html',
+              urlLabel: 'Jiji.ng (Ikeja)'
+            });
+          }
+        }
+
+        if (cfg.pole === 'buy') {
+          items.push({
+            name: '12 m HT Concrete Pole (Supply & Plant at Solar Site)',
+            where: 'Solar Site hub mast (only if not using yard stock)',
+            qty: 1,
+            unit: 140000,
+            url: '',
+            urlLabel: 'Local pole yard'
+          });
+        }
+
+        return items;
+      }
+
+      /* ================= RENDER: SUBNET EXPLAINER ================= */
+      function renderExplainer() {
+        const box = $('subnetExplainer');
+        const badge = $('activeModeBadge');
+        const kpiRouter = $('kpiRouter');
+        const kpiRouterSub = $('kpiRouterSub');
+
+        if (cfg.subnet === '1') {
+          box.className = 'callout callout-ok';
+          box.innerHTML =
+            '<strong>Mode A Active — Direct on Starlink (<code>192.168.1.0/24</code>, Zero Extra Router):</strong> ' +
+            'Starlink issues <code>192.168.1.x</code> (gateway <code>192.168.1.1</code>) by default. Prado\'s STRON Ethernet DCUs that already run on Starlink use <code>192.168.1.x</code> (or DHCP). ' +
+            'Simply change all 6 <code>CPE210</code> management IPs from factory <code>192.168.0.254</code> to <code>192.168.1.11–.24</code> during office prep and plug straight into Starlink' +
+            (cfg.starlink === 'gen2' ? ' (via Gen 2 Adapter + ₦10k 5-port switch).' : '\'s 2 built-in LAN ports.');
+          badge.textContent = 'Mode A · 192.168.1.x Direct';
+          badge.className = 'badge badge-ok';
+          kpiRouter.textContent = cfg.starlink === 'gen2' ? 'Switch Only' : 'No';
+          kpiRouterSub.textContent = cfg.starlink === 'gen2'
+            ? 'Gen 2 Adapter + ₦10k 5-port switch'
+            : 'Plug both APs straight into Gen 3';
+        } else {
+          box.className = 'callout callout-warn';
+          box.innerHTML =
+            '<strong>Mode B Active — Hardcoded <code>192.168.0.x</code> DCU (Cheap Router Added at Solar Site):</strong> ' +
+            'Starlink\'s LAN defaults to <code>192.168.1.1/24</code> and its app subnet dropdown generally does <strong>not</strong> offer <code>192.168.0.1/24</code>. ' +
+            'So if your STRON DCUs strictly require <code>192.168.0.x</code> (gateway <code>192.168.0.1</code>), place <strong>1 cheap router</strong> (e.g. MikroTik <code>hEX lite</code> or TP-Link <code>TL-WR840N</code>) right after Starlink: ' +
+            'its <strong>WAN</strong> port gets <code>192.168.1.x</code> from Starlink, and its <strong>LAN</strong> ports serve <code>192.168.0.1/24</code> to both APs and all 4 DCUs (this also replaces the 5-port switch on Gen 2!).';
+          badge.textContent = 'Mode B · 192.168.0.x via Router';
+          badge.className = 'badge badge-warn';
+          kpiRouter.textContent = 'Yes (1×)';
+          kpiRouterSub.textContent = 'Translates Starlink 1.x → 0.1/24';
+        }
+      }
+
+      /* ================= RENDER: WIRING SVG ================= */
+      function renderWiringSvg() {
+        const p = netPrefix();
+        const isDark = document.documentElement.classList.contains('dark');
+        const cText = isDark ? '#f1f5f9' : '#0f172a';
+        const cMuted = isDark ? '#94a3b8' : '#475569';
+        const cBox = isDark ? '#1e293b' : '#ffffff';
+        const cBorder = isDark ? '#334155' : '#cbd5e1';
+        const cPri = isDark ? '#3b82f6' : '#0b57b7';
+        const cOk = isDark ? '#22c55e' : '#15803d';
+        const cWarn = isDark ? '#f59e0b' : '#b45309';
+
+        let midBoxTitle = 'Direct LAN (Gen 3)';
+        let midBoxSub = '2 built-in ports · ' + p + '.1';
+        let midBoxColor = cOk;
+        if (cfg.subnet === '0') {
+          midBoxTitle = 'Subnet Router';
+          midBoxSub = 'WAN 192.168.1.x → LAN 192.168.0.1';
+          midBoxColor = cWarn;
+        } else if (cfg.starlink === 'gen2') {
+          midBoxTitle = 'Gen 2 Adapter + Switch';
+          midBoxSub = 'TL-SF1005D (5-port) · ' + p + '.1';
+          midBoxColor = cPri;
+        }
+
+        $('wiringSubtitle').textContent =
+          (cfg.starlink === 'gen3' ? 'Starlink Gen 3' : 'Starlink Gen 2') +
+          ' · Gateway ' + p + '.1 · ' +
+          (cfg.subnet === '0' ? 'Router translates 192.168.1.x → 192.168.0.x' : 'Direct flat 192.168.1.x network');
+
+        $('wiringSvgWrap').innerHTML = `
+          <svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Udeni Starlink to DCU Wiring Diagram">
+            <!-- Zone backgrounds -->
+            <rect x="10" y="10" width="275" height="290" rx="10" fill="${isDark ? 'rgba(59,130,246,0.08)' : 'rgba(11,87,183,0.05)'}" stroke="${cPri}" stroke-dasharray="5 4" />
+            <text x="22" y="30" fill="${cPri}" font-size="11" font-weight="800">SOLAR SITE (INVERTER ROOM + 12m POLE)</text>
+
+            <rect x="355" y="10" width="275" height="290" rx="10" fill="${isDark ? 'rgba(34,197,94,0.08)' : 'rgba(21,128,61,0.05)'}" stroke="${cOk}" stroke-dasharray="5 4" />
+            <text x="367" y="30" fill="${cOk}" font-size="11" font-weight="800">EACH EXISTING DCU POLE (×4)</text>
+
+            <!-- Solar: Starlink -->
+            <rect x="26" y="46" width="242" height="44" rx="8" fill="${cBox}" stroke="${cBorder}" stroke-width="1.5"/>
+            <text x="147" y="65" text-anchor="middle" fill="${cText}" font-size="12" font-weight="700">Starlink ${cfg.starlink === 'gen3' ? 'Gen 3' : 'Gen 2'} Router</text>
+            <text x="147" y="81" text-anchor="middle" fill="${cMuted}" font-size="10.5">LAN: 192.168.1.1/24 (from Dish)</text>
+
+            <!-- Arrow down -->
+            <line x1="147" y1="90" x2="147" y2="112" stroke="${cPri}" stroke-width="2"/>
+            <polygon points="142,108 152,108 147,115" fill="${cPri}"/>
+
+            <!-- Solar: Middle box (Direct / Switch / Router) -->
+            <rect x="26" y="115" width="242" height="44" rx="8" fill="${cBox}" stroke="${midBoxColor}" stroke-width="1.8"/>
+            <text x="147" y="134" text-anchor="middle" fill="${cText}" font-size="12" font-weight="700">${midBoxTitle}</text>
+            <text x="147" y="150" text-anchor="middle" fill="${cMuted}" font-size="10.5">${midBoxSub}</text>
+
+            <!-- Arrow down -->
+            <line x1="147" y1="159" x2="147" y2="181" stroke="${cPri}" stroke-width="2"/>
+            <polygon points="142,177 152,177 147,184" fill="${cPri}"/>
+
+            <!-- Solar: 2x PoE + Surge -->
+            <rect x="26" y="184" width="242" height="42" rx="8" fill="${cBox}" stroke="${cBorder}" stroke-width="1.5"/>
+            <text x="147" y="202" text-anchor="middle" fill="${cText}" font-size="11.5" font-weight="700">2× 24V PoE Injectors + 2× ETH-SP-G2</text>
+            <text x="147" y="218" text-anchor="middle" fill="${cMuted}" font-size="10">Outdoor FTP Cat6 up 12m pole + Earth Rod</text>
+
+            <!-- Arrow down -->
+            <line x1="147" y1="226" x2="147" y2="246" stroke="${cPri}" stroke-width="2"/>
+            <polygon points="142,242 152,242 147,249" fill="${cPri}"/>
+
+            <!-- Solar: 2x CPE210 APs -->
+            <rect x="26" y="249" width="116" height="40" rx="7" fill="${cPri}" />
+            <text x="84" y="267" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">AP-SE (128°)</text>
+            <text x="84" y="281" text-anchor="middle" fill="#dbeafe" font-size="9.5">${p}.11 · Ch 1</text>
+
+            <rect x="152" y="249" width="116" height="40" rx="7" fill="${cPri}" />
+            <text x="210" y="267" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">AP-SW (225°)</text>
+            <text x="210" y="281" text-anchor="middle" fill="#dbeafe" font-size="9.5">${p}.12 · Ch 11</text>
+
+            <!-- Wireless link bridge -->
+            <line x1="276" y1="269" x2="365" y2="68" stroke="${cPri}" stroke-width="2.2" stroke-dasharray="6 4"/>
+            <rect x="285" y="142" width="70" height="44" rx="8" fill="${cBox}" stroke="${cPri}" stroke-width="1.5"/>
+            <text x="320" y="161" text-anchor="middle" fill="${cPri}" font-size="10.5" font-weight="800">2.4 GHz</text>
+            <text x="320" y="175" text-anchor="middle" fill="${cMuted}" font-size="9.5">406–688 m</text>
+
+            <!-- Remote: CPE210 Client -->
+            <rect x="371" y="46" width="242" height="46" rx="8" fill="${cOk}" />
+            <text x="492" y="66" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">TP-Link CPE210 (Client)</text>
+            <text x="492" y="82" text-anchor="middle" fill="#dcfce7" font-size="10">Hose-clamped at ~7–8 m · ${p}.21–.24</text>
+
+            <!-- Arrow down -->
+            <line x1="492" y1="92" x2="492" y2="115" stroke="${cOk}" stroke-width="2"/>
+            <polygon points="487,111 497,111 492,118" fill="${cOk}"/>
+
+            <!-- Remote: Surge -->
+            <rect x="371" y="118" width="242" height="40" rx="8" fill="${cBox}" stroke="${cBorder}" stroke-width="1.5"/>
+            <text x="492" y="136" text-anchor="middle" fill="${cText}" font-size="11.5" font-weight="700">ETH-SP-G2 Surge Protector</text>
+            <text x="492" y="151" text-anchor="middle" fill="${cMuted}" font-size="10">FTP Cat6 down pole into IP65 box</text>
+
+            <!-- Arrow down -->
+            <line x1="492" y1="158" x2="492" y2="181" stroke="${cOk}" stroke-width="2"/>
+            <polygon points="487,177 497,177 492,184" fill="${cOk}"/>
+
+            <!-- Remote: IP65 PoE Box -->
+            <rect x="371" y="184" width="242" height="44" rx="8" fill="${cBox}" stroke="${cBorder}" stroke-width="1.5"/>
+            <text x="492" y="203" text-anchor="middle" fill="${cText}" font-size="11.5" font-weight="700">IP65 Box: 24V PoE Injector</text>
+            <text x="492" y="219" text-anchor="middle" fill="${cMuted}" font-size="10">Powered from pole 230V AC · POE→CPE, LAN→DCU</text>
+
+            <!-- Arrow down -->
+            <line x1="492" y1="228" x2="492" y2="248" stroke="${cOk}" stroke-width="2"/>
+            <polygon points="487,244 497,244 492,251" fill="${cOk}"/>
+
+            <!-- Remote: STRON Ethernet DCU -->
+            <rect x="371" y="251" width="242" height="38" rx="8" fill="${cBox}" stroke="${cOk}" stroke-width="2"/>
+            <text x="492" y="269" text-anchor="middle" fill="${cText}" font-size="12" font-weight="800">STRON Ethernet DCU (RJ45)</text>
+            <text x="492" y="282" text-anchor="middle" fill="${cOk}" font-size="10" font-weight="700">Gateway ${p}.1 · 3·ON-line Solid Green</text>
+          </svg>
+        `;
+      }
+
+      /* ================= RENDER: TRUE-SCALE UDENI GPS MAP ================= */
+      function renderMapSvg() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const cBg = isDark ? '#0f172a' : '#f8fafc';
+        const cGrid = isDark ? '#1e293b' : '#e2e8f0';
+        const cText = isDark ? '#f1f5f9' : '#0f172a';
+        const cMuted = isDark ? '#94a3b8' : '#475569';
+        const cPri = isDark ? '#3b82f6' : '#0b57b7';
+        const cOk = isDark ? '#22c55e' : '#15803d';
+        const cWarn = isDark ? '#f59e0b' : '#d97706';
+
+        // Project lat/lon to local meters relative to SOLAR
+        const cosLat = Math.cos(SOLAR.lat * Math.PI / 180);
+        const toMeters = (lat, lon) => ({
+          x: (lon - SOLAR.lon) * 111320 * cosLat,
+          y: -(lat - SOLAR.lat) * 111132 // SVG y increases downward
+        });
+
+        const pts = [
+          { id: 'SOLAR', ...toMeters(SOLAR.lat, SOLAR.lon) },
+          ...DCUS.map(d => ({ id: d.id, ...toMeters(d.lat, d.lon), d }))
+        ];
+
+        const padM = 170;
+        const minX = Math.min(...pts.map(p => p.x)) - padM;
+        const maxX = Math.max(...pts.map(p => p.x)) + padM;
+        const minY = Math.min(...pts.map(p => p.y)) - padM;
+        const maxY = Math.max(...pts.map(p => p.y)) + padM;
+
+        const W = 480, H = 310;
+        const scale = Math.min((W - 40) / (maxX - minX), (H - 40) / (maxY - minY));
+        const ox = (W - (maxX - minX) * scale) / 2 - minX * scale;
+        const oy = (H - (maxY - minY) * scale) / 2 - minY * scale;
+        const px = (x) => (x * scale + ox).toFixed(1);
+        const py = (y) => (y * scale + oy).toFixed(1);
+
+        const sPt = pts[0];
+        const sx = parseFloat(px(sPt.x));
+        const sy = parseFloat(py(sPt.y));
+
+        function sectorPath(bearingDeg, halfAngleDeg, radiusM) {
+          const r = radiusM * scale;
+          const a1 = (bearingDeg - halfAngleDeg - 90) * Math.PI / 180;
+          const a2 = (bearingDeg + halfAngleDeg - 90) * Math.PI / 180;
+          const x1 = sx + r * Math.cos(a1);
+          const y1 = sy + r * Math.sin(a1);
+          const x2 = sx + r * Math.cos(a2);
+          const y2 = sy + r * Math.sin(a2);
+          return `M ${sx} ${sy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+        }
+
+        const linksHtml = pts.slice(1).map(p => {
+          const x = px(p.x), y = py(p.y);
+          const col = p.d.ap === 'AP-SE' ? cPri : cWarn;
+          const mx = ((sx + parseFloat(x)) / 2).toFixed(1);
+          const my = ((sy + parseFloat(y)) / 2 - 5).toFixed(1);
+          return `
+            <line x1="${sx}" y1="${sy}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="2" stroke-dasharray="5 3" opacity="0.85"/>
+            <text x="${mx}" y="${my}" text-anchor="middle" fill="${cMuted}" font-size="10" font-weight="700">${p.d.distM}m</text>
+          `;
+        }).join('');
+
+        const nodesHtml = pts.slice(1).map(p => {
+          const x = px(p.x), y = py(p.y);
+          const isSel = selectedMapNode === p.id;
+          const fill = p.d.flagP90 ? cWarn : cOk;
+          return `
+            <g class="pole-node" data-node="${p.id}">
+              <circle cx="${x}" cy="${y}" r="${isSel ? 13 : 10}" fill="${fill}" stroke="${isSel ? cText : '#fff'}" stroke-width="${isSel ? 3 : 2}"/>
+              <text x="${x}" y="${parseFloat(y) + 4}" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">${p.id.replace('DCU', '')}</text>
+              <text x="${x}" y="${parseFloat(y) + 23}" text-anchor="middle" fill="${cText}" font-size="10.5" font-weight="700">${p.id} (${p.d.meters}m)</text>
+            </g>
+          `;
+        }).join('');
+
+        const isSolarSel = selectedMapNode === 'SOLAR';
+        const scaleBarPx = (200 * scale).toFixed(1);
+
+        $('mapSvgWrap').innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="True-scale Udeni GPS Site Map">
+            <rect width="${W}" height="${H}" fill="${cBg}"/>
+            <!-- Subtle grid -->
+            <line x1="0" y1="${sy}" x2="${W}" y2="${sy}" stroke="${cGrid}" stroke-width="1"/>
+            <line x1="${sx}" y1="0" x2="${sx}" y2="${H}" stroke="${cGrid}" stroke-width="1"/>
+
+            <!-- 65° Beam Cones -->
+            <path d="${sectorPath(128, 32.5, 740)}" fill="${cPri}" opacity="0.13" stroke="${cPri}" stroke-opacity="0.35"/>
+            <path d="${sectorPath(225, 32.5, 670)}" fill="${cWarn}" opacity="0.14" stroke="${cWarn}" stroke-opacity="0.35"/>
+
+            <!-- Links -->
+            ${linksHtml}
+
+            <!-- DCU Nodes -->
+            ${nodesHtml}
+
+            <!-- Solar Hub Node -->
+            <g class="pole-node" data-node="SOLAR">
+              <circle cx="${sx}" cy="${sy}" r="${isSolarSel ? 14 : 11}" fill="${cPri}" stroke="${isSolarSel ? cText : '#fff'}" stroke-width="${isSolarSel ? 3 : 2}"/>
+              <text x="${sx}" y="${sy + 3.5}" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">HUB</text>
+              <text x="${sx}" y="${sy - 17}" text-anchor="middle" fill="${cPri}" font-size="11" font-weight="800">Solar Site (Starlink)</text>
+            </g>
+
+            <!-- North arrow -->
+            <g transform="translate(${W - 32}, 28)">
+              <circle cx="0" cy="0" r="14" fill="${isDark ? '#1e293b' : '#fff'}" stroke="${cGrid}"/>
+              <polygon points="0,-9 4,3 0,0 -4,3" fill="${cPri}"/>
+              <text x="0" y="10" text-anchor="middle" fill="${cText}" font-size="8" font-weight="800">N</text>
+            </g>
+
+            <!-- Scale bar -->
+            <g transform="translate(16, ${H - 18})">
+              <line x1="0" y1="0" x2="${scaleBarPx}" y2="0" stroke="${cMuted}" stroke-width="2.5"/>
+              <text x="0" y="-5" fill="${cMuted}" font-size="10" font-weight="600">200 m scale</text>
+            </g>
+          </svg>
+        `;
+
+        $('mapSvgWrap').querySelectorAll('.pole-node').forEach(el => {
+          el.addEventListener('click', () => {
+            selectedMapNode = el.getAttribute('data-node');
+            renderMapSvg();
+            renderPoleDetail();
+          });
+        });
+      }
+
+      function renderPoleDetail() {
+        const box = $('poleDetailBox');
+        if (selectedMapNode === 'SOLAR') {
+          const gmaps = `https://www.google.com/maps?q=${SOLAR.lat},${SOLAR.lon}`;
+          box.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong>${SOLAR.name}</strong>
+              <a class="ext-link small" href="${gmaps}" target="_blank" rel="noopener">Open in Google Maps &nearr;</a>
+            </div>
+            <div class="small muted" style="margin-top:4px">
+              GPS: <code>${SOLAR.lat}, ${SOLAR.lon}</code> &middot; Elev: <strong>${SOLAR.elev} m ASL</strong> &middot; Mast: ${SOLAR.mast}
+            </div>
+            <div class="small" style="margin-top:6px">${SOLAR.note}</div>
+          `;
+        } else {
+          const d = DCUS.find(x => x.id === selectedMapNode);
+          const gmaps = `https://www.google.com/maps?q=${d.lat},${d.lon}`;
+          box.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong>${d.id} &middot; Pole <code>${d.pole}</code> (${d.meters} meters)</strong>
+              <a class="ext-link small" href="${gmaps}" target="_blank" rel="noopener">Google Maps &nearr;</a>
+            </div>
+            <div class="small muted" style="margin-top:4px">
+              Connects to <strong>${d.ap}</strong> (<code>${d.ssid}</code>, ${d.ch}) &middot; Distance: <strong>${d.distM} m</strong> &middot; Aim Client CPE: <strong>${d.aimToSolar}</strong> &middot; Fresnel F60: <strong>${d.f60}</strong>
+            </div>
+            <div class="small" style="margin-top:6px">
+              Replaces: <code>${d.oldDcu}</code> &middot; Mgmt IP: <code>${netPrefix()}.${d.ipSuffix}</code> &middot; ${d.note}
+            </div>
+          `;
+        }
+      }
+
+      /* ================= RENDER: BOQ TABLE ================= */
+      function renderBoq() {
+        const items = getBoqItems();
+        let total = 0;
+
+        $('boqBody').innerHTML = items.map(it => {
+          const sub = it.qty * it.unit;
+          total += sub;
+          const linkHtml = it.url
+            ? `<a class="ext-link" href="${it.url}" target="_blank" rel="noopener">${it.urlLabel} &nearr;</a>`
+            : `<span class="muted small">${it.urlLabel}</span>`;
+          return `
+            <tr>
+              <td><strong>${it.name}</strong></td>
+              <td class="muted small">${it.where}</td>
+              <td class="num">${it.qty}</td>
+              <td class="num">${fmtNGN(it.unit)}</td>
+              <td class="num"><strong>${fmtNGN(sub)}</strong></td>
+              <td class="no-print">${linkHtml}</td>
+            </tr>
+          `;
+        }).join('');
+
+        $('boqFoot').innerHTML = `
+          <tr style="background:var(--bg);font-weight:800">
+            <td colspan="4">TOTAL BACKHAUL &amp; MOUNTING HARDWARE (Excl. 4× STRON Ethernet DCUs)</td>
+            <td class="num">${fmtNGN(total)}</td>
+            <td class="no-print small muted">${fmtUSD(total)}</td>
+          </tr>
+        `;
+
+        $('kpiCost').textContent = fmtNGN(total);
+        $('kpiCostSub').textContent = fmtUSD(total) + ' · Excl. 4× Ethernet DCUs';
+        $('boqTotalBadge').textContent = 'Total: ' + fmtNGN(total) + ' (' + fmtUSD(total) + ')';
+      }
+
+      /* ================= RENDER: IP & RADIO TABLE ================= */
+      function renderIpTable() {
+        const p = netPrefix();
+        const gw = p + '.1';
+        $('ipSubnetBadge').textContent = 'Subnet: ' + p + '.0/24 · Gateway: ' + gw;
+
+        const rows = [
+          {
+            label: 'AP-SE',
+            loc: 'Solar Site Mast (Top)',
+            mode: 'Access Point',
+            ip: p + '.11',
+            gw,
+            ssid: 'UDN_SE · Ch 1 (10 MHz)',
+            aim: '128° SE (serves DCU 1, 2, 4)',
+            meters: '780'
+          },
+          {
+            label: 'AP-SW',
+            loc: 'Solar Site Mast (Top)',
+            mode: 'Access Point',
+            ip: p + '.12',
+            gw,
+            ssid: 'UDN_SW · Ch 11 (10 MHz)',
+            aim: '225° SW (serves DCU 3)',
+            meters: '213'
+          },
+          ...DCUS.map(d => ({
+            label: d.label,
+            loc: d.id + ' (' + d.pole + ')',
+            mode: 'Client',
+            ip: p + '.' + d.ipSuffix,
+            gw,
+            ssid: d.ssid + ' · ' + d.ch + ' (10 MHz)',
+            aim: d.aimToSolar + ' (' + d.distM + ' m)',
+            meters: String(d.meters)
+          }))
+        ];
+
+        $('ipTableBody').innerHTML = rows.map(r => `
+          <tr>
+            <td><span class="badge ${r.mode === 'Access Point' ? 'badge-pri' : 'badge-ok'}">${r.label}</span></td>
+            <td><strong>${r.loc}</strong></td>
+            <td>${r.mode}</td>
+            <td><button type="button" class="btn btn-sm mono copy-ip" data-ip="${r.ip}" title="Click to copy">${r.ip}</button></td>
+            <td class="mono muted">${r.gw}</td>
+            <td class="mono">${r.ssid}</td>
+            <td><strong>${r.aim}</strong></td>
+            <td class="num">${r.meters}</td>
+          </tr>
+        `).join('');
+
+        $('ipTableBody').querySelectorAll('.copy-ip').forEach(btn => {
+          btn.addEventListener('click', () => copyText(btn.getAttribute('data-ip')));
+        });
+      }
+
+      /* ================= RENDER: STEP-BY-STEP CHECKLIST ================= */
+      function getStages() {
+        const p = netPrefix();
+        const gw = p + '.1';
+        const isMode0 = cfg.subnet === '0';
+        const isGen2 = cfg.starlink === 'gen2';
+
+        return [
+          {
+            num: '0',
+            title: 'Stage 0: 2-Minute Bench Test (Before Leaving Abuja)',
+            badge: 'Do First',
+            steps: [
+              {
+                id: 's0_1',
+                title: 'Plug 1 new STRON Ethernet DCU directly into any Starlink router',
+                desc: 'Use a standard Ethernet patch cable and power on the DCU. Wait 60–90 seconds and watch the front panel LEDs.'
+              },
+              {
+                id: 's0_2',
+                title: 'Confirm subnet behavior (Mode A vs Mode B)',
+                desc: 'If 3·ON-line turns solid green straight away → DCU works on Starlink\'s default 192.168.1.x (stay in Mode A, zero extra router needed!). If it stays offline because the DCU is hardcoded to 192.168.0.x → flip Toggle A above to Mode B and pack 1 cheap router (hEX lite / TL-WR840N) set to LAN 192.168.0.1/24.'
+              }
+            ]
+          },
+          {
+            num: '1',
+            title: 'Stage 1: Office Desk Prep (Pre-Configure All 6 CPE210 Radios)',
+            badge: '1.5 Hours · Saves Hours on Poles',
+            steps: [
+              {
+                id: 's1_1',
+                title: 'Label all 6 CPE210 units with permanent marker',
+                desc: 'Write clearly on the back of each unit: AP-SE, AP-SW, CL-DCU1, CL-DCU2, CL-DCU3, CL-DCU4.'
+              },
+              {
+                id: 's1_2',
+                title: 'Set laptop Ethernet to static IP 192.168.0.100 (Mask 255.255.255.0)',
+                desc: 'Connect laptop to the PoE injector LAN port, and the first CPE210 to the POE port. Open http://192.168.0.254 in your browser (login: admin / admin, set a strong password).'
+              },
+              {
+                id: 's1_3',
+                title: 'Configure AP-SE and AP-SW in Access Point mode',
+                desc: `Set Network → LAN IP to ${p}.11 (AP-SE) and ${p}.12 (AP-SW), Gateway ${gw}. Set Wireless → Mode: Access Point, Channel Width: 10 MHz, SSID: UDN_SE (Ch 1) and UDN_SW (Ch 11), Security: WPA2-PSK (same strong password), MAXtream: OFF.`
+              },
+              {
+                id: 's1_4',
+                title: 'Configure CL-DCU1 through CL-DCU4 in Client mode',
+                desc: `Set Network → LAN IP to ${p}.21, .22, .23, .24 (Gateway ${gw}). Set Wireless → Mode: Client, Channel Width: 10 MHz, MAXtream: OFF. Lock CL-DCU1/2/4 to SSID UDN_SE and CL-DCU3 to SSID UDN_SW.`
+              },
+              {
+                id: 's1_5',
+                title: 'Enable Ping Watchdog on all 6 radios',
+                desc: `In System → Ping Watchdog, set Target IP = ${gw}, Interval = 60 s, Failure Count = 5. Any radio that ever hangs after a storm will automatically reboot itself.`
+              },
+              {
+                id: 's1_6',
+                title: 'Desk test before travel',
+                desc: isMode0
+                  ? 'Plug your Mode B router (LAN 192.168.0.1) into office Starlink, plug AP-SE into router LAN, power up CL-DCU1 across the room, and plug 1 STRON Ethernet DCU into CL-DCU1\'s LAN port. Confirm 3·ON-line turns solid green!'
+                  : 'Plug AP-SE into office Starlink, power up CL-DCU1 across the room, and plug 1 STRON Ethernet DCU into CL-DCU1\'s LAN port. Confirm 3·ON-line turns solid green!'
+              }
+            ]
+          },
+          {
+            num: '2',
+            title: 'Stage 2: Solar Site Hub Installation (1 Mast, 2 APs)',
+            badge: 'Half Day',
+            steps: [
+              {
+                id: 's2_1',
+                title: cfg.pole === 'buy'
+                  ? 'Plant 12 m HT concrete pole + clamp 3 m GI pipe (~13 m AGL)'
+                  : 'Clamp 3 m GI pipe to top of Solar Site concrete pole (~13 m AGL)',
+                desc: 'Use 3× heavy pole-band U-clamps spaced 30 cm apart so the GI pipe is rock-solid in wind.'
+              },
+              {
+                id: 's2_2',
+                title: 'Mount and aim AP-SE (128° SE) and AP-SW (225° SW) on the GI pipe',
+                desc: 'Space the two radios ~50 cm apart vertically so they don\'t interfere. Use a phone compass to aim AP-SE at 128° SE and AP-SW at 225° SW. Tighten mount straps firmly.'
+              },
+              {
+                id: 's2_3',
+                title: 'Run 2× outdoor FTP Cat6 cables down through ETH-SP-G2 surge protectors',
+                desc: 'Mount 2× Ubiquiti ETH-SP-G2 surge protectors near the pole base and bond their ground lugs with 16 mm² copper wire to the 16 mm copper earth rod.'
+              },
+              {
+                id: 's2_4',
+                title: isMode0
+                  ? 'Wire Starlink → Subnet Router (192.168.0.1) → 2× PoE Injectors'
+                  : isGen2
+                    ? 'Wire Starlink Gen 2 → Gen 2 Adapter → TL-SF1005D Switch → 2× PoE Injectors'
+                    : 'Wire Starlink Gen 3 (2 LAN ports) directly → 2× PoE Injectors',
+                desc: isMode0
+                  ? 'Starlink LAN goes to Router WAN port. Router LAN ports 1 & 2 go to the LAN ports of AP-SE and AP-SW PoE injectors. Plug both PoE injectors into the inverter-backed 230V AC socket.'
+                  : isGen2
+                    ? 'Gen 2 Adapter goes to Switch Port 1. Switch Ports 2 & 3 go to the LAN ports of AP-SE and AP-SW PoE injectors. Power switch and injectors from inverter-backed 230V AC.'
+                    : 'Gen 3 LAN Ports 1 & 2 go straight to the LAN ports of AP-SE and AP-SW PoE injectors (no switch or router needed!). Power both injectors from inverter-backed 230V AC.'
+              }
+            ]
+          },
+          {
+            num: '3',
+            title: 'Stage 3: Existing 4 DCU Poles & Full STRON Ethernet DCU Swap',
+            badge: '1 Day · 0 New Poles',
+            steps: [
+              {
+                id: 's3_1',
+                title: 'Mount Client CPE210 on each existing DCU pole at ~7–8 m height',
+                desc: 'Use 2× stainless steel hose clamps (150–250 mm) wrapped around the concrete pole. Mount on the side facing the Solar Site so the concrete pole never blocks the radio beam.'
+              },
+              {
+                id: 's3_2',
+                title: 'Aim each Client CPE back toward the Solar Site using a phone compass',
+                desc: 'DCU 1 (PPL/UDN/295): 328° NNW · DCU 2 (PPL/UDN/198): 289° WNW · DCU 3 (PPL/UDN/062): 45° NE · DCU 4 (PPL/UDN/293): 307° NW. Verify 3–4 green signal LEDs (−52 to −68 dBm).'
+              },
+              {
+                id: 's3_3',
+                title: 'Install ETH-SP-G2 surge protector + IP65 PoE box on each pole',
+                desc: 'Run FTP Cat6 down the pole into the IP65 box, through the surge protector into the 24V PoE injector (POE port → CPE210). Tap 230V AC from the pole\'s DCU supply.'
+              },
+              {
+                id: 's3_4',
+                title: 'Swap out old 4G/2G DCU for the new STRON Ethernet DCU',
+                desc: 'Disconnect and remove the old DCU (save the 2× EC600 4G units from DCU 2 & DCU 3 as fleet spares!). Mount the new STRON Ethernet DCU, connect power, and plug a short patch cable from the PoE injector\'s LAN port into the DCU\'s RJ45 port.'
+              }
+            ]
+          },
+          {
+            num: '4',
+            title: 'Stage 4: Meter Re-Binding (993 Meters) & Final Verification',
+            badge: 'Sign-Off',
+            steps: [
+              {
+                id: 's4_1',
+                title: 'Register the 4 new Concentrator IDs in STRON/Volta & bind all 993 meters',
+                desc: 'Confirm each DCU\'s front LED 3·ON-line is solid green, then upload/re-bind the meter lists: DCU 1 (299), DCU 2 (300), DCU 3 (213), DCU 4 (181).'
+              },
+              {
+                id: 's4_2',
+                title: 'Post-migration check on DCU 3 (PPL/UDN/062 · P90 = 469 m)',
+                desc: 'After 24 hours, check meter read success rate on all 4 DCUs. If DCU 3\'s farthest meters still miss reads due to the 469 m RF spread, elevate DCU 3\'s 433 MHz antenna on the pole.'
+              }
+            ]
+          }
+        ];
+      }
+
+      function renderStages() {
+        const stages = getStages();
+        let totalSteps = 0;
+        let doneSteps = 0;
+
+        $('stagesContainer').innerHTML = stages.map(st => {
+          const itemsHtml = st.steps.map(step => {
+            totalSteps++;
+            const isDone = !!checks[step.id];
+            if (isDone) doneSteps++;
+            return `
+              <li class="step-item ${isDone ? 'done' : ''}">
+                <input class="step-chk" type="checkbox" id="chk_${step.id}" data-step="${step.id}" ${isDone ? 'checked' : ''}/>
+                <div class="step-body">
+                  <label class="step-title" for="chk_${step.id}">${step.title}</label>
+                  <div class="step-desc">${step.desc}</div>
+                </div>
+              </li>
+            `;
+          }).join('');
+
+          return `
+            <div class="stage-card">
+              <div class="stage-header">
+                <div class="stage-title-wrap">
+                  <span class="stage-num">${st.num}</span>
+                  <h3>${st.title}</h3>
+                </div>
+                <span class="badge">${st.badge}</span>
+              </div>
+              <ul class="step-list">${itemsHtml}</ul>
+            </div>
+          `;
+        }).join('');
+
+        $('kpiProgress').textContent = `${doneSteps} / ${totalSteps}`;
+        const pct = totalSteps ? Math.round((doneSteps / totalSteps) * 100) : 0;
+        $('progressFill').style.width = pct + '%';
+
+        $('stagesContainer').querySelectorAll('.step-chk').forEach(el => {
+          el.addEventListener('change', () => {
+            const sid = el.getAttribute('data-step');
+            checks[sid] = el.checked;
+            try { localStorage.setItem(STORAGE_CHK, JSON.stringify(checks)); } catch (_) {}
+            renderStages();
+          });
+        });
+      }
+
+      /* ================= CSV EXPORT ================= */
+      function exportCsv() {
+        const items = getBoqItems();
+        const lines = [['Item', 'Where Used', 'Qty', 'Unit (NGN)', 'Subtotal (NGN)', 'Reference URL'].join(',')];
+        let total = 0;
+        items.forEach(it => {
+          const sub = it.qty * it.unit;
+          total += sub;
+          const esc = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+          lines.push([esc(it.name), esc(it.where), it.qty, it.unit, sub, esc(it.url || it.urlLabel)].join(','));
+        });
+        lines.push(['"TOTAL (Excl. 4x STRON Ethernet DCUs)"', '""', '', '', total, '""'].join(','));
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `udeni-starlink-boq-192-168-${cfg.subnet}-x-${cfg.starlink}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('BOQ CSV downloaded');
+      }
+
+      /* ================= MASTER RENDER ================= */
+      function syncConfigButtons() {
+        document.querySelectorAll('.seg-btn[data-cfg]').forEach(btn => {
+          const k = btn.getAttribute('data-cfg');
+          const v = btn.getAttribute('data-val');
+          btn.classList.toggle('active', cfg[k] === v);
+        });
+      }
+
+      function renderAll() {
+        syncConfigButtons();
+        renderExplainer();
+        renderWiringSvg();
+        renderMapSvg();
+        renderPoleDetail();
+        renderBoq();
+        renderIpTable();
+        renderStages();
+      }
+
+      /* ================= EVENTS ================= */
+      document.querySelectorAll('.seg-btn[data-cfg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-cfg');
+          const v = btn.getAttribute('data-val');
+          cfg[k] = v;
+          try { localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg)); } catch (_) {}
+          renderAll();
+        });
+      });
+
+      $('exportCsvBtn').addEventListener('click', exportCsv);
+      $('exportCsvBtn2').addEventListener('click', exportCsv);
+
+      $('resetChecksBtn').addEventListener('click', () => {
+        checks = {};
+        try { localStorage.removeItem(STORAGE_CHK); } catch (_) {}
+        renderStages();
+        showToast('Checklist reset');
+      });
+
+      // Theme toggle
+      const themeKey = 'stron_diag_theme';
+      if (localStorage.getItem(themeKey) === 'dark') {
+        document.documentElement.classList.add('dark');
+        $('themeBtn').textContent = 'Light Mode';
+      }
+      $('themeBtn').addEventListener('click', () => {
+        const dark = document.documentElement.classList.toggle('dark');
+        $('themeBtn').textContent = dark ? 'Light Mode' : 'Dark Mode';
+        try { localStorage.setItem(themeKey, dark ? 'dark' : 'light'); } catch (_) {}
+        renderWiringSvg();
+        renderMapSvg();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
