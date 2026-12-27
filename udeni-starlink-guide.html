@@ -1029,11 +1029,12 @@
         const linksHtml = pts.slice(1).map(p => {
           const x = px(p.x), y = py(p.y);
           const col = p.d.ap === 'AP-SE' ? cPri : cWarn;
-          const mx = ((sx + parseFloat(x)) / 2).toFixed(1);
-          const my = ((sy + parseFloat(y)) / 2 - 5).toFixed(1);
+          const t = p.id === 'DCU4' ? 0.65 : 0.5;
+          const mx = (sx + (parseFloat(x) - sx) * t).toFixed(1);
+          const my = (sy + (parseFloat(y) - sy) * t - 6).toFixed(1);
           return `
             <line x1="${sx}" y1="${sy}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="2" stroke-dasharray="5 3" opacity="0.85"/>
-            <text x="${mx}" y="${my}" text-anchor="middle" fill="${cMuted}" font-size="10" font-weight="700">${p.d.distM}m</text>
+            <text x="${mx}" y="${my}" text-anchor="middle" fill="${cMuted}" font-size="10" font-weight="700">${p.d.distM} m</text>
           `;
         }).join('');
 
@@ -1045,7 +1046,7 @@
             <g class="pole-node" data-node="${p.id}">
               <circle cx="${x}" cy="${y}" r="${isSel ? 13 : 10}" fill="${fill}" stroke="${isSel ? cText : '#fff'}" stroke-width="${isSel ? 3 : 2}"/>
               <text x="${x}" y="${parseFloat(y) + 4}" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">${p.id.replace('DCU', '')}</text>
-              <text x="${x}" y="${parseFloat(y) + 23}" text-anchor="middle" fill="${cText}" font-size="10.5" font-weight="700">${p.id} (${p.d.meters}m)</text>
+              <text x="${x}" y="${parseFloat(y) + 23}" text-anchor="middle" fill="${cText}" font-size="10" font-weight="700">${p.id} (${p.d.meters} meters)</text>
             </g>
           `;
         }).join('');
