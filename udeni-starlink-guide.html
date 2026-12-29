@@ -322,6 +322,7 @@
     <div class="jump-bar no-print">
       <a class="jump-link" href="#config">1. Subnet &amp; Setup</a>
       <a class="jump-link" href="#diagram">2. Wiring &amp; Map</a>
+      <a class="jump-link" href="#pole-cabling">2C. Pole Cabling</a>
       <a class="jump-link" href="#boq">3. Shopping List (&#8358;)</a>
       <a class="jump-link" href="#ips">4. Radio &amp; IP Table</a>
       <a class="jump-link" href="#steps">5. Step-by-Step Guide</a>
@@ -440,6 +441,29 @@
         </div>
         <div class="svg-box" id="mapSvgWrap"></div>
         <div class="pole-detail-box" id="poleDetailBox"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2C: PHYSICAL DCU POLE CABLING DIAGRAM (DRIP LOOP, SURGE LOOP, PATCH LOOP) -->
+    <section id="pole-cabling" class="card stack">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+        <div>
+          <h2>2C. Physical DCU Pole Cabling &mdash; Drip Loop, Surge Loop &amp; Patch Loop</h2>
+          <p class="small muted" style="margin:2px 0 0">Exact pole layout and close-up IP65 box wiring for every remote DCU pole (<strong>12 m Cat6 total per pole</strong>: 8 m drop + 2 m drip/surge loop + 2 m patch lead).</p>
+        </div>
+        <span class="badge badge-ok">Bottom Cable Entry Only &middot; Zero Water Ingress</span>
+      </div>
+      <div class="svg-box" id="poleCablingSvgWrap"></div>
+      <div class="grid-3">
+        <div class="callout callout-info small">
+          <strong>1. Drip Loop (~15 cm U-Bend):</strong> Always dip the Cat6 cable <em>below</em> the radio/box entry port before curving back up into the gland. Rainwater runs to the bottom of the U and drips off — never into the RJ45 port.
+        </div>
+        <div class="callout callout-warn small">
+          <strong>2. Surge Loop (~30 cm Service Coil):</strong> Leave a neat 1-turn coil of FTP Cat6 right above the <code>ETH-SP-G2</code> surge protector. If lightning ever damages the connector or arrestor, you have slack to re-crimp without re-pulling the 8 m pole drop.
+        </div>
+        <div class="callout callout-ok small">
+          <strong>3. Patch Loop (~1.5&ndash;2 m LAN Lead):</strong> Runs from the PoE injector's <strong><code>LAN</code></strong> port (data only — <em>never</em> <code>POE</code>!) out the bottom gland with a neat service loop into the STRON Ethernet DCU RJ45 port.
+        </div>
       </div>
     </section>
 
@@ -1464,10 +1488,219 @@
         });
       }
 
+      /* ================= RENDER: PHYSICAL DCU POLE CABLING SVG ================= */
+      function renderPoleCablingSvg() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const cBg = isDark ? '#0f172a' : '#f8fafc';
+        const cCard = isDark ? '#111827' : '#ffffff';
+        const cText = isDark ? '#f1f5f9' : '#0f172a';
+        const cMuted = isDark ? '#94a3b8' : '#475569';
+        const cBorder = isDark ? '#334155' : '#cbd5e1';
+        const cPole = isDark ? '#475569' : '#cbd5e1';
+        const cPoleStroke = isDark ? '#64748b' : '#94a3b8';
+        const cPri = isDark ? '#3b82f6' : '#0b57b7';
+        const cOk = isDark ? '#22c55e' : '#15803d';
+        const cWarn = isDark ? '#f59e0b' : '#d97706';
+        const cErr = isDark ? '#ef4444' : '#dc2626';
+        const cGnd = isDark ? '#84cc16' : '#4d7c0f';
+
+        $('poleCablingSvgWrap').innerHTML = `
+          <svg viewBox="0 0 980 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Physical DCU Pole Cabling Diagram showing Drip Loop, Surge Loop, IP65 Box, and Patch Loop">
+            <rect width="980" height="560" fill="${cBg}"/>
+
+            <!-- ================= LEFT PANEL: FULL POLE SIDE ELEVATION ================= -->
+            <rect x="14" y="14" width="432" height="532" rx="10" fill="${cCard}" stroke="${cBorder}"/>
+            <text x="30" y="38" fill="${cText}" font-size="13" font-weight="800">A. SIDE VIEW — EXISTING CONCRETE DCU POLE</text>
+            <text x="30" y="54" fill="${cMuted}" font-size="10.5">Keep Cat6 (left) &amp; 230V AC (right) on opposite sides of the pole</text>
+
+            <!-- Concrete Tapered Pole -->
+            <polygon points="212,72 238,72 246,528 204,528" fill="${cPole}" stroke="${cPoleStroke}" stroke-width="1.5"/>
+            <!-- Ground line -->
+            <line x1="150" y1="528" x2="300" y2="528" stroke="${cPoleStroke}" stroke-width="2.5"/>
+            <text x="225" y="541" text-anchor="middle" fill="${cMuted}" font-size="9.5" font-weight="700">GROUND LEVEL</text>
+
+            <!-- LV Power Lines + Cross-Arm at ~8.5m -->
+            <rect x="160" y="84" width="130" height="8" rx="2" fill="${cPoleStroke}"/>
+            <line x1="130" y1="78" x2="320" y2="78" stroke="${cWarn}" stroke-width="3"/>
+            <line x1="130" y1="90" x2="320" y2="90" stroke="${cWarn}" stroke-width="2.5" stroke-dasharray="6 3"/>
+            <text x="326" y="86" fill="${cWarn}" font-size="10" font-weight="800">LV Wires (~8.5 m)</text>
+
+            <!-- Safety Clearance Bracket (0.5 - 1.0 m) -->
+            <line x1="252" y1="92" x2="252" y2="146" stroke="${cErr}" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <line x1="246" y1="92" x2="258" y2="92" stroke="${cErr}" stroke-width="1.5"/>
+            <line x1="246" y1="146" x2="258" y2="146" stroke="${cErr}" stroke-width="1.5"/>
+            <text x="263" y="116" fill="${cErr}" font-size="10" font-weight="800">0.5–1.0 m</text>
+            <text x="263" y="129" fill="${cErr}" font-size="9.5">safety clearance</text>
+            <text x="263" y="141" fill="${cMuted}" font-size="9">below live LV lines</text>
+
+            <!-- CPE210 Mounted on Left Face (~7.5m) facing Solar Site -->
+            <rect x="180" y="146" width="22" height="54" rx="4" fill="${cPri}" stroke="#fff" stroke-width="1.2"/>
+            <!-- 2x Stainless Hose Clamps -->
+            <rect x="200" y="158" width="40" height="4" rx="1.5" fill="${cText}" opacity="0.75"/>
+            <rect x="200" y="182" width="40" height="4" rx="1.5" fill="${cText}" opacity="0.75"/>
+            <!-- Signal Beam Arrows pointing left toward Solar Site -->
+            <path d="M 174 162 Q 164 173 174 184" fill="none" stroke="${cPri}" stroke-width="2"/>
+            <path d="M 166 154 Q 152 173 166 192" fill="none" stroke="${cPri}" stroke-width="2" opacity="0.6"/>
+            <text x="30" y="160" fill="${cPri}" font-size="10.5" font-weight="800">TP-Link CPE210</text>
+            <text x="30" y="173" fill="${cMuted}" font-size="9.5">~7.5 m AGL (Client)</text>
+            <text x="30" y="186" fill="${cMuted}" font-size="9.5">2× Hose Clamps</text>
+            <text x="30" y="199" fill="${cPri}" font-size="9.5" font-weight="700">← Aimed at Solar Site</text>
+
+            <!-- DRIP LOOP #1 right below CPE210 -->
+            <path d="M 191 200 L 191 220 C 191 236 168 236 168 220 L 168 214 C 168 206 198 206 204 218 L 204 328"
+                  fill="none" stroke="${cPri}" stroke-width="3" stroke-linecap="round"/>
+            <!-- Drip Loop Callout -->
+            <line x1="165" y1="226" x2="122" y2="236" stroke="${cPri}" stroke-width="1.2"/>
+            <rect x="26" y="222" width="98" height="32" rx="5" fill="${isDark ? 'rgba(59,130,246,0.18)' : 'rgba(11,87,183,0.1)'}" stroke="${cPri}"/>
+            <text x="75" y="236" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">DRIP LOOP</text>
+            <text x="75" y="248" text-anchor="middle" fill="${cMuted}" font-size="8.5">15 cm U-bend (rain)</text>
+
+            <!-- UV Cable Ties on pole drop -->
+            <line x1="201" y1="255" x2="242" y2="255" stroke="${cText}" stroke-width="2" opacity="0.5"/>
+            <line x1="201" y1="290" x2="243" y2="290" stroke="${cText}" stroke-width="2" opacity="0.5"/>
+            <text x="30" y="276" fill="${cPri}" font-size="9.5" font-weight="700">Outdoor FTP Cat6</text>
+            <text x="30" y="289" fill="${cMuted}" font-size="9">(~8 m drop, UV ties)</text>
+
+            <!-- 230V AC Drop on opposite (right) side of pole -->
+            <path d="M 244 92 L 248 92 L 248 395" fill="none" stroke="${cWarn}" stroke-width="2.5" stroke-dasharray="5 3"/>
+            <text x="260" y="266" fill="${cWarn}" font-size="9.5" font-weight="800">230V AC Drop</text>
+            <text x="260" y="279" fill="${cMuted}" font-size="9">Opposite side of pole</text>
+            <text x="260" y="291" fill="${cMuted}" font-size="9">(15–20 cm separation)</text>
+
+            <!-- SURGE SERVICE LOOP (~30 cm coil) right above ETH-SP-G2 -->
+            <circle cx="192" cy="330" r="13" fill="none" stroke="${cPri}" stroke-width="2.8"/>
+            <circle cx="194" cy="332" r="10" fill="none" stroke="${cPri}" stroke-width="2" opacity="0.7"/>
+            <line x1="178" y1="330" x2="128" y2="330" stroke="${cWarn}" stroke-width="1.2"/>
+            <rect x="26" y="314" width="104" height="32" rx="5" fill="${isDark ? 'rgba(245,158,11,0.18)' : 'rgba(180,83,9,0.1)'}" stroke="${cWarn}"/>
+            <text x="78" y="328" text-anchor="middle" fill="${cWarn}" font-size="9.5" font-weight="800">SURGE LOOP</text>
+            <text x="78" y="340" text-anchor="middle" fill="${cMuted}" font-size="8.5">~30 cm re-crimp slack</text>
+
+            <!-- ETH-SP-G2 Surge Protector -->
+            <rect x="186" y="348" width="22" height="30" rx="3" fill="${cCard}" stroke="${cWarn}" stroke-width="2"/>
+            <text x="197" y="366" text-anchor="middle" fill="${cWarn}" font-size="7.5" font-weight="800">SP</text>
+            <!-- Earth wire going down from SP -->
+            <path d="M 186 368 L 166 368 L 166 528" fill="none" stroke="${cGnd}" stroke-width="2" stroke-dasharray="4 2"/>
+            <text x="158" y="456" text-anchor="end" fill="${cGnd}" font-size="9" font-weight="700">Earth Wire</text>
+            <text x="158" y="468" text-anchor="end" fill="${cMuted}" font-size="8.5">to Ground</text>
+
+            <!-- Jumper from SP bottom into IP65 Box bottom (with drip loop!) -->
+            <path d="M 197 378 L 197 438 C 197 448 212 448 212 436 L 212 426" fill="none" stroke="${cPri}" stroke-width="2.5"/>
+
+            <!-- IP65 Weatherproof Box (~2.2m) -->
+            <rect x="200" y="388" width="54" height="38" rx="4" fill="${cCard}" stroke="${cPri}" stroke-width="2"/>
+            <text x="227" y="405" text-anchor="middle" fill="${cText}" font-size="9" font-weight="800">IP65</text>
+            <text x="227" y="417" text-anchor="middle" fill="${cMuted}" font-size="8">PoE Box</text>
+            <text x="262" y="403" fill="${cText}" font-size="9.5" font-weight="800">IP65 Box (~2.2 m)</text>
+            <text x="262" y="416" fill="${cMuted}" font-size="9">Bottom glands ONLY</text>
+
+            <!-- PATCH LOOP (Green) from IP65 bottom to STRON DCU bottom -->
+            <path d="M 232 426 L 232 446 C 232 456 264 456 264 468 L 264 504 C 264 514 236 514 236 502"
+                  fill="none" stroke="${cOk}" stroke-width="3" stroke-linecap="round"/>
+            <rect x="274" y="446" width="154" height="32" rx="5" fill="${isDark ? 'rgba(34,197,94,0.16)' : 'rgba(21,128,61,0.1)'}" stroke="${cOk}"/>
+            <text x="351" y="460" text-anchor="middle" fill="${cOk}" font-size="9.5" font-weight="800">PATCH LOOP (1.5–2 m)</text>
+            <text x="351" y="472" text-anchor="middle" fill="${cMuted}" font-size="8.5">PoE LAN port → DCU RJ45</text>
+
+            <!-- STRON Ethernet DCU (~1.8m) -->
+            <rect x="200" y="458" width="52" height="44" rx="4" fill="${cCard}" stroke="${cOk}" stroke-width="2.2"/>
+            <text x="226" y="477" text-anchor="middle" fill="${cText}" font-size="9" font-weight="800">STRON</text>
+            <text x="226" y="490" text-anchor="middle" fill="${cOk}" font-size="8" font-weight="700">Eth DCU</text>
+            <!-- 433 MHz Whip Antenna on DCU -->
+            <line x1="252" y1="464" x2="258" y2="438" stroke="${cText}" stroke-width="2"/>
+            <circle cx="258" cy="436" r="2.5" fill="${cOk}"/>
+            <text x="274" y="495" fill="${cMuted}" font-size="9">433 MHz antenna stays</text>
+            <text x="274" y="507" fill="${cMuted}" font-size="9">far below CPE210 (~5 m gap)</text>
+
+            <!-- ================= RIGHT PANEL: CLOSE-UP WIRING & LOOPS ================= -->
+            <rect x="460" y="14" width="506" height="532" rx="10" fill="${cCard}" stroke="${cBorder}"/>
+            <text x="478" y="38" fill="${cText}" font-size="13" font-weight="800">B. CLOSE-UP — SURGE LOOP, IP65 BOX &amp; PATCH LOOP</text>
+            <text x="478" y="54" fill="${cMuted}" font-size="10.5">Exact port-by-port wiring inside the IP65 box (every cable enters from the BOTTOM)</text>
+
+            <!-- Top Incoming Cable from CPE210 -->
+            <rect x="484" y="70" width="196" height="32" rx="6" fill="${cPri}"/>
+            <text x="582" y="90" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">From CPE210 (~8 m FTP Cat6)</text>
+
+            <!-- Surge Service Loop (large clear coil) -->
+            <path d="M 582 102 L 582 128" fill="none" stroke="${cPri}" stroke-width="3.5"/>
+            <ellipse cx="582" cy="144" rx="28" ry="16" fill="none" stroke="${cPri}" stroke-width="3.2"/>
+            <ellipse cx="582" cy="147" rx="22" ry="12" fill="none" stroke="${cPri}" stroke-width="2.2" opacity="0.75"/>
+            <path d="M 582 160 L 582 178" fill="none" stroke="${cPri}" stroke-width="3.5"/>
+            <text x="622" y="141" fill="${cWarn}" font-size="10.5" font-weight="800">← Surge Service Loop (~30 cm)</text>
+            <text x="622" y="155" fill="${cMuted}" font-size="9.5">Extra slack coiled &amp; zip-tied for future re-crimping</text>
+
+            <!-- Ubiquiti ETH-SP-G2 Surge Protector -->
+            <rect x="514" y="178" width="136" height="58" rx="7" fill="${cBg}" stroke="${cWarn}" stroke-width="2.2"/>
+            <text x="582" y="198" text-anchor="middle" fill="${cText}" font-size="11" font-weight="800">Ubiquiti ETH-SP-G2</text>
+            <text x="582" y="213" text-anchor="middle" fill="${cWarn}" font-size="9.5" font-weight="700">Surge Protector (Shielded)</text>
+            <text x="582" y="227" text-anchor="middle" fill="${cMuted}" font-size="9">Top: IN · Bottom: OUT</text>
+
+            <!-- Ground Wire off Right Side of ETH-SP-G2 -->
+            <line x1="650" y1="208" x2="730" y2="208" stroke="${cGnd}" stroke-width="3" stroke-dasharray="6 3"/>
+            <rect x="730" y="190" width="214" height="36" rx="6" fill="${isDark ? 'rgba(132,204,22,0.14)' : 'rgba(77,124,15,0.1)'}" stroke="${cGnd}"/>
+            <text x="837" y="206" text-anchor="middle" fill="${cGnd}" font-size="10" font-weight="800">GND Lug → Earth Wire</text>
+            <text x="837" y="219" text-anchor="middle" fill="${cMuted}" font-size="9">Bond to pole earth / ground rod</text>
+
+            <!-- IP65 Weatherproof Box (Large Cutaway) -->
+            <rect x="484" y="266" width="460" height="148" rx="10" fill="${cBg}" stroke="${cPri}" stroke-width="2.2" stroke-dasharray="7 4"/>
+            <text x="500" y="286" fill="${cPri}" font-size="11" font-weight="800">INSIDE IP65 WEATHERPROOF BOX (200×150 mm)</text>
+            <text x="930" y="286" text-anchor="end" fill="${cMuted}" font-size="9.5">Mount vertically · Seal lid</text>
+
+            <!-- 24V PoE Injector inside IP65 Box -->
+            <rect x="536" y="302" width="240" height="72" rx="7" fill="${cCard}" stroke="${cText}" stroke-width="1.8"/>
+            <text x="656" y="320" text-anchor="middle" fill="${cText}" font-size="11" font-weight="800">TP-Link 24V Passive PoE Injector</text>
+            <!-- POE Port Box -->
+            <rect x="554" y="334" width="84" height="30" rx="5" fill="${cPri}"/>
+            <text x="596" y="348" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">POE PORT</text>
+            <text x="596" y="359" text-anchor="middle" fill="#dbeafe" font-size="8">24V + Data</text>
+            <!-- LAN Port Box -->
+            <rect x="674" y="334" width="84" height="30" rx="5" fill="${cOk}"/>
+            <text x="716" y="348" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">LAN PORT</text>
+            <text x="716" y="359" text-anchor="middle" fill="#dcfce7" font-size="8">Data ONLY</text>
+
+            <!-- 230V AC Socket inside IP65 Box -->
+            <rect x="802" y="310" width="124" height="58" rx="7" fill="${isDark ? 'rgba(245,158,11,0.14)' : 'rgba(180,83,9,0.09)'}" stroke="${cWarn}" stroke-width="1.6"/>
+            <text x="864" y="331" text-anchor="middle" fill="${cWarn}" font-size="10" font-weight="800">230V AC Tap</text>
+            <text x="864" y="345" text-anchor="middle" fill="${cMuted}" font-size="9">From pole MCB</text>
+            <text x="864" y="358" text-anchor="middle" fill="${cMuted}" font-size="8.5">(powers PoE brick)</text>
+            <line x1="776" y1="338" x2="802" y2="338" stroke="${cWarn}" stroke-width="2.5"/>
+
+            <!-- Bottom Cable Glands on IP65 Box -->
+            <rect x="588" y="408" width="16" height="10" rx="2" fill="${cText}"/>
+            <rect x="708" y="408" width="16" height="10" rx="2" fill="${cText}"/>
+            <rect x="856" y="408" width="16" height="10" rx="2" fill="${cText}"/>
+
+            <!-- Shielded Jumper from ETH-SP-G2 down, Drip Loop under IP65, UP into POE port -->
+            <path d="M 582 236 L 582 252 L 498 252 L 498 432 C 498 446 596 446 596 426 L 596 364"
+                  fill="none" stroke="${cPri}" stroke-width="3" stroke-linecap="round"/>
+            <text x="504" y="454" fill="${cPri}" font-size="9.5" font-weight="700">Bottom Drip Loop → POE Port</text>
+
+            <!-- 230V AC entering bottom gland -->
+            <path d="M 864 446 L 864 368" fill="none" stroke="${cWarn}" stroke-width="2.5" stroke-dasharray="5 3"/>
+            <text x="864" y="458" text-anchor="middle" fill="${cWarn}" font-size="9" font-weight="700">230V AC In</text>
+
+            <!-- PATCH LEAD / PATCH LOOP (Green) from LAN port out bottom gland, loop, into STRON DCU -->
+            <path d="M 716 364 L 716 438 C 716 458 680 458 680 442 C 680 430 716 430 716 454 L 716 476"
+                  fill="none" stroke="${cOk}" stroke-width="3.4" stroke-linecap="round"/>
+            <polygon points="711,472 721,472 716,480" fill="${cOk}"/>
+
+            <!-- STRON Ethernet DCU Box at Bottom Right -->
+            <rect x="614" y="480" width="212" height="52" rx="8" fill="${cBg}" stroke="${cOk}" stroke-width="2.4"/>
+            <text x="720" y="501" text-anchor="middle" fill="${cText}" font-size="11.5" font-weight="800">STRON Ethernet DCU (RJ45)</text>
+            <text x="720" y="518" text-anchor="middle" fill="${cOk}" font-size="10" font-weight="700">Patch Loop (~1.5–2 m) → 3·ON-line Green</text>
+
+            <!-- Critical Warning Callout -->
+            <rect x="478" y="482" width="124" height="48" rx="6" fill="${isDark ? 'rgba(239,68,68,0.16)' : 'rgba(220,38,38,0.09)'}" stroke="${cErr}"/>
+            <text x="540" y="499" text-anchor="middle" fill="${cErr}" font-size="9.5" font-weight="800">CRITICAL RULE</text>
+            <text x="540" y="512" text-anchor="middle" fill="${cText}" font-size="8.5">Never plug DCU</text>
+            <text x="540" y="523" text-anchor="middle" fill="${cText}" font-size="8.5">into POE port!</text>
+          </svg>
+        `;
+      }
+
       function renderAll() {
         syncConfigButtons();
         renderExplainer();
         renderWiringSvg();
+        renderPoleCablingSvg();
         renderMapSvg();
         renderPoleDetail();
         renderBoq();
@@ -1507,6 +1740,7 @@
         $('themeBtn').textContent = dark ? 'Light Mode' : 'Dark Mode';
         try { localStorage.setItem(themeKey, dark ? 'dark' : 'light'); } catch (_) {}
         renderWiringSvg();
+        renderPoleCablingSvg();
         renderMapSvg();
       });
 
