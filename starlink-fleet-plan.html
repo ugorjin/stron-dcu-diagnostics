@@ -310,6 +310,7 @@
                 <th class="text-right">Meters</th>
                 <th class="text-center">Span (m)</th>
                 <th>Topology (Sectors / Fiber / Relays)</th>
+                <th>Broadcast Pole &amp; Cat6 LAN</th>
                 <th class="text-right">Backhaul Est.</th>
                 <th class="text-center no-print">Plan</th>
               </tr>
@@ -732,6 +733,7 @@
               <td class="text-right tnum muted">${s.totalMeters.toLocaleString('en-US')}*</td>
               <td class="text-center muted">${s.maxDistM ? s.minDistM + '&ndash;' + s.maxDistM : '&mdash;'}</td>
               <td class="muted" style="font-size:12px">${s.id === 'utk' ? 'Solar + 5 transformers checked; awaiting DCU poles' : 'My Maps private (403) + awaiting DCU poles'}</td>
+              <td class="muted" style="font-size:12px">Pending pole GPS</td>
               <td class="text-right muted">TBD</td>
               <td class="text-center no-print"><button class="btn" type="button">Details</button></td>
             </tr>
@@ -744,6 +746,17 @@
         const topoDesc = `${bc.sector_aps}&times; Sector`
           + (bc.fiber_kits ? ` &middot; ${bc.fiber_kits}&times; Fiber` : '')
           + (s.name === 'Orakamu' ? ' &middot; 2 Hilltop Hubs' : (relays ? ` &middot; ${relays}&times; Relay` : ' &middot; 0 Relays'));
+        const lc = s.lanCable;
+        const poeBadge = lc
+          ? (lc.poeStatus === 'OVER_100M'
+              ? '<span class="badge badge-err" style="margin-left:4px">&gt;100m!</span>'
+              : (lc.poeStatus === 'NEAR_LIMIT'
+                  ? `<span class="badge badge-warn" style="margin-left:4px">${lc.singleRunM}m run</span>`
+                  : ''))
+          : '';
+        const lanCell = lc
+          ? `<div style="font-size:12px"><strong>${lc.broadcastPole}</strong> <span class="muted">(${lc.poleDistM} m)</span>${poeBadge}<div class="muted mono" style="font-size:11px">~${lc.totalWithMarginM} m (${lc.reels305}&times; 305 m)</div></div>`
+          : '<span class="muted">&mdash;</span>';
         return `
           <tr class="clickable-row" data-open="${s.id}">
             <td><strong>${s.name}</strong> <span class="muted mono" style="font-size:11px">${s.code}</span></td>
@@ -752,6 +765,7 @@
             <td class="text-right tnum">${s.totalMeters.toLocaleString('en-US')}</td>
             <td class="text-center tnum muted">${s.minDistM}&ndash;${s.maxDistM}</td>
             <td style="font-size:12.5px">${topoDesc}</td>
+            <td>${lanCell}</td>
             <td class="text-right mono tnum" style="font-weight:700">${fmtMoney(cost)}</td>
             <td class="text-center no-print"><button class="btn" type="button">Open &rarr;</button></td>
           </tr>
@@ -880,11 +894,34 @@
         </div>
       `;
 
+      const lc = site.lanCable;
+      const lanPanelHtml = lc ? `
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12.5px">
+          <div>
+            <strong>Closest Broadcast Pole &amp; Cat6 LAN Cable Budget:</strong>
+            <span class="badge badge-pri" style="margin-left:6px">${lc.broadcastPole} (${lc.poleType} &middot; ${lc.poleDistM} m)</span>
+            <span class="badge ${lc.poeStatus === 'OVER_100M' ? 'badge-err' : (lc.poeStatus === 'NEAR_LIMIT' ? 'badge-warn' : 'badge-ok')}" style="margin-left:4px">
+              ${lc.singleRunM} m/AP run (${lc.poeStatus === 'OVER_100M' ? 'Exceeds 100 m PoE limit!' : (lc.poeStatus === 'NEAR_LIMIT' ? 'Near 100 m limit' : 'Within 100 m PoE limit')})
+            </span>
+            <div class="muted" style="margin-top:5px">
+              <strong>Solar Hub:</strong> ${lc.hubRadios}&times; AP runs &times; ${lc.singleRunM} m (${lc.poleDistM} m horiz + 12 m climb + 8 m loop) = <strong>${lc.hubCableM} m</strong>
+              &nbsp;&middot;&nbsp;
+              <strong>Remote DCU / Relay Drops:</strong> <strong>${lc.remoteCableM} m</strong>
+              &nbsp;&middot;&nbsp;
+              <strong>Total (+15% slack):</strong> <strong style="color:var(--fg)">~${lc.totalWithMarginM} m (${lc.reels305}&times; 305 m reel${lc.reels305 > 1 ? 's' : ''})</strong>
+            </div>
+            <div class="muted" style="margin-top:3px">${lc.note}</div>
+          </div>
+          <a href="https://www.google.com/maps?q=${lc.poleLat},${lc.poleLon}" target="_blank" rel="noopener" class="btn no-print" style="white-space:nowrap">Pole GPS &nearr;</a>
+        </div>
+      ` : '';
+
       document.getElementById('siteSummaryCard').innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
           <div><strong>${site.name} (${site.state}) Architecture:</strong> ${site.summary}</div>
           <a href="${site.mapUrl}" target="_blank" rel="noopener" class="btn no-print" style="white-space:nowrap">Open Google My Map &nearr;</a>
         </div>
+        ${lanPanelHtml}
       `;
 
       document.getElementById('mapTitle').textContent = `${site.name} Wireless & Fiber Topology (${site.dcuCount} DCUs)`;

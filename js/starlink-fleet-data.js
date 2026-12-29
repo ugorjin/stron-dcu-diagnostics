@@ -1,7 +1,7 @@
 // Auto-generated DARES I 12-Site Starlink-to-DCU Backhaul Engineering Data
 // Contains technical pole GPS, DEM Fresnel margins, and LAN IPs only (no PII or SIM numbers).
 window.STARLINK_FLEET = {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-29",
   "sites": [
     {
       "id": "bet",
@@ -211,7 +211,22 @@ window.STARLINK_FLEET = {
         "stron_eth_dcus": 6
       },
       "cost5ghzUsd": 1552,
-      "cost24ghzUsd": 1408
+      "cost24ghzUsd": 1408,
+      "lanCable": {
+        "broadcastPole": "PPL/BET/001",
+        "poleType": "Concrete",
+        "poleLat": 6.655576,
+        "poleLon": 9.090962,
+        "poleDistM": 28,
+        "hubRadios": 3,
+        "singleRunM": 48,
+        "hubCableM": 144,
+        "remoteCableM": 72,
+        "totalWithMarginM": 250,
+        "reels305": 1,
+        "poeStatus": "OK",
+        "note": "Existing concrete pole 28 m east of Solar Hub (80\u00b0 E). Safe 48 m single run per AP."
+      }
     },
     {
       "id": "smk",
@@ -463,7 +478,22 @@ window.STARLINK_FLEET = {
         "stron_eth_dcus": 8
       },
       "cost5ghzUsd": 1548,
-      "cost24ghzUsd": 1362
+      "cost24ghzUsd": 1362,
+      "lanCable": {
+        "broadcastPole": "BAKERY-4",
+        "poleType": "Concrete",
+        "poleLat": 9.115756,
+        "poleLon": 6.748446,
+        "poleDistM": 42,
+        "hubRadios": 2,
+        "singleRunM": 62,
+        "hubCableM": 124,
+        "remoteCableM": 108,
+        "totalWithMarginM": 270,
+        "reels305": 1,
+        "poeStatus": "OK",
+        "note": "Existing concrete pole 42 m ENE of Solar Hub (65\u00b0 ENE). Safe 62 m single run per AP."
+      }
     },
     {
       "id": "udn",
@@ -619,7 +649,22 @@ window.STARLINK_FLEET = {
         "stron_eth_dcus": 4
       },
       "cost5ghzUsd": 1053,
-      "cost24ghzUsd": 962
+      "cost24ghzUsd": 962,
+      "lanCable": {
+        "broadcastPole": "PPL/UDN/001",
+        "poleType": "Concrete",
+        "poleLat": 8.291172,
+        "poleLon": 7.979299,
+        "poleDistM": 33,
+        "hubRadios": 2,
+        "singleRunM": 53,
+        "hubCableM": 106,
+        "remoteCableM": 48,
+        "totalWithMarginM": 180,
+        "reels305": 1,
+        "poeStatus": "OK",
+        "note": "33 m from solar compound center (17 m from SW fence; up to 72 m / 92 m run if Starlink is at far west pin \u2014 still < 100 m)."
+      }
     },
     {
       "id": "wue",
@@ -751,7 +796,22 @@ window.STARLINK_FLEET = {
         "stron_eth_dcus": 3
       },
       "cost5ghzUsd": 1053,
-      "cost24ghzUsd": 962
+      "cost24ghzUsd": 962,
+      "lanCable": {
+        "broadcastPole": "PPL/WUE/334",
+        "poleType": "Concrete",
+        "poleLat": 6.892018,
+        "poleLon": 8.837799,
+        "poleDistM": 92,
+        "hubRadios": 2,
+        "singleRunM": 112,
+        "hubCableM": 224,
+        "remoteCableM": 36,
+        "totalWithMarginM": 300,
+        "reels305": 1,
+        "poeStatus": "OVER_100M",
+        "note": "92 m SE of Solar Hub \u2192 112 m single Cat6 run EXCEEDS 100 m Ethernet/PoE limit. Plant a pole at the solar fence (~15 m) or bridge via armored fiber."
+      }
     },
     {
       "id": "adb",
@@ -907,7 +967,22 @@ window.STARLINK_FLEET = {
         "stron_eth_dcus": 4
       },
       "cost5ghzUsd": 1053,
-      "cost24ghzUsd": 962
+      "cost24ghzUsd": 962,
+      "lanCable": {
+        "broadcastPole": "PPL/ADB/003",
+        "poleType": "Concrete",
+        "poleLat": 8.429951,
+        "poleLon": 8.730473,
+        "poleDistM": 41,
+        "hubRadios": 2,
+        "singleRunM": 61,
+        "hubCableM": 122,
+        "remoteCableM": 48,
+        "totalWithMarginM": 200,
+        "reels305": 1,
+        "poeStatus": "OK",
+        "note": "Existing concrete pole 41 m SSE of Solar Hub (149\u00b0 SSE). Safe 61 m single run per AP."
+      }
     },
     {
       "id": "lob",
@@ -1063,7 +1138,22 @@ window.STARLINK_FLEET = {
         "stron_eth_dcus": 4
       },
       "cost5ghzUsd": 1173,
-      "cost24ghzUsd": 1082
+      "cost24ghzUsd": 1082,
+      "lanCable": {
+        "broadcastPole": "PPL/LOB/001",
+        "poleType": "Concrete",
+        "poleLat": 7.186281,
+        "poleLon": 8.929651,
+        "poleDistM": 35,
+        "hubRadios": 2,
+        "singleRunM": 55,
+        "hubCableM": 110,
+        "remoteCableM": 48,
+        "totalWithMarginM": 185,
+        "reels305": 1,
+        "poeStatus": "OK",
+        "note": "Existing concrete pole 35 m east of Solar Hub (88\u00b0 E). Safe 55 m single run per AP."
+      }
     },
     {
       "id": "udu",
@@ -1465,7 +1555,22 @@ window.STARLINK_FLEET = {
         "stron_eth_dcus": 14
       },
       "cost5ghzUsd": 2470,
-      "cost24ghzUsd": 2155
+      "cost24ghzUsd": 2155,
+      "lanCable": {
+        "broadcastPole": "PPL/UDU/410",
+        "poleType": "Concrete (HT)",
+        "poleLat": 6.780803,
+        "poleLon": 8.98014,
+        "poleDistM": 16,
+        "hubRadios": 3,
+        "singleRunM": 36,
+        "hubCableM": 108,
+        "remoteCableM": 180,
+        "totalWithMarginM": 335,
+        "reels305": 2,
+        "poeStatus": "OK",
+        "note": "Existing HT concrete pole 16 m east of Solar Hub (84\u00b0 E). Safe 36 m single run \u2014 maintain HT safety clearance."
+      }
     },
     {
       "id": "ash",
@@ -1742,12 +1847,27 @@ window.STARLINK_FLEET = {
         "switches": 2,
         "surge_protectors": 13,
         "ip65_boxes": 9,
-        "cat6_boxes": 1,
+        "cat6_boxes": 2,
         "earthing_kits": 1,
         "stron_eth_dcus": 9
       },
       "cost5ghzUsd": 1698,
-      "cost24ghzUsd": 1497
+      "cost24ghzUsd": 1497,
+      "lanCable": {
+        "broadcastPole": "ASH1 1 5",
+        "poleType": "Concrete (LT)",
+        "poleLat": 8.573838,
+        "poleLon": 8.790487,
+        "poleDistM": 66,
+        "hubRadios": 3,
+        "singleRunM": 86,
+        "hubCableM": 258,
+        "remoteCableM": 108,
+        "totalWithMarginM": 425,
+        "reels305": 2,
+        "poeStatus": "NEAR_LIMIT",
+        "note": "Existing LT concrete pole 66 m SW of Solar Hub. 86 m single run \u2014 requires 23 AWG 100% pure copper FTP (no CCA)."
+      }
     },
     {
       "id": "ask",
@@ -2149,7 +2269,22 @@ window.STARLINK_FLEET = {
         "stron_eth_dcus": 14
       },
       "cost5ghzUsd": 2388,
-      "cost24ghzUsd": 2092
+      "cost24ghzUsd": 2092,
+      "lanCable": {
+        "broadcastPole": "Point 1 (HT)",
+        "poleType": "Concrete (HT)",
+        "poleLat": 8.597417,
+        "poleLon": 8.85688,
+        "poleDistM": 79,
+        "hubRadios": 3,
+        "singleRunM": 99,
+        "hubCableM": 297,
+        "remoteCableM": 168,
+        "totalWithMarginM": 535,
+        "reels305": 2,
+        "poeStatus": "NEAR_LIMIT",
+        "note": "79 m WSW of Solar Hub \u2192 ~99 m single run (right at 100 m Cat6 ceiling). Tape-measure powerhouse to pole on site; if >90 m, plant a closer pole at fence."
+      }
     },
     {
       "id": "ork",
@@ -2822,12 +2957,27 @@ window.STARLINK_FLEET = {
         "switches": 3,
         "surge_protectors": 34,
         "ip65_boxes": 25,
-        "cat6_boxes": 3,
+        "cat6_boxes": 2,
         "earthing_kits": 3,
         "stron_eth_dcus": 25
       },
       "cost5ghzUsd": 4452,
-      "cost24ghzUsd": 3898
+      "cost24ghzUsd": 3898,
+      "lanCable": {
+        "broadcastPole": "Point 1 (LT)",
+        "poleType": "Concrete (LT)",
+        "poleLat": 6.984069,
+        "poleLon": 7.590961,
+        "poleDistM": 37,
+        "hubRadios": 1,
+        "singleRunM": 57,
+        "hubCableM": 57,
+        "remoteCableM": 372,
+        "totalWithMarginM": 495,
+        "reels305": 2,
+        "poeStatus": "OK",
+        "note": "37 m north of Solar Hub (57 m single run for PtP uplink to Hilltop DCU 13; +60 m hilltop relay sector drops)."
+      }
     },
     {
       "id": "utk",
@@ -2896,7 +3046,8 @@ window.STARLINK_FLEET = {
       "sectorsVis": [],
       "boqCounts": null,
       "cost5ghzUsd": null,
-      "cost24ghzUsd": null
+      "cost24ghzUsd": null,
+      "lanCable": null
     },
     {
       "id": "azr",
@@ -2918,7 +3069,8 @@ window.STARLINK_FLEET = {
       "sectorsVis": [],
       "boqCounts": null,
       "cost5ghzUsd": null,
-      "cost24ghzUsd": null
+      "cost24ghzUsd": null,
+      "lanCable": null
     }
   ]
 };

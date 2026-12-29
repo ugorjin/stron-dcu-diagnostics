@@ -397,14 +397,14 @@
 
         <!-- Toggle 3: Solar Site Pole -->
         <div>
-          <span class="config-label">C. 12 m Concrete Pole at Solar Site</span>
+          <span class="config-label">C. Broadcast Pole at Solar Site</span>
           <div class="seg-group" role="group" aria-label="Solar Pole Source">
             <button type="button" class="seg-btn active" data-cfg="pole" data-val="stock">
-              Use Yard Stock
-              <small>&#8358;0 (Only buy 3 m GI pipe)</small>
+              Use PPL/UDN/001
+              <small>&#8358;0 (Closest pole, 33 m)</small>
             </button>
             <button type="button" class="seg-btn" data-cfg="pole" data-val="buy">
-              Buy 12 m HT Pole
+              Plant New 12 m Pole
               <small>+&#8358;140,000 in BOQ</small>
             </button>
           </div>
@@ -470,6 +470,14 @@
           <tbody id="boqBody"></tbody>
           <tfoot id="boqFoot"></tfoot>
         </table>
+      </div>
+      <div style="padding:14px 18px;border-top:1px solid var(--border);background:var(--bg);font-size:12.5px;color:var(--muted)">
+        <strong style="color:var(--fg)">Exact Cat6 LAN Cable Length Breakdown (Using Closest Pole <code>PPL/UDN/001</code>):</strong>
+        <ul style="margin:6px 0 0;padding-left:18px">
+          <li><strong>Solar Hub &rarr; <code>PPL/UDN/001</code> (2&times; AP runs):</strong> <code>PPL/UDN/001</code> (<a class="ext-link" href="https://www.google.com/maps?q=8.291172,7.979299" target="_blank" rel="noopener">8.291172, 7.979299</a>) is <strong>33 m</strong> from the solar compound center (17 m from the SW fence). Each AP run = <code>33 m horiz + 12 m climb + 8 m indoor/loop = 53 m</code> &rarr; <strong>106 m total</strong> for 2&times; APs (well within the 100 m Ethernet/PoE limit; even from the far west pin at 72 m, each run is 92 m, still &lt;100 m).</li>
+          <li><strong>4&times; Remote Existing DCU Poles:</strong> <code>4 &times; 12 m</code> (8 m pole drop + 2 m surge loop + 2 m DCU patch lead) = <strong>48 m</strong>.</li>
+          <li><strong>Total Needed (+15% field slack):</strong> <strong style="color:var(--fg)">~180 m</strong> (worst-case ~265 m if routed from far west corner) &rarr; <strong>1&times; 305 m reel</strong> covers all of Udeni with <strong>~125 m spare</strong> left over for another site.</li>
+        </ul>
       </div>
     </section>
 
@@ -1300,8 +1308,10 @@
                 id: 's2_1',
                 title: cfg.pole === 'buy'
                   ? 'Plant 12 m HT concrete pole + clamp 3 m GI pipe (~13 m AGL)'
-                  : 'Clamp 3 m GI pipe to top of Solar Site concrete pole (~13 m AGL)',
-                desc: 'Use 3× heavy pole-band U-clamps spaced 30 cm apart so the GI pipe is rock-solid in wind.'
+                  : 'Clamp 3 m GI pipe to existing closest concrete pole PPL/UDN/001 (~13 m AGL)',
+                desc: cfg.pole === 'buy'
+                  ? 'Use 3× heavy pole-band U-clamps spaced 30 cm apart so the GI pipe is rock-solid in wind.'
+                  : 'PPL/UDN/001 (8.291172, 7.979299) is only ~33 m from the solar house (~17 m from SW fence). Clamp the 3 m GI pipe with 3× pole-band U-clamps spaced 30 cm apart — no new pole needed! Each Cat6 run from the powerhouse is ~53 m.'
               },
               {
                 id: 's2_2',

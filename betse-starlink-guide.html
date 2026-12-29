@@ -480,10 +480,10 @@
       { cat: 'Relay / Switch', item: '5-Port Unmanaged 10/100 Switch (TP-Link TL-SF1005D)', qty: 2, unit: 12, note: '1\u00d7 DCU 3 relay interconnect + 1\u00d7 spare for STRON 10/100 link fix' },
       { cat: 'Surge Protection', item: 'Ubiquiti ETH-SP-G2 Outdoor Ethernet Surge Protector', qty: 10, unit: 15, note: '4\u00d7 Solar Site (top+bottom \u00d7 2 APs) + 6\u00d7 remote DCU poles' },
       { cat: 'Starlink Adapter', item: 'Starlink Gen 2 Ethernet Adapter', qty: 1, unit: 40, note: 'Only needed if Betse has Gen 2 router (skip for Gen 3)', flag: 'gen2' },
-      { cat: 'Solar Site Mast', item: '12 m HT Concrete Pole (or 10.5 m HT)', qty: 1, unit: 140, note: 'Plant 2 m deep inside Solar Site (~10 m AGL)', flag: 'pole' },
+      { cat: 'Solar Site Mast', item: '12 m HT Concrete Pole (or reuse closest pole PPL/BET/001, 28 m east)', qty: 1, unit: 140, note: 'Optional if clamping 3 m GI pipe directly to existing concrete pole PPL/BET/001 (6.655576, 9.090962, 28 m E)', flag: 'pole' },
       { cat: 'GI Extensions', item: '2" (50 mm) Heavy-Duty Galvanized Iron (GI) Pipe (3 m Solar, 3 m DCU 6, 2 m DCU 3)', qty: 3, unit: 25, note: 'Overlap concrete pole by ~1 m with U-clamps' },
       { cat: 'Mounts & Clamps', item: 'Heavy-Duty Pole-Band U-Clamps + Stainless Steel Hose Clamps', qty: 1, unit: 45, note: 'Secures GI pipes, APs, CPEs & fiber drop clamps' },
-      { cat: 'Outdoor Cabling', item: 'Outdoor UV-Rated Shielded FTP Cat6 (305 m Box) + Shielded RJ45s', qty: 1, unit: 115, note: 'Mast runs, pole drops & weatherproof jumpers' },
+      { cat: 'Outdoor Cabling', item: 'Outdoor UV-Rated Shielded FTP Cat6 (305 m Box) + Shielded RJ45s', qty: 1, unit: 115, note: '~250 m needed (+15% slack): 3×48 m hub runs to PPL/BET/001 (144 m) + 72 m remote DCU/relay drops → 1× 305 m reel' },
       { cat: 'Enclosures', item: 'IP65 Outdoor Weatherproof Junction Box (250\u00d7200\u00d7120 mm)', qty: 6, unit: 15, note: '1 per DCU pole (houses PoE, AC tap, fiber converter / switch)' },
       { cat: 'Earthing Kit', item: '16 mm\u00b2 Bare Copper Earth Wire (20 m) + Copper Earth Rod + Clamps', qty: 1, unit: 45, note: 'Grounds Solar Site GI mast & Ethernet surge arrestors' },
     ];
