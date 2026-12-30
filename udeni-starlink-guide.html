@@ -1316,18 +1316,18 @@
               },
               {
                 id: 's1_3',
-                title: 'Configure AP-SE and AP-SW in Access Point mode',
-                desc: `Set Wireless → Mode: Access Point, Channel Width: 10 MHz, SSID: UDN_SE (Ch 1) and UDN_SW (Ch 11), Security: WPA2-PSK (same strong password), MAXtream: OFF. Then set Network → LAN IP to ${p}.11 (AP-SE) and ${p}.12 (AP-SW), Gateway ${gw}.`
+                title: 'Configure AP-SE and AP-SW (Wireless → Management → System → Network)',
+                desc: `In Wireless: Mode 802.11b/g/n, Channel Width 10 MHz, Channel 1 (AP-SE / UDN_SE) or Channel 11 (AP-SW / UDN_SW), Transmit Power 22 dBm, MAXtream OFF, Security WPA-PSK → Version WPA2-PSK / Encryption AES, Advanced → Distance Setting = 1 km. In System: set Device Name (UDN-AP-SE / UDN-AP-SW). In Network → LAN (do LAST): Static IP ${p}.11 / ${p}.12, Netmask 255.255.255.0, Gateway IP ${gw} (change from 0.0.0.0 so BTH VPN works!), Primary DNS 8.8.8.8, DHCP Server OFF.`
               },
               {
                 id: 's1_4',
                 title: 'Configure CL-DCU1 through CL-DCU4 in Client mode',
-                desc: `Set Wireless → Mode: Client, Channel Width: 10 MHz, MAXtream: OFF. Lock CL-DCU1/2/4 to SSID UDN_SE and CL-DCU3 to SSID UDN_SW. Then set Network → LAN IP to ${p}.21, .22, .23, .24 (Gateway ${gw}).`
+                desc: `Switch Operation Mode (top right) to Client. In Wireless: Channel Width 10 MHz, Transmit Power 22 dBm, MAXtream OFF, Distance Setting = 1 km. Lock CL-DCU1/2/4 to SSID UDN_SE and CL-DCU3 to SSID UDN_SW (same WPA2-PSK / AES password). In System: set Device Name (UDN-CL-DCU1…4). In Network → LAN (do LAST): Static IP ${p}.21–.24, Netmask 255.255.255.0, Gateway IP ${gw} (not 0.0.0.0!), DHCP Server OFF.`
               },
               {
                 id: 's1_5',
-                title: 'Enable Ping Watchdog on all 6 radios',
-                desc: `In System → Ping Watchdog, set Target IP = ${gw}, Interval = 60 s, Startup Delay = 120 s, Failure Count = 5. Any radio that ever hangs after a storm will automatically reboot itself.`
+                title: 'Enable Ping Watch Dog (under Management tab) on all 6 radios',
+                desc: `Go to Management → Ping Watch Dog → check Enable. Set IP Address To Ping = ${gw}, Ping Interval = 60 s (or 300 s), Startup Delay = 120 s (or 300 s), Fail Count To Reboot = 5 (or 3). Keep Remote Management enabled. (Optional: enable Management → SNMP Agent if polling via ZeroTier.)`
               },
               {
                 id: 's1_6',
@@ -1531,8 +1531,8 @@
               <text x="184" y="186" text-anchor="middle" fill="${cMuted}" font-size="8.5">10 MHz · MAX OFF</text>
 
               <rect x="244" y="154" width="94" height="44" rx="6" fill="${cBg}" stroke="${cBorder}"/>
-              <text x="291" y="172" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">3. Watchdog</text>
-              <text x="291" y="186" text-anchor="middle" fill="${cMuted}" font-size="8.5">Ping ${p}.1</text>
+              <text x="291" y="172" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">3. Management</text>
+              <text x="291" y="186" text-anchor="middle" fill="${cMuted}" font-size="8.5">Watch Dog ${p}.1</text>
 
               <rect x="346" y="154" width="98" height="44" rx="6" fill="${isDark ? 'rgba(245,158,11,0.16)' : 'rgba(180,83,9,0.1)'}" stroke="${cWarn}" stroke-width="1.6"/>
               <text x="395" y="172" text-anchor="middle" fill="${cWarn}" font-size="9.5" font-weight="800">4. LAN IP LAST</text>
@@ -1738,7 +1738,7 @@
               <circle cx="532" cy="92" r="7" fill="${cOk}"/>
               <circle cx="552" cy="92" r="7" fill="${cOk}"/>
               <circle cx="572" cy="92" r="7" fill="${cOk}"/>
-              <text x="596" y="88" fill="${cOk}" font-size="11" font-weight="800">4 GREEN LEDs (−52 to −62 dBm)</text>
+              <text x="596" y="88" fill="${cOk}" font-size="11" font-weight="800">4 GREEN LEDs (&ge; −65 dBm)</text>
               <text x="596" y="104" fill="${cText}" font-size="9.5">EXCELLENT — Lock clamps firmly &amp; move to DCU swap!</text>
 
               <!-- 3 LEDs Good -->
@@ -1747,7 +1747,7 @@
               <circle cx="532" cy="154" r="7" fill="${cOk}"/>
               <circle cx="552" cy="154" r="7" fill="${cOk}"/>
               <circle cx="572" cy="154" r="7" fill="${cBorder}"/>
-              <text x="596" y="150" fill="${cPri}" font-size="11" font-weight="800">3 GREEN LEDs (−63 to −70 dBm)</text>
+              <text x="596" y="150" fill="${cPri}" font-size="11" font-weight="800">3 GREEN LEDs (−66 to −73 dBm)</text>
               <text x="596" y="166" fill="${cText}" font-size="9.5">GOOD — Solid for STRON DCU; fine-tune ±5° if easy.</text>
 
               <!-- 1-2 LEDs Weak -->
@@ -1756,7 +1756,7 @@
               <circle cx="532" cy="216" r="7" fill="${cBorder}"/>
               <circle cx="552" cy="216" r="7" fill="${cBorder}"/>
               <circle cx="572" cy="216" r="7" fill="${cBorder}"/>
-              <text x="596" y="212" fill="${cErr}" font-size="11" font-weight="800">0–2 LEDs (&lt; −75 dBm)</text>
+              <text x="596" y="212" fill="${cErr}" font-size="11" font-weight="800">0–2 LEDs (&le; −74 dBm)</text>
               <text x="596" y="228" fill="${cText}" font-size="9.5">RE-AIM — Check SSID (UDN_SE/SW), pole blocking, or trees.</text>
             </svg>
           `;
