@@ -1409,6 +1409,342 @@
         ];
       }
 
+      function renderStageGraphic(stageNum) {
+        const isDark = document.documentElement.classList.contains('dark');
+        const cBg = isDark ? '#0f172a' : '#f8fafc';
+        const cCard = isDark ? '#111827' : '#ffffff';
+        const cText = isDark ? '#f1f5f9' : '#0f172a';
+        const cMuted = isDark ? '#94a3b8' : '#475569';
+        const cBorder = isDark ? '#334155' : '#cbd5e1';
+        const cPole = isDark ? '#475569' : '#cbd5e1';
+        const cPoleStroke = isDark ? '#64748b' : '#94a3b8';
+        const cPri = isDark ? '#3b82f6' : '#0b57b7';
+        const cOk = isDark ? '#22c55e' : '#15803d';
+        const cWarn = isDark ? '#f59e0b' : '#d97706';
+        const cErr = isDark ? '#ef4444' : '#dc2626';
+        const cGnd = isDark ? '#84cc16' : '#4d7c0f';
+        const p = netPrefix();
+
+        let svg = '';
+        if (stageNum === '0') {
+          svg = `
+            <svg viewBox="0 0 880 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stage 0 2-Minute Bench Test Decision Flow">
+              <rect width="880" height="215" fill="${cBg}"/>
+              <!-- Starlink Box -->
+              <rect x="20" y="66" width="150" height="78" rx="8" fill="${cCard}" stroke="${cPri}" stroke-width="2"/>
+              <text x="95" y="96" text-anchor="middle" fill="${cText}" font-size="12" font-weight="800">Office Starlink</text>
+              <text x="95" y="114" text-anchor="middle" fill="${cPri}" font-size="10.5" font-weight="700">LAN: 192.168.1.1</text>
+              <text x="95" y="130" text-anchor="middle" fill="${cMuted}" font-size="9.5">(Default subnet)</text>
+
+              <!-- Patch Cable Arrow -->
+              <line x1="170" y1="105" x2="236" y2="105" stroke="${cPri}" stroke-width="3"/>
+              <polygon points="232,100 242,105 232,110" fill="${cPri}"/>
+              <text x="204" y="95" text-anchor="middle" fill="${cMuted}" font-size="9.5" font-weight="700">Patch Cable</text>
+
+              <!-- STRON Ethernet DCU -->
+              <rect x="242" y="54" width="184" height="102" rx="8" fill="${cCard}" stroke="${cText}" stroke-width="2"/>
+              <text x="334" y="78" text-anchor="middle" fill="${cText}" font-size="12" font-weight="800">1× New STRON Eth DCU</text>
+              <text x="334" y="95" text-anchor="middle" fill="${cMuted}" font-size="10">Power ON · Wait 60–90 sec</text>
+              <!-- Front Panel LED indicator -->
+              <rect x="262" y="108" width="144" height="34" rx="6" fill="${cBg}" stroke="${cBorder}"/>
+              <circle cx="282" cy="125" r="6" fill="${cOk}"/>
+              <text x="296" y="129" fill="${cText}" font-size="10.5" font-weight="800">Check "3·ON-line"</text>
+
+              <!-- Branch UP (Green - Mode A) -->
+              <path d="M 426 90 L 478 55 L 516 55" fill="none" stroke="${cOk}" stroke-width="2.5"/>
+              <polygon points="512,50 522,55 512,60" fill="${cOk}"/>
+              <rect x="522" y="16" width="338" height="78" rx="8" fill="${isDark ? 'rgba(34,197,94,0.14)' : 'rgba(21,128,61,0.09)'}" stroke="${cOk}" stroke-width="2"/>
+              <circle cx="542" cy="39" r="7" fill="${cOk}"/>
+              <text x="558" y="43" fill="${cOk}" font-size="12" font-weight="800">SOLID GREEN → MODE A (No Router!)</text>
+              <text x="540" y="62" fill="${cText}" font-size="10.5">DCU works on Starlink 192.168.1.x / DHCP.</text>
+              <text x="540" y="78" fill="${cMuted}" font-size="9.5">Plug APs straight into Starlink · Set CPE210 IPs to 192.168.1.x.</text>
+
+              <!-- Branch DOWN (Amber - Mode B) -->
+              <path d="M 426 122 L 478 158 L 516 158" fill="none" stroke="${cWarn}" stroke-width="2.5"/>
+              <polygon points="512,153 522,158 512,163" fill="${cWarn}"/>
+              <rect x="522" y="118" width="338" height="80" rx="8" fill="${isDark ? 'rgba(245,158,11,0.15)' : 'rgba(180,83,9,0.09)'}" stroke="${cWarn}" stroke-width="2"/>
+              <circle cx="542" cy="141" r="7" fill="${cErr}" opacity="0.85"/>
+              <text x="558" y="145" fill="${cWarn}" font-size="12" font-weight="800">OFF / BLINKING → MODE B (Add Router)</text>
+              <text x="540" y="164" fill="${cText}" font-size="10.5">DCU is locked to 192.168.0.x (gateway .0.1).</text>
+              <text x="540" y="180" fill="${cMuted}" font-size="9.5">Add 1 cheap router (WAN 1.x → LAN 0.1/24) · Keep CPE210s on .0.x.</text>
+            </svg>
+          `;
+        } else if (stageNum === '1') {
+          svg = `
+            <svg viewBox="0 0 880 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stage 1 Office Desk CPE210 Configuration and Desk Test">
+              <rect width="880" height="265" fill="${cBg}"/>
+              <!-- Left Panel: Desk Config Hookup -->
+              <rect x="14" y="14" width="444" height="237" rx="9" fill="${cCard}" stroke="${cBorder}"/>
+              <text x="28" y="36" fill="${cText}" font-size="12" font-weight="800">1A. CONFIGURE ONE CPE210 AT A TIME (AT DESK)</text>
+
+              <!-- Laptop -->
+              <rect x="28" y="54" width="120" height="66" rx="7" fill="${cBg}" stroke="${cPri}" stroke-width="1.8"/>
+              <text x="88" y="76" text-anchor="middle" fill="${cText}" font-size="11" font-weight="800">Laptop</text>
+              <text x="88" y="92" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="700">Static IP:</text>
+              <text x="88" y="106" text-anchor="middle" fill="${cMuted}" font-size="9.5">192.168.0.100</text>
+
+              <!-- LAN line -->
+              <line x1="148" y1="87" x2="184" y2="87" stroke="${cOk}" stroke-width="2.5"/>
+              <text x="166" y="80" text-anchor="middle" fill="${cOk}" font-size="8.5" font-weight="800">LAN</text>
+
+              <!-- PoE Injector -->
+              <rect x="184" y="54" width="106" height="66" rx="7" fill="${cBg}" stroke="${cText}" stroke-width="1.8"/>
+              <text x="237" y="74" text-anchor="middle" fill="${cText}" font-size="10.5" font-weight="800">24V PoE Brick</text>
+              <rect x="192" y="86" width="40" height="22" rx="4" fill="${cOk}"/>
+              <text x="212" y="100" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">LAN</text>
+              <rect x="242" y="86" width="40" height="22" rx="4" fill="${cPri}"/>
+              <text x="262" y="100" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">POE</text>
+
+              <!-- POE line -->
+              <line x1="290" y1="87" x2="326" y2="87" stroke="${cPri}" stroke-width="2.5"/>
+              <text x="308" y="80" text-anchor="middle" fill="${cPri}" font-size="8.5" font-weight="800">POE</text>
+
+              <!-- CPE210 Factory -->
+              <rect x="326" y="54" width="118" height="66" rx="7" fill="${cPri}"/>
+              <text x="385" y="75" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">TP-Link CPE210</text>
+              <text x="385" y="91" text-anchor="middle" fill="#dbeafe" font-size="9.5">Factory IP:</text>
+              <text x="385" y="106" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">192.168.0.254</text>
+
+              <!-- 4-Step Order Strip -->
+              <text x="28" y="144" fill="${cText}" font-size="10.5" font-weight="800">EXACT ORDER IN PHAROSOS (CHANGE LAN IP LAST!):</text>
+              <rect x="28" y="154" width="96" height="44" rx="6" fill="${cBg}" stroke="${cBorder}"/>
+              <text x="76" y="172" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">1. Quick Setup</text>
+              <text x="76" y="186" text-anchor="middle" fill="${cMuted}" font-size="8.5">AP or Client</text>
+
+              <rect x="132" y="154" width="104" height="44" rx="6" fill="${cBg}" stroke="${cBorder}"/>
+              <text x="184" y="172" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">2. Wireless</text>
+              <text x="184" y="186" text-anchor="middle" fill="${cMuted}" font-size="8.5">10 MHz · MAX OFF</text>
+
+              <rect x="244" y="154" width="94" height="44" rx="6" fill="${cBg}" stroke="${cBorder}"/>
+              <text x="291" y="172" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">3. Watchdog</text>
+              <text x="291" y="186" text-anchor="middle" fill="${cMuted}" font-size="8.5">Ping ${p}.1</text>
+
+              <rect x="346" y="154" width="98" height="44" rx="6" fill="${isDark ? 'rgba(245,158,11,0.16)' : 'rgba(180,83,9,0.1)'}" stroke="${cWarn}" stroke-width="1.6"/>
+              <text x="395" y="172" text-anchor="middle" fill="${cWarn}" font-size="9.5" font-weight="800">4. LAN IP LAST</text>
+              <text x="395" y="186" text-anchor="middle" fill="${cText}" font-size="8.5">${p}.11–.24</text>
+
+              <text x="28" y="220" fill="${cMuted}" font-size="9.5">Tip: Locked out? Hold the Reset button on the PoE injector for 8 seconds to restore .0.254.</text>
+
+              <!-- Right Panel: 5-Minute Desk Test -->
+              <rect x="472" y="14" width="394" height="237" rx="9" fill="${cCard}" stroke="${cBorder}"/>
+              <text x="488" y="36" fill="${cText}" font-size="12" font-weight="800">1B. 5-MINUTE DESK TEST (BEFORE TRAVEL)</text>
+              <text x="488" y="52" fill="${cMuted}" font-size="9.5">Place AP-SE and CL-DCU1 2–3 m apart facing each other across the room</text>
+
+              <!-- Office Starlink -->
+              <rect x="488" y="68" width="92" height="50" rx="6" fill="${cBg}" stroke="${cBorder}" stroke-width="1.5"/>
+              <text x="534" y="89" text-anchor="middle" fill="${cText}" font-size="10" font-weight="800">Starlink</text>
+              <text x="534" y="104" text-anchor="middle" fill="${cMuted}" font-size="8.5">${cfg.subnet === '0' ? '+ .0.1 Router' : '192.168.1.1'}</text>
+              <line x1="580" y1="93" x2="604" y2="93" stroke="${cPri}" stroke-width="2.2"/>
+
+              <!-- AP-SE -->
+              <rect x="604" y="68" width="66" height="50" rx="6" fill="${cPri}"/>
+              <text x="637" y="89" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">AP-SE</text>
+              <text x="637" y="104" text-anchor="middle" fill="#dbeafe" font-size="8.5">Ch 1</text>
+
+              <!-- Wireless waves across desk -->
+              <line x1="670" y1="93" x2="736" y2="93" stroke="${cPri}" stroke-width="2.2" stroke-dasharray="5 3"/>
+              <text x="703" y="84" text-anchor="middle" fill="${cPri}" font-size="9" font-weight="800">2–3 m</text>
+              <text x="703" y="108" text-anchor="middle" fill="${cMuted}" font-size="8.5">UDN_SE</text>
+
+              <!-- CL-DCU1 -->
+              <rect x="736" y="68" width="76" height="50" rx="6" fill="${cOk}"/>
+              <text x="774" y="88" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">CL-DCU1</text>
+              <text x="774" y="104" text-anchor="middle" fill="#dcfce7" font-size="8.5">4 Green LEDs</text>
+
+              <!-- Down to STRON DCU -->
+              <path d="M 774 118 L 774 152" fill="none" stroke="${cOk}" stroke-width="2.5"/>
+              <polygon points="769,148 779,148 774,156" fill="${cOk}"/>
+              <text x="784" y="140" fill="${cOk}" font-size="8.5" font-weight="800">PoE LAN</text>
+
+              <!-- STRON DCU Verified Box -->
+              <rect x="488" y="156" width="362" height="76" rx="8" fill="${isDark ? 'rgba(34,197,94,0.14)' : 'rgba(21,128,61,0.09)'}" stroke="${cOk}" stroke-width="1.8"/>
+              <text x="669" y="179" text-anchor="middle" fill="${cText}" font-size="11.5" font-weight="800">Plug STRON Ethernet DCU (or Laptop) into CL-DCU1 LAN</text>
+              <text x="669" y="198" text-anchor="middle" fill="${cOk}" font-size="10.5" font-weight="800">✓ PASS: 3·ON-line turns Solid Green (Laptop pings 8.8.8.8)</text>
+              <text x="669" y="216" text-anchor="middle" fill="${cMuted}" font-size="9.5">Repeat quick 30-sec power-on check for CL-DCU2, CL-DCU3 (AP-SW) &amp; CL-DCU4</text>
+            </svg>
+          `;
+        } else if (stageNum === '2') {
+          const poleTitle = cfg.pole === 'buy' ? 'NEW 12 m HT POLE' : 'EXISTING POLE PPL/UDN/001';
+          const hubMid = cfg.subnet === '0'
+            ? 'Subnet Router (192.168.0.1)'
+            : (cfg.starlink === 'gen2' ? 'Gen 2 Adapter + 5-Port Switch' : 'Starlink Gen 3 (2 LAN Ports)');
+          svg = `
+            <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stage 2 Solar Site Broadcast Pole PPL/UDN/001 Mast and Grounding">
+              <rect width="880" height="350" fill="${cBg}"/>
+
+              <!-- Left: Mast Elevation -->
+              <rect x="14" y="14" width="430" height="322" rx="9" fill="${cCard}" stroke="${cBorder}"/>
+              <text x="28" y="36" fill="${cText}" font-size="12" font-weight="800">2A. BROADCAST MAST — ${poleTitle}</text>
+              <text x="28" y="51" fill="${cMuted}" font-size="9.5">3 m GI Pipe clamped to pole top (~13 m AGL) · 2× APs spaced 50 cm apart</text>
+
+              <!-- 3m GI Pipe Extension -->
+              <rect x="210" y="64" width="12" height="106" rx="2" fill="${cText}" opacity="0.75"/>
+              <text x="234" y="75" fill="${cText}" font-size="9.5" font-weight="800">~13 m AGL (Top of 3 m GI Pipe)</text>
+
+              <!-- AP-SE (top) -->
+              <rect x="224" y="82" width="22" height="34" rx="4" fill="${cPri}"/>
+              <text x="254" y="96" fill="${cPri}" font-size="10" font-weight="800">AP-SE → 128° SE</text>
+              <text x="254" y="109" fill="${cMuted}" font-size="9">Ch 1 · UDN_SE (DCU 1, 2, 4)</text>
+
+              <!-- 50 cm vertical spacing -->
+              <line x1="196" y1="99" x2="196" y2="142" stroke="${cWarn}" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <text x="190" y="124" text-anchor="end" fill="${cWarn}" font-size="9" font-weight="800">~50 cm gap</text>
+
+              <!-- AP-SW (50 cm below) -->
+              <rect x="186" y="124" width="22" height="34" rx="4" fill="${cWarn}"/>
+              <text x="178" y="139" text-anchor="end" fill="${cWarn}" font-size="10" font-weight="800">225° SW ← AP-SW</text>
+              <text x="178" y="152" text-anchor="end" fill="${cMuted}" font-size="9">Ch 11 · UDN_SW (DCU 3)</text>
+
+              <!-- Concrete Pole -->
+              <polygon points="205,156 227,156 234,316 198,316" fill="${cPole}" stroke="${cPoleStroke}" stroke-width="1.5"/>
+              <!-- 3x Pole-Band U-Clamps -->
+              <rect x="200" y="160" width="32" height="5" rx="1.5" fill="${cText}"/>
+              <rect x="200" y="172" width="32" height="5" rx="1.5" fill="${cText}"/>
+              <rect x="200" y="184" width="32" height="5" rx="1.5" fill="${cText}"/>
+              <text x="242" y="177" fill="${cText}" font-size="9.5" font-weight="700">3× Pole-Band U-Clamps</text>
+              <text x="242" y="189" fill="${cMuted}" font-size="8.5">(1 m GI overlap · 30 cm apart)</text>
+
+              <!-- 2x Cat6 drops down pole -->
+              <line x1="201" y1="158" x2="201" y2="256" stroke="${cPri}" stroke-width="2.5"/>
+              <line x1="195" y1="158" x2="195" y2="256" stroke="${cWarn}" stroke-width="2.2"/>
+              <text x="186" y="218" text-anchor="end" fill="${cPri}" font-size="9.5" font-weight="700">2× Outdoor FTP Cat6</text>
+              <text x="186" y="230" text-anchor="end" fill="${cMuted}" font-size="8.5">(Drip loops under both APs)</text>
+
+              <!-- 2x ETH-SP-G2 Surge Protectors at Base -->
+              <rect x="172" y="256" width="34" height="24" rx="4" fill="${cBg}" stroke="${cWarn}" stroke-width="1.8"/>
+              <text x="189" y="271" text-anchor="middle" fill="${cWarn}" font-size="8" font-weight="800">2× SP</text>
+
+              <!-- 16mm2 Copper Earth Wire + Earth Rod -->
+              <path d="M 172 268 L 122 268 L 122 316" fill="none" stroke="${cGnd}" stroke-width="2.5"/>
+              <line x1="122" y1="316" x2="122" y2="332" stroke="${cGnd}" stroke-width="4"/>
+              <line x1="88" y1="316" x2="280" y2="316" stroke="${cPoleStroke}" stroke-width="2"/>
+              <text x="114" y="290" text-anchor="end" fill="${cGnd}" font-size="9.5" font-weight="800">16 mm² Cu Wire</text>
+              <text x="114" y="303" text-anchor="end" fill="${cGnd}" font-size="9">→ 16 mm Earth Rod</text>
+
+              <!-- Cable leaving toward Powerhouse -->
+              <line x1="206" y1="274" x2="432" y2="274" stroke="${cPri}" stroke-width="3" stroke-dasharray="6 3"/>
+              <text x="336" y="266" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">2× FTP Cat6 (~53 m each) →</text>
+              <text x="336" y="290" text-anchor="middle" fill="${cMuted}" font-size="8.5">To Solar Powerhouse (~33 m horiz)</text>
+
+              <!-- Right: Powerhouse Room & Compass Split -->
+              <rect x="458" y="14" width="408" height="322" rx="9" fill="${cCard}" stroke="${cBorder}"/>
+              <text x="474" y="36" fill="${cText}" font-size="12" font-weight="800">2B. SOLAR POWERHOUSE INDOOR WIRING</text>
+              <text x="474" y="51" fill="${cMuted}" font-size="9.5">Keep Starlink, switch/router &amp; both PoE bricks dry inside the inverter room</text>
+
+              <!-- Inverter AC Power Strip -->
+              <rect x="474" y="68" width="376" height="38" rx="6" fill="${isDark ? 'rgba(245,158,11,0.14)' : 'rgba(180,83,9,0.09)'}" stroke="${cWarn}"/>
+              <text x="662" y="91" text-anchor="middle" fill="${cWarn}" font-size="10.5" font-weight="800">24/7 Inverter-Backed 230V AC Socket (Powers Starlink + Both PoE Bricks)</text>
+
+              <!-- Starlink + Mid -->
+              <rect x="474" y="124" width="174" height="58" rx="7" fill="${cBg}" stroke="${cPri}" stroke-width="1.8"/>
+              <text x="561" y="148" text-anchor="middle" fill="${cText}" font-size="11" font-weight="800">${hubMid}</text>
+              <text x="561" y="166" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="700">Gateway: ${p}.1</text>
+
+              <!-- Arrow to 2x PoE -->
+              <line x1="648" y1="145" x2="688" y2="145" stroke="${cOk}" stroke-width="2.2"/>
+              <line x1="648" y1="163" x2="688" y2="163" stroke="${cOk}" stroke-width="2.2"/>
+
+              <!-- 2x PoE Injectors -->
+              <rect x="688" y="122" width="162" height="30" rx="5" fill="${cBg}" stroke="${cPri}" stroke-width="1.6"/>
+              <text x="769" y="141" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">PoE #1 → AP-SE (${p}.11)</text>
+              <rect x="688" y="158" width="162" height="30" rx="5" fill="${cBg}" stroke="${cWarn}" stroke-width="1.6"/>
+              <text x="769" y="177" text-anchor="middle" fill="${cWarn}" font-size="9.5" font-weight="800">PoE #2 → AP-SW (${p}.12)</text>
+
+              <!-- Horizontal Run Summary Box -->
+              <rect x="474" y="206" width="376" height="114" rx="8" fill="${cBg}" stroke="${cBorder}"/>
+              <text x="490" y="228" fill="${cText}" font-size="10.5" font-weight="800">CABLE RUN CHECK: POWERHOUSE → PPL/UDN/001</text>
+              <text x="490" y="247" fill="${cMuted}" font-size="9.5">• Horizontal distance (compound center → PPL/UDN/001): <tspan fill="${cText}" font-weight="700">33 m</tspan> (17 m from SW fence)</text>
+              <text x="490" y="264" fill="${cMuted}" font-size="9.5">• Per-AP Cat6 run: <tspan fill="${cText}" font-weight="700">33 m horiz + 12 m climb + 8 m loops = 53 m</tspan></text>
+              <text x="490" y="281" fill="${cOk}" font-size="9.5" font-weight="800">✓ Safely under 100 m Ethernet / 24V passive PoE limit (both runs = 106 m)</text>
+              <text x="490" y="300" fill="${cMuted}" font-size="9">Route both outdoor FTP cables via overhead catenary wire or buried PVC conduit.</text>
+            </svg>
+          `;
+        } else if (stageNum === '3') {
+          svg = `
+            <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stage 3 Phone Compass Aiming and CPE210 Signal LED Guide">
+              <rect width="880" height="270" fill="${cBg}"/>
+
+              <!-- Left: Compass Aiming Dial -->
+              <rect x="14" y="14" width="444" height="242" rx="9" fill="${cCard}" stroke="${cBorder}"/>
+              <text x="28" y="36" fill="${cText}" font-size="12" font-weight="800">3A. PHONE COMPASS AIMING AT EACH DCU POLE</text>
+              <text x="28" y="51" fill="${cMuted}" font-size="9.5">Hold phone flat behind CPE210 pointing outward · Sweep ±15° slowly to peak signal</text>
+
+              <!-- Compass Circle -->
+              <g transform="translate(132, 154)">
+                <circle cx="0" cy="0" r="76" fill="${cBg}" stroke="${cBorder}" stroke-width="2"/>
+                <circle cx="0" cy="0" r="52" fill="none" stroke="${cBorder}" stroke-dasharray="3 3"/>
+                <text x="0" y="-62" text-anchor="middle" fill="${cErr}" font-size="11" font-weight="800">N (0°)</text>
+                <text x="64" y="4" text-anchor="middle" fill="${cMuted}" font-size="10" font-weight="700">E</text>
+                <text x="0" y="71" text-anchor="middle" fill="${cMuted}" font-size="10" font-weight="700">S</text>
+                <text x="-64" y="4" text-anchor="middle" fill="${cMuted}" font-size="10" font-weight="700">W</text>
+                <!-- DCU 1: 328° -->
+                <line x1="0" y1="0" x2="-34" y2="-54" stroke="${cPri}" stroke-width="2.5"/>
+                <circle cx="-34" cy="-54" r="4" fill="${cPri}"/>
+                <!-- DCU 4: 307° -->
+                <line x1="0" y1="0" x2="-51" y2="-38" stroke="${cOk}" stroke-width="2.5"/>
+                <circle cx="-51" cy="-38" r="4" fill="${cOk}"/>
+                <!-- DCU 2: 289° -->
+                <line x1="0" y1="0" x2="-60" y2="-21" stroke="${cPri}" stroke-width="2.5" opacity="0.75"/>
+                <circle cx="-60" cy="-21" r="4" fill="${cPri}"/>
+                <!-- DCU 3: 45° -->
+                <line x1="0" y1="0" x2="45" y2="-45" stroke="${cWarn}" stroke-width="2.8"/>
+                <circle cx="45" cy="-45" r="4.5" fill="${cWarn}"/>
+                <circle cx="0" cy="0" r="5" fill="${cText}"/>
+              </g>
+
+              <!-- Aiming Cheat Table -->
+              <rect x="228" y="70" width="216" height="170" rx="7" fill="${cBg}" stroke="${cBorder}"/>
+              <text x="240" y="90" fill="${cText}" font-size="10" font-weight="800">EXACT AIM TOWARD SOLAR SITE:</text>
+              <text x="240" y="114" fill="${cPri}" font-size="10.5" font-weight="800">DCU 1 (PPL/UDN/295):</text>
+              <text x="434" y="114" text-anchor="end" fill="${cText}" font-size="10.5" font-weight="800">328° NNW</text>
+              <text x="240" y="138" fill="${cPri}" font-size="10.5" font-weight="800">DCU 2 (PPL/UDN/198):</text>
+              <text x="434" y="138" text-anchor="end" fill="${cText}" font-size="10.5" font-weight="800">289° WNW</text>
+              <text x="240" y="162" fill="${cWarn}" font-size="10.5" font-weight="800">DCU 3 (PPL/UDN/062):</text>
+              <text x="434" y="162" text-anchor="end" fill="${cText}" font-size="10.5" font-weight="800">45° NE</text>
+              <text x="240" y="186" fill="${cOk}" font-size="10.5" font-weight="800">DCU 4 (PPL/UDN/293):</text>
+              <text x="434" y="186" text-anchor="end" fill="${cText}" font-size="10.5" font-weight="800">307° NW</text>
+              <text x="240" y="212" fill="${cMuted}" font-size="9">Mount on the pole face TOWARD the</text>
+              <text x="240" y="225" fill="${cMuted}" font-size="9">Solar Site (concrete blocks signal!).</text>
+
+              <!-- Right: CPE210 Side 4-LED Signal Meter -->
+              <rect x="472" y="14" width="394" height="242" rx="9" fill="${cCard}" stroke="${cBorder}"/>
+              <text x="488" y="36" fill="${cText}" font-size="12" font-weight="800">3B. READ THE CPE210 SIDE SIGNAL LEDs ON THE POLE</text>
+              <text x="488" y="51" fill="${cMuted}" font-size="9.5">No laptop needed on the ladder — tighten clamps when 3–4 green LEDs stay lit</text>
+
+              <!-- 4 LEDs Excellent -->
+              <rect x="488" y="66" width="362" height="52" rx="7" fill="${isDark ? 'rgba(34,197,94,0.14)' : 'rgba(21,128,61,0.09)'}" stroke="${cOk}"/>
+              <circle cx="512" cy="92" r="7" fill="${cOk}"/>
+              <circle cx="532" cy="92" r="7" fill="${cOk}"/>
+              <circle cx="552" cy="92" r="7" fill="${cOk}"/>
+              <circle cx="572" cy="92" r="7" fill="${cOk}"/>
+              <text x="596" y="88" fill="${cOk}" font-size="11" font-weight="800">4 GREEN LEDs (−52 to −62 dBm)</text>
+              <text x="596" y="104" fill="${cText}" font-size="9.5">EXCELLENT — Lock clamps firmly &amp; move to DCU swap!</text>
+
+              <!-- 3 LEDs Good -->
+              <rect x="488" y="128" width="362" height="52" rx="7" fill="${isDark ? 'rgba(59,130,246,0.12)' : 'rgba(11,87,183,0.08)'}" stroke="${cPri}"/>
+              <circle cx="512" cy="154" r="7" fill="${cOk}"/>
+              <circle cx="532" cy="154" r="7" fill="${cOk}"/>
+              <circle cx="552" cy="154" r="7" fill="${cOk}"/>
+              <circle cx="572" cy="154" r="7" fill="${cBorder}"/>
+              <text x="596" y="150" fill="${cPri}" font-size="11" font-weight="800">3 GREEN LEDs (−63 to −70 dBm)</text>
+              <text x="596" y="166" fill="${cText}" font-size="9.5">GOOD — Solid for STRON DCU; fine-tune ±5° if easy.</text>
+
+              <!-- 1-2 LEDs Weak -->
+              <rect x="488" y="190" width="362" height="52" rx="7" fill="${isDark ? 'rgba(239,68,68,0.14)' : 'rgba(220,38,38,0.08)'}" stroke="${cErr}"/>
+              <circle cx="512" cy="216" r="7" fill="${cWarn}"/>
+              <circle cx="532" cy="216" r="7" fill="${cBorder}"/>
+              <circle cx="552" cy="216" r="7" fill="${cBorder}"/>
+              <circle cx="572" cy="216" r="7" fill="${cBorder}"/>
+              <text x="596" y="212" fill="${cErr}" font-size="11" font-weight="800">0–2 LEDs (&lt; −75 dBm)</text>
+              <text x="596" y="228" fill="${cText}" font-size="9.5">RE-AIM — Check SSID (UDN_SE/SW), pole blocking, or trees.</text>
+            </svg>
+          `;
+        }
+        return svg
+          ? `<div style="padding:14px 18px;border-bottom:1px solid var(--border);background:var(--card)"><div class="svg-box">${svg}</div></div>`
+          : '';
+      }
+
       function renderStages() {
         const stages = getStages();
         let totalSteps = 0;
@@ -1439,6 +1775,7 @@
                 </div>
                 <span class="badge">${st.badge}</span>
               </div>
+              ${renderStageGraphic(st.num)}
               <ul class="step-list">${itemsHtml}</ul>
             </div>
           `;
@@ -1742,6 +2079,7 @@
         renderWiringSvg();
         renderPoleCablingSvg();
         renderMapSvg();
+        renderStages();
       });
 
       renderAll();
