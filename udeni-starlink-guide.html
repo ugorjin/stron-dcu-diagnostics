@@ -366,17 +366,17 @@
       </div>
 
       <div class="grid-3">
-        <!-- Toggle 1: DCU Subnet -->
+        <!-- Toggle 1: Hub Router & Subnet -->
         <div>
-          <span class="config-label">A. What IP Subnet Does Your STRON DCU Expect?</span>
-          <div class="seg-group" role="group" aria-label="DCU Subnet Mode">
-            <button type="button" class="seg-btn active" data-cfg="subnet" data-val="1">
-              192.168.1.x / DHCP
-              <small>Direct on Starlink (No router)</small>
+          <span class="config-label">A. Hub Router &amp; DCU Subnet (Starlink Wi-Fi Stays ON)</span>
+          <div class="seg-group" role="group" aria-label="Hub Router and Subnet Mode">
+            <button type="button" class="seg-btn active" data-cfg="subnet" data-val="0">
+              MikroTik E50UG (192.168.0.x)
+              <small>Recommended · Free Remote VPN</small>
             </button>
-            <button type="button" class="seg-btn" data-cfg="subnet" data-val="0">
-              192.168.0.x Fixed
-              <small>Add cheap router at Solar</small>
+            <button type="button" class="seg-btn" data-cfg="subnet" data-val="1">
+              Direct Starlink (192.168.1.x)
+              <small>No router · No remote VPN</small>
             </button>
           </div>
         </div>
@@ -709,10 +709,10 @@
       ];
 
       /* ================= STATE ================= */
-      const STORAGE_CFG = 'udeni_starlink_cfg_v1';
+      const STORAGE_CFG = 'udeni_starlink_cfg_v2';
       const STORAGE_CHK = 'udeni_starlink_checks_v1';
 
-      let cfg = { subnet: '1', starlink: 'gen3', pole: 'stock' };
+      let cfg = { subnet: '0', starlink: 'gen3', pole: 'stock' };
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_CFG) || 'null');
         if (saved && (saved.subnet === '0' || saved.subnet === '1')) cfg = Object.assign(cfg, saved);
@@ -813,12 +813,12 @@
 
         if (cfg.subnet === '0') {
           items.splice(1, 0, {
-            name: 'Subnet Router (TP-Link TL-WR840N or MikroTik hEX lite RB750r2)',
-            where: 'Solar Site — bridges Starlink 192.168.1.x to DCU 192.168.0.1/24',
+            name: 'MikroTik hEX refresh (E50UG) — 5-Port ARM Router (Free Back to Home VPN & ZeroTier)',
+            where: 'Solar Site — ether1 WAN from Starlink; ether2–5 LAN 192.168.0.1/24 + remote monitoring',
             qty: 1,
-            unit: 68000,
-            url: 'https://jiji.ng/ikeja/networking-products/mikrotik-hex-lite-rb750r2-routerboard-5-port-10-100-switch-router-rQzUZccyP1Niqp3I2V6DMPJn.html',
-            urlLabel: 'Jiji.ng (hEX lite)'
+            unit: 95000,
+            url: 'https://jiji.ng/ikeja/networking-products/mikrotik-hex-refresh-e50ug-kz7lKNHU96bK42ofqqaxn7xt.html',
+            urlLabel: 'Jiji.ng (E50UG, Ikeja)'
           });
         }
 
@@ -865,29 +865,29 @@
         const kpiRouterSub = $('kpiRouterSub');
 
         if (cfg.subnet === '1') {
-          box.className = 'callout callout-ok';
+          box.className = 'callout callout-info';
           box.innerHTML =
-            '<strong>Mode A Active — Direct on Starlink (<code>192.168.1.0/24</code>, Zero Extra Router):</strong> ' +
-            'Starlink issues <code>192.168.1.x</code> (gateway <code>192.168.1.1</code>) by default. Prado\'s STRON Ethernet DCUs that already run on Starlink use <code>192.168.1.x</code> (or DHCP). ' +
-            'Simply change all 6 <code>CPE210</code> management IPs from factory <code>192.168.0.254</code> to <code>192.168.1.11–.24</code> during office prep and plug straight into Starlink' +
-            (cfg.starlink === 'gen2' ? ' (via Gen 2 Adapter + ₦10k 5-port switch).' : '\'s 2 built-in LAN ports.');
-          badge.textContent = 'Mode A · 192.168.1.x Direct';
-          badge.className = 'badge badge-ok';
+            '<strong>Direct on Starlink Mode (<code>192.168.1.0/24</code>, No Router / No Remote VPN):</strong> ' +
+            'Starlink issues <code>192.168.1.x</code> (gateway <code>192.168.1.1</code>) by default and keeps Wi-Fi ON. ' +
+            'Change all 6 <code>CPE210</code> IPs to <code>192.168.1.11–.24</code> and plug straight into Starlink' +
+            (cfg.starlink === 'gen2' ? ' (via Gen 2 Adapter + ₦10k 5-port switch).' : '\'s 2 built-in LAN ports.') +
+            ' <em>Note: You cannot remotely monitor CPE210 signal levels from Abuja without the E50UG router.</em>';
+          badge.textContent = 'Direct Starlink · 192.168.1.x';
+          badge.className = 'badge badge-pri';
           kpiRouter.textContent = cfg.starlink === 'gen2' ? 'Switch Only' : 'No';
           kpiRouterSub.textContent = cfg.starlink === 'gen2'
             ? 'Gen 2 Adapter + ₦10k 5-port switch'
-            : 'Plug both APs straight into Gen 3';
+            : 'Direct on Gen 3 (no remote VPN)';
         } else {
-          box.className = 'callout callout-warn';
+          box.className = 'callout callout-ok';
           box.innerHTML =
-            '<strong>Mode B Active — Hardcoded <code>192.168.0.x</code> DCU (Cheap Router Added at Solar Site):</strong> ' +
-            'Starlink\'s LAN defaults to <code>192.168.1.1/24</code> and its app subnet dropdown generally does <strong>not</strong> offer <code>192.168.0.1/24</code>. ' +
-            'So if your STRON DCUs strictly require <code>192.168.0.x</code> (gateway <code>192.168.0.1</code>), place <strong>1 cheap router</strong> (e.g. MikroTik <code>hEX lite</code> or TP-Link <code>TL-WR840N</code>) right after Starlink: ' +
-            'its <strong>WAN</strong> port gets <code>192.168.1.x</code> from Starlink, and its <strong>LAN</strong> ports serve <code>192.168.0.1/24</code> to both APs and all 4 DCUs (this also replaces the 5-port switch on Gen 2!).';
-          badge.textContent = 'Mode B · 192.168.0.x via Router';
-          badge.className = 'badge badge-warn';
-          kpiRouter.textContent = 'Yes (1×)';
-          kpiRouterSub.textContent = 'Translates Starlink 1.x → 0.1/24';
+            '<strong>Recommended — MikroTik hEX refresh (<code>E50UG</code>) Active (<code>192.168.0.1/24</code> + Free Remote Monitoring):</strong> ' +
+            '<strong>Starlink Wi-Fi stays 100% ON for technicians!</strong> Do <em>not</em> enable Starlink Bypass Mode — leave Starlink on default <code>192.168.1.1/24</code> and plug Starlink LAN into <code>E50UG</code> <strong>ether1 (WAN)</strong>. ' +
+            '<code>E50UG</code> <strong>ether2–5 (LAN)</strong> serve a dedicated <code>192.168.0.1/24</code> network to both APs and all 4 DCUs (no extra switch needed even on Gen 2!), matches <code>CPE210</code>\'s native <code>192.168.0.x</code> subnet, and gives you <strong>free Back to Home (BTH) VPN</strong> to view every <code>CPE210</code>\'s signal (<code>dBm</code>) from Abuja right through Starlink CGNAT.';
+          badge.textContent = 'E50UG · 192.168.0.x + BTH VPN';
+          badge.className = 'badge badge-ok';
+          kpiRouter.textContent = 'E50UG (1×)';
+          kpiRouterSub.textContent = 'Starlink Wi-Fi ON · Free BTH VPN';
         }
       }
 
@@ -907,9 +907,9 @@
         let midBoxSub = '2 built-in ports · ' + p + '.1';
         let midBoxColor = cOk;
         if (cfg.subnet === '0') {
-          midBoxTitle = 'Subnet Router';
-          midBoxSub = 'WAN 192.168.1.x → LAN 192.168.0.1';
-          midBoxColor = cWarn;
+          midBoxTitle = 'MikroTik E50UG (BTH VPN)';
+          midBoxSub = 'ether1 WAN .1.x → ether2/3 LAN .0.1';
+          midBoxColor = cOk;
         } else if (cfg.starlink === 'gen2') {
           midBoxTitle = 'Gen 2 Adapter + Switch';
           midBoxSub = 'TL-SF1005D (5-port) · ' + p + '.1';
@@ -918,22 +918,22 @@
 
         $('wiringSubtitle').textContent =
           (cfg.starlink === 'gen3' ? 'Starlink Gen 3' : 'Starlink Gen 2') +
-          ' · Gateway ' + p + '.1 · ' +
-          (cfg.subnet === '0' ? 'Router translates 192.168.1.x → 192.168.0.x' : 'Direct flat 192.168.1.x network');
+          ' (Wi-Fi ON for Techs) · Gateway ' + p + '.1 · ' +
+          (cfg.subnet === '0' ? 'MikroTik E50UG serves 192.168.0.1/24 + Free BTH Remote VPN' : 'Direct flat 192.168.1.x network');
 
         $('wiringSvgWrap').innerHTML = `
           <svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Udeni Starlink to DCU Wiring Diagram">
             <!-- Zone backgrounds -->
             <rect x="10" y="10" width="275" height="290" rx="10" fill="${isDark ? 'rgba(59,130,246,0.08)' : 'rgba(11,87,183,0.05)'}" stroke="${cPri}" stroke-dasharray="5 4" />
-            <text x="22" y="30" fill="${cPri}" font-size="11" font-weight="800">SOLAR SITE (INVERTER ROOM + 12m POLE)</text>
+            <text x="22" y="30" fill="${cPri}" font-size="11" font-weight="800">SOLAR SITE (POWERHOUSE + PPL/UDN/001)</text>
 
             <rect x="355" y="10" width="275" height="290" rx="10" fill="${isDark ? 'rgba(34,197,94,0.08)' : 'rgba(21,128,61,0.05)'}" stroke="${cOk}" stroke-dasharray="5 4" />
             <text x="367" y="30" fill="${cOk}" font-size="11" font-weight="800">EACH EXISTING DCU POLE (×4)</text>
 
             <!-- Solar: Starlink -->
             <rect x="26" y="46" width="242" height="44" rx="8" fill="${cBox}" stroke="${cBorder}" stroke-width="1.5"/>
-            <text x="147" y="65" text-anchor="middle" fill="${cText}" font-size="12" font-weight="700">Starlink ${cfg.starlink === 'gen3' ? 'Gen 3' : 'Gen 2'} Router</text>
-            <text x="147" y="81" text-anchor="middle" fill="${cMuted}" font-size="10.5">LAN: 192.168.1.1/24 (from Dish)</text>
+            <text x="147" y="65" text-anchor="middle" fill="${cText}" font-size="12" font-weight="700">Starlink ${cfg.starlink === 'gen3' ? 'Gen 3' : 'Gen 2'} (Wi-Fi ON)</text>
+            <text x="147" y="81" text-anchor="middle" fill="${cMuted}" font-size="10.2">LAN: 192.168.1.1/24 · Tech Wi-Fi Active</text>
 
             <!-- Arrow down -->
             <line x1="147" y1="90" x2="147" y2="112" stroke="${cPri}" stroke-width="2"/>
@@ -942,7 +942,7 @@
             <!-- Solar: Middle box (Direct / Switch / Router) -->
             <rect x="26" y="115" width="242" height="44" rx="8" fill="${cBox}" stroke="${midBoxColor}" stroke-width="1.8"/>
             <text x="147" y="134" text-anchor="middle" fill="${cText}" font-size="12" font-weight="700">${midBoxTitle}</text>
-            <text x="147" y="150" text-anchor="middle" fill="${cMuted}" font-size="10.5">${midBoxSub}</text>
+            <text x="147" y="150" text-anchor="middle" fill="${cMuted}" font-size="10.2">${midBoxSub}</text>
 
             <!-- Arrow down -->
             <line x1="147" y1="159" x2="147" y2="181" stroke="${cPri}" stroke-width="2"/>
@@ -1209,9 +1209,19 @@
         $('ipSubnetBadge').textContent = 'Subnet: ' + p + '.0/24 · Gateway: ' + gw;
 
         const rows = [
+          ...(cfg.subnet === '0' ? [{
+            label: 'E50UG',
+            loc: 'Solar Powerhouse (Behind Starlink)',
+            mode: 'VPN Router',
+            ip: '192.168.0.1',
+            gw: '192.168.1.1 (WAN)',
+            ssid: 'Back to Home (BTH) + ZeroTier',
+            aim: 'ether1=Starlink · ether2=AP-SE · ether3=AP-SW',
+            meters: '993'
+          }] : []),
           {
             label: 'AP-SE',
-            loc: 'Solar Site Mast (Top)',
+            loc: 'Broadcast Pole PPL/UDN/001 (Top)',
             mode: 'Access Point',
             ip: p + '.11',
             gw,
@@ -1221,7 +1231,7 @@
           },
           {
             label: 'AP-SW',
-            loc: 'Solar Site Mast (Top)',
+            loc: 'Broadcast Pole PPL/UDN/001 (Top)',
             mode: 'Access Point',
             ip: p + '.12',
             gw,
@@ -1243,7 +1253,7 @@
 
         $('ipTableBody').innerHTML = rows.map(r => `
           <tr>
-            <td><span class="badge ${r.mode === 'Access Point' ? 'badge-pri' : 'badge-ok'}">${r.label}</span></td>
+            <td><span class="badge ${r.mode === 'VPN Router' ? 'badge-warn' : (r.mode === 'Access Point' ? 'badge-pri' : 'badge-ok')}">${r.label}</span></td>
             <td><strong>${r.loc}</strong></td>
             <td>${r.mode}</td>
             <td><button type="button" class="btn btn-sm mono copy-ip" data-ip="${r.ip}" title="Click to copy">${r.ip}</button></td>
@@ -1274,21 +1284,26 @@
             steps: [
               {
                 id: 's0_1',
-                title: 'Plug 1 new STRON Ethernet DCU directly into any Starlink router',
-                desc: 'Use a standard Ethernet patch cable and power on the DCU. Wait 60–90 seconds and watch the front panel LEDs.'
+                title: 'Plug 1 new STRON Ethernet DCU into your MikroTik E50UG (or directly into Starlink)',
+                desc: 'Use a standard Ethernet patch cable and power on the DCU. Wait 60–90 seconds and watch the front panel "3·ON-line" LED.'
               },
               {
                 id: 's0_2',
-                title: 'Confirm subnet behavior (Mode A vs Mode B)',
-                desc: 'If 3·ON-line turns solid green straight away → DCU works on Starlink\'s default 192.168.1.x (stay in Mode A, zero extra router needed!). If it stays offline because the DCU is hardcoded to 192.168.0.x → flip Toggle A above to Mode B and pack 1 cheap router (hEX lite / TL-WR840N) set to LAN 192.168.0.1/24.'
+                title: 'Confirm DCU goes solid green on 192.168.0.x (E50UG LAN)',
+                desc: 'With MikroTik E50UG serving 192.168.0.1/24 (DHCP 192.168.0.100–.200), both 192.168.0.x hardcoded DCUs and DHCP DCUs go online immediately — while Starlink stays untouched on 192.168.1.1/24 with Wi-Fi ON for technicians.'
               }
             ]
           },
           {
             num: '1',
-            title: 'Stage 1: Office Desk Prep (Pre-Configure All 6 CPE210 Radios)',
+            title: 'Stage 1: Office Desk Prep (E50UG Router + All 6 CPE210 Radios)',
             badge: '1.5 Hours · Saves Hours on Poles',
             steps: [
+              ...(isMode0 ? [{
+                id: 's1_e50',
+                title: 'Configure MikroTik hEX refresh (E50UG) + Enable Free Back to Home (BTH) VPN',
+                desc: 'Keep ether1 as WAN (DHCP Client from Starlink). Set LAN Bridge (ether2–5) IP = 192.168.0.1/24, DHCP pool = 192.168.0.100–192.168.0.200 (keeps .11–.24 free for CPE210s). Go to IP → Cloud → Back to Home → Enable and scan the QR code in the MikroTik BTH app on your phone/laptop for free remote access to http://192.168.0.11–.24 from Abuja! (Optional: add Tools → Netwatch entries for .0.11–.24 for drop alerts.)'
+              }] : []),
               {
                 id: 's1_1',
                 title: 'Label all 6 CPE210 units with permanent marker',
@@ -1302,30 +1317,30 @@
               {
                 id: 's1_3',
                 title: 'Configure AP-SE and AP-SW in Access Point mode',
-                desc: `Set Network → LAN IP to ${p}.11 (AP-SE) and ${p}.12 (AP-SW), Gateway ${gw}. Set Wireless → Mode: Access Point, Channel Width: 10 MHz, SSID: UDN_SE (Ch 1) and UDN_SW (Ch 11), Security: WPA2-PSK (same strong password), MAXtream: OFF.`
+                desc: `Set Wireless → Mode: Access Point, Channel Width: 10 MHz, SSID: UDN_SE (Ch 1) and UDN_SW (Ch 11), Security: WPA2-PSK (same strong password), MAXtream: OFF. Then set Network → LAN IP to ${p}.11 (AP-SE) and ${p}.12 (AP-SW), Gateway ${gw}.`
               },
               {
                 id: 's1_4',
                 title: 'Configure CL-DCU1 through CL-DCU4 in Client mode',
-                desc: `Set Network → LAN IP to ${p}.21, .22, .23, .24 (Gateway ${gw}). Set Wireless → Mode: Client, Channel Width: 10 MHz, MAXtream: OFF. Lock CL-DCU1/2/4 to SSID UDN_SE and CL-DCU3 to SSID UDN_SW.`
+                desc: `Set Wireless → Mode: Client, Channel Width: 10 MHz, MAXtream: OFF. Lock CL-DCU1/2/4 to SSID UDN_SE and CL-DCU3 to SSID UDN_SW. Then set Network → LAN IP to ${p}.21, .22, .23, .24 (Gateway ${gw}).`
               },
               {
                 id: 's1_5',
                 title: 'Enable Ping Watchdog on all 6 radios',
-                desc: `In System → Ping Watchdog, set Target IP = ${gw}, Interval = 60 s, Failure Count = 5. Any radio that ever hangs after a storm will automatically reboot itself.`
+                desc: `In System → Ping Watchdog, set Target IP = ${gw}, Interval = 60 s, Startup Delay = 120 s, Failure Count = 5. Any radio that ever hangs after a storm will automatically reboot itself.`
               },
               {
                 id: 's1_6',
-                title: 'Desk test before travel',
+                title: 'Desk test before travel (including remote BTH check!)',
                 desc: isMode0
-                  ? 'Plug your Mode B router (LAN 192.168.0.1) into office Starlink, plug AP-SE into router LAN, power up CL-DCU1 across the room, and plug 1 STRON Ethernet DCU into CL-DCU1\'s LAN port. Confirm 3·ON-line turns solid green!'
+                  ? 'Plug E50UG ether1 into office Starlink, plug AP-SE into E50UG ether2, power up CL-DCU1 across the room, and plug 1 STRON Ethernet DCU into CL-DCU1\'s LAN port. Confirm 3·ON-line turns solid green — AND test opening http://192.168.0.11 & .0.21 over 4G on your phone using the MikroTik Back to Home app!'
                   : 'Plug AP-SE into office Starlink, power up CL-DCU1 across the room, and plug 1 STRON Ethernet DCU into CL-DCU1\'s LAN port. Confirm 3·ON-line turns solid green!'
               }
             ]
           },
           {
             num: '2',
-            title: 'Stage 2: Solar Site Hub Installation (1 Mast, 2 APs)',
+            title: 'Stage 2: Solar Site Hub Installation (PPL/UDN/001 + Powerhouse)',
             badge: 'Half Day',
             steps: [
               {
@@ -1350,12 +1365,12 @@
               {
                 id: 's2_4',
                 title: isMode0
-                  ? 'Wire Starlink → Subnet Router (192.168.0.1) → 2× PoE Injectors'
+                  ? 'Wire Starlink (Wi-Fi ON) → MikroTik E50UG (ether1 WAN) → 2× PoE Injectors (ether2 & ether3)'
                   : isGen2
                     ? 'Wire Starlink Gen 2 → Gen 2 Adapter → TL-SF1005D Switch → 2× PoE Injectors'
                     : 'Wire Starlink Gen 3 (2 LAN ports) directly → 2× PoE Injectors',
                 desc: isMode0
-                  ? 'Starlink LAN goes to Router WAN port. Router LAN ports 1 & 2 go to the LAN ports of AP-SE and AP-SW PoE injectors. Plug both PoE injectors into the inverter-backed 230V AC socket.'
+                  ? 'Leave Starlink in normal router mode (DO NOT enable Bypass Mode — technician Wi-Fi stays 100% active!). Plug Starlink LAN into E50UG ether1 (WAN). Plug E50UG ether2 → AP-SE PoE LAN port, ether3 → AP-SW PoE LAN port. Power E50UG + both PoE injectors from the 24/7 inverter-backed 230V AC socket.'
                   : isGen2
                     ? 'Gen 2 Adapter goes to Switch Port 1. Switch Ports 2 & 3 go to the LAN ports of AP-SE and AP-SW PoE injectors. Power switch and injectors from inverter-backed 230V AC.'
                     : 'Gen 3 LAN Ports 1 & 2 go straight to the LAN ports of AP-SE and AP-SW PoE injectors (no switch or router needed!). Power both injectors from inverter-backed 230V AC.'
@@ -1566,8 +1581,11 @@
         } else if (stageNum === '2') {
           const poleTitle = cfg.pole === 'buy' ? 'NEW 12 m HT POLE' : 'EXISTING POLE PPL/UDN/001';
           const hubMid = cfg.subnet === '0'
-            ? 'Subnet Router (192.168.0.1)'
+            ? 'MikroTik E50UG (BTH VPN)'
             : (cfg.starlink === 'gen2' ? 'Gen 2 Adapter + 5-Port Switch' : 'Starlink Gen 3 (2 LAN Ports)');
+          const hubSub = cfg.subnet === '0'
+            ? 'ether1 WAN (.1.x) · LAN .0.1'
+            : ('Gateway: ' + p + '.1');
           svg = `
             <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stage 2 Solar Site Broadcast Pole PPL/UDN/001 Mast and Grounding">
               <rect width="880" height="350" fill="${cBg}"/>
@@ -1629,26 +1647,29 @@
               <!-- Right: Powerhouse Room & Compass Split -->
               <rect x="458" y="14" width="408" height="322" rx="9" fill="${cCard}" stroke="${cBorder}"/>
               <text x="474" y="36" fill="${cText}" font-size="12" font-weight="800">2B. SOLAR POWERHOUSE INDOOR WIRING</text>
-              <text x="474" y="51" fill="${cMuted}" font-size="9.5">Keep Starlink, switch/router &amp; both PoE bricks dry inside the inverter room</text>
+              <text x="474" y="51" fill="${cOk}" font-size="9.5" font-weight="700">✓ Starlink stays in normal mode — Technician Wi-Fi stays 100% ON!</text>
 
               <!-- Inverter AC Power Strip -->
-              <rect x="474" y="68" width="376" height="38" rx="6" fill="${isDark ? 'rgba(245,158,11,0.14)' : 'rgba(180,83,9,0.09)'}" stroke="${cWarn}"/>
-              <text x="662" y="91" text-anchor="middle" fill="${cWarn}" font-size="10.5" font-weight="800">24/7 Inverter-Backed 230V AC Socket (Powers Starlink + Both PoE Bricks)</text>
+              <rect x="474" y="64" width="376" height="36" rx="6" fill="${isDark ? 'rgba(245,158,11,0.14)' : 'rgba(180,83,9,0.09)'}" stroke="${cWarn}"/>
+              <text x="662" y="86" text-anchor="middle" fill="${cWarn}" font-size="10" font-weight="800">24/7 Inverter-Backed 230V AC (Starlink + E50UG + Both PoE Bricks)</text>
 
               <!-- Starlink + Mid -->
-              <rect x="474" y="124" width="174" height="58" rx="7" fill="${cBg}" stroke="${cPri}" stroke-width="1.8"/>
-              <text x="561" y="148" text-anchor="middle" fill="${cText}" font-size="11" font-weight="800">${hubMid}</text>
-              <text x="561" y="166" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="700">Gateway: ${p}.1</text>
+              <rect x="474" y="114" width="180" height="68" rx="7" fill="${cBg}" stroke="${cOk}" stroke-width="1.8"/>
+              <text x="564" y="136" text-anchor="middle" fill="${cText}" font-size="10.5" font-weight="800">${hubMid}</text>
+              <text x="564" y="152" text-anchor="middle" fill="${cOk}" font-size="9" font-weight="700">${hubSub}</text>
+              <text x="564" y="168" text-anchor="middle" fill="${cMuted}" font-size="8.5">${cfg.subnet === '0' ? 'Starlink Wi-Fi ON (192.168.1.x)' : 'No remote VPN'}</text>
 
               <!-- Arrow to 2x PoE -->
-              <line x1="648" y1="145" x2="688" y2="145" stroke="${cOk}" stroke-width="2.2"/>
-              <line x1="648" y1="163" x2="688" y2="163" stroke="${cOk}" stroke-width="2.2"/>
+              <line x1="654" y1="136" x2="692" y2="136" stroke="${cOk}" stroke-width="2.2"/>
+              <line x1="654" y1="162" x2="692" y2="162" stroke="${cOk}" stroke-width="2.2"/>
+              <text x="673" y="130" text-anchor="middle" fill="${cMuted}" font-size="8">${cfg.subnet === '0' ? 'eth2' : 'P1'}</text>
+              <text x="673" y="156" text-anchor="middle" fill="${cMuted}" font-size="8">${cfg.subnet === '0' ? 'eth3' : 'P2'}</text>
 
               <!-- 2x PoE Injectors -->
-              <rect x="688" y="122" width="162" height="30" rx="5" fill="${cBg}" stroke="${cPri}" stroke-width="1.6"/>
-              <text x="769" y="141" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">PoE #1 → AP-SE (${p}.11)</text>
-              <rect x="688" y="158" width="162" height="30" rx="5" fill="${cBg}" stroke="${cWarn}" stroke-width="1.6"/>
-              <text x="769" y="177" text-anchor="middle" fill="${cWarn}" font-size="9.5" font-weight="800">PoE #2 → AP-SW (${p}.12)</text>
+              <rect x="692" y="118" width="158" height="30" rx="5" fill="${cBg}" stroke="${cPri}" stroke-width="1.6"/>
+              <text x="771" y="137" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">PoE #1 → AP-SE (${p}.11)</text>
+              <rect x="692" y="154" width="158" height="30" rx="5" fill="${cBg}" stroke="${cWarn}" stroke-width="1.6"/>
+              <text x="771" y="173" text-anchor="middle" fill="${cWarn}" font-size="9.5" font-weight="800">PoE #2 → AP-SW (${p}.12)</text>
 
               <!-- Horizontal Run Summary Box -->
               <rect x="474" y="206" width="376" height="114" rx="8" fill="${cBg}" stroke="${cBorder}"/>
