@@ -323,6 +323,7 @@
       <a class="jump-link" href="#config">1. Subnet &amp; Setup</a>
       <a class="jump-link" href="#diagram">2. Wiring &amp; Map</a>
       <a class="jump-link" href="#pole-cabling">2C. Pole Cabling</a>
+      <a class="jump-link" href="#cat6-crimp">2D. Cat6 Crimp</a>
       <a class="jump-link" href="#boq">3. Shopping List (&#8358;)</a>
       <a class="jump-link" href="#ips">4. Radio &amp; IP Table</a>
       <a class="jump-link" href="#steps">5. Step-by-Step Guide</a>
@@ -465,6 +466,18 @@
           <strong>3. Patch Loop (~1.5&ndash;2 m LAN Lead):</strong> Runs from the PoE injector's <strong><code>LAN</code></strong> port (data only — <em>never</em> <code>POE</code>!) out the bottom gland with a neat service loop into the STRON Ethernet DCU RJ45 port.
         </div>
       </div>
+    </section>
+
+    <!-- SECTION 2D: OUTDOOR SHIELDED CAT6 (T568B) CRIMPING & TESTER GUIDE -->
+    <section id="cat6-crimp" class="card stack">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+        <div>
+          <h2>2D. Outdoor Shielded Cat6 (23 AWG) Crimping Guide &mdash; T568B</h2>
+          <p class="small muted" style="margin:2px 0 0">Use <strong>T568B</strong> on <em>both</em> ends with <strong>metal-shielded Cat6 RJ45 plugs</strong> so the foil drain wire bonds to ground through the <code>ETH-SP-G2</code> surge protector.</p>
+        </div>
+        <span class="badge badge-warn">Test 1&ndash;8 + G Before Applying 24V PoE!</span>
+      </div>
+      <div class="svg-box" id="cat6CrimpSvgWrap"></div>
     </section>
 
     <!-- SECTION 3: SHOPPING LIST / BOQ WITH JIJI LINKS -->
@@ -2054,11 +2067,162 @@
         `;
       }
 
+      /* ================= RENDER: OUTDOOR SHIELDED CAT6 (T568B) CRIMP SVG ================= */
+      function renderCat6CrimpSvg() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const cBg = isDark ? '#0f172a' : '#f8fafc';
+        const cCard = isDark ? '#111827' : '#ffffff';
+        const cText = isDark ? '#f1f5f9' : '#0f172a';
+        const cMuted = isDark ? '#94a3b8' : '#475569';
+        const cBorder = isDark ? '#334155' : '#cbd5e1';
+        const cPri = isDark ? '#3b82f6' : '#0b57b7';
+        const cOk = isDark ? '#22c55e' : '#15803d';
+        const cWarn = isDark ? '#f59e0b' : '#d97706';
+        const cErr = isDark ? '#ef4444' : '#dc2626';
+        const cShield = isDark ? '#94a3b8' : '#64748b';
+
+        const pins = [
+          { n: 1, name: 'W/O', role: 'TX+', fill: 'url(#stripeO)', stroke: '#ea580c' },
+          { n: 2, name: 'O',   role: 'TX−', fill: '#ea580c', stroke: '#c2410c' },
+          { n: 3, name: 'W/G', role: 'RX+', fill: 'url(#stripeG)', stroke: '#16a34a' },
+          { n: 4, name: 'B',   role: '+24V', fill: '#2563eb', stroke: '#1d4ed8', poe: true },
+          { n: 5, name: 'W/B', role: '+24V', fill: 'url(#stripeB)', stroke: '#2563eb', poe: true },
+          { n: 6, name: 'G',   role: 'RX−', fill: '#16a34a', stroke: '#15803d' },
+          { n: 7, name: 'W/Br',role: '−24V', fill: 'url(#stripeBr)', stroke: '#92400e', poe: true },
+          { n: 8, name: 'Br',  role: '−24V', fill: '#92400e', stroke: '#78350f', poe: true }
+        ];
+
+        const wiresSvg = pins.map((pin, idx) => {
+          const x = 112 + idx * 32;
+          return `
+            <!-- Gold Contact Pin -->
+            <rect x="${x - 6}" y="76" width="12" height="26" rx="2" fill="#eab308" stroke="#a16207" stroke-width="1"/>
+            <!-- Pin Number -->
+            <text x="${x}" y="68" text-anchor="middle" fill="${pin.poe ? cWarn : cText}" font-size="11" font-weight="800">${pin.n}</text>
+            <!-- Wire Conductor -->
+            <rect x="${x - 7}" y="102" width="14" height="122" rx="3" fill="${pin.fill}" stroke="${pin.stroke}" stroke-width="1.2"/>
+            <!-- Short Color Label -->
+            <text x="${x}" y="242" text-anchor="middle" fill="${cText}" font-size="9.5" font-weight="800">${pin.name}</text>
+            <!-- Role Label -->
+            <text x="${x}" y="255" text-anchor="middle" fill="${pin.poe ? cWarn : cMuted}" font-size="8.5" font-weight="${pin.poe ? '800' : '600'}">${pin.role}</text>
+          `;
+        }).join('');
+
+        const testerLeds = ['1','2','3','4','5','6','7','8','G'].map((lbl, i) => {
+          const cx = 532 + i * 42;
+          const isG = lbl === 'G';
+          return `
+            <circle cx="${cx}" cy="316" r="12" fill="${isG ? cWarn : cOk}" stroke="${isDark ? '#fff' : '#0f172a'}" stroke-width="1.2"/>
+            <text x="${cx}" y="320" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">${lbl}</text>
+          `;
+        }).join('');
+
+        $('cat6CrimpSvgWrap').innerHTML = `
+          <svg viewBox="0 0 980 395" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Outdoor Shielded Cat6 T568B RJ45 Crimping and Cable Tester Guide">
+            <defs>
+              <pattern id="stripeO" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="8" fill="#ffffff"/>
+                <rect width="4" height="8" fill="#ea580c"/>
+              </pattern>
+              <pattern id="stripeG" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="8" fill="#ffffff"/>
+                <rect width="4" height="8" fill="#16a34a"/>
+              </pattern>
+              <pattern id="stripeB" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="8" fill="#ffffff"/>
+                <rect width="4" height="8" fill="#2563eb"/>
+              </pattern>
+              <pattern id="stripeBr" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="8" fill="#ffffff"/>
+                <rect width="4" height="8" fill="#92400e"/>
+              </pattern>
+            </defs>
+
+            <rect width="980" height="395" fill="${cBg}"/>
+
+            <!-- ================= LEFT PANEL: T568B SHIELDED PLUG ================= -->
+            <rect x="14" y="14" width="446" height="367" rx="10" fill="${cCard}" stroke="${cBorder}"/>
+            <text x="30" y="37" fill="${cText}" font-size="12.5" font-weight="800">A. T568B PINOUT — USE ON BOTH ENDS</text>
+            <text x="30" y="52" fill="${cMuted}" font-size="10">Hold RJ45 plug with CLIP FACING DOWN (away) &amp; gold pins UP · Pin 1 is LEFT</text>
+
+            <!-- Metal Shielded RJ45 Outer Shell -->
+            <rect x="92" y="72" width="264" height="122" rx="10" fill="${isDark ? 'rgba(148,163,184,0.14)' : 'rgba(100,116,139,0.12)'}" stroke="${cShield}" stroke-width="2.5"/>
+            <text x="364" y="96" fill="${cShield}" font-size="9.5" font-weight="800">Metal Shield</text>
+            <text x="364" y="109" fill="${cMuted}" font-size="8.5">Cat6 RJ45 Plug</text>
+
+            <!-- 8 T568B Wires + Gold Pins -->
+            ${wiresSvg}
+
+            <!-- Black Outdoor PE Cable Jacket + Foil + Wrapped Drain Wire -->
+            <rect x="156" y="266" width="136" height="96" rx="8" fill="#1e293b" stroke="${cText}" stroke-width="1.5"/>
+            <text x="224" y="318" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="800">Black PE Outdoor Jacket</text>
+            <text x="224" y="334" text-anchor="middle" fill="#94a3b8" font-size="9">23 AWG Pure Copper FTP</text>
+
+            <!-- Silver Foil Folded Back -->
+            <rect x="152" y="266" width="144" height="22" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+            <text x="224" y="281" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="800">FOIL + DRAIN WIRE FOLDED BACK</text>
+
+            <!-- Drain Wire Callout -->
+            <line x1="296" y1="277" x2="340" y2="277" stroke="${cWarn}" stroke-width="1.6"/>
+            <rect x="340" y="258" width="110" height="44" rx="6" fill="${isDark ? 'rgba(245,158,11,0.16)' : 'rgba(180,83,9,0.1)'}" stroke="${cWarn}"/>
+            <text x="395" y="274" text-anchor="middle" fill="${cWarn}" font-size="9" font-weight="800">MUST TOUCH</text>
+            <text x="395" y="286" text-anchor="middle" fill="${cText}" font-size="8.5">metal plug collar</text>
+            <text x="395" y="297" text-anchor="middle" fill="${cMuted}" font-size="8">(grounds surges!)</text>
+
+            <!-- 1.3 cm trim callout on left -->
+            <line x1="80" y1="102" x2="80" y2="224" stroke="${cPri}" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <line x1="74" y1="102" x2="86" y2="102" stroke="${cPri}" stroke-width="1.5"/>
+            <line x1="74" y1="224" x2="86" y2="224" stroke="${cPri}" stroke-width="1.5"/>
+            <text x="72" y="159" text-anchor="end" fill="${cPri}" font-size="9.5" font-weight="800">~1.3 cm</text>
+            <text x="72" y="172" text-anchor="end" fill="${cMuted}" font-size="8.5">cut even</text>
+
+            <!-- ================= RIGHT PANEL: 4 STEPS + TESTER ================= -->
+            <rect x="476" y="14" width="490" height="367" rx="10" fill="${cCard}" stroke="${cBorder}"/>
+            <text x="494" y="37" fill="${cText}" font-size="12.5" font-weight="800">B. 4-STEP OUTDOOR FTP CRIMP &amp; TESTER CHECK</text>
+            <text x="494" y="52" fill="${cMuted}" font-size="10">Tip: Pass-Through Shielded Cat6 plugs make checking all 8 colors 3× easier</text>
+
+            <!-- Step 1 -->
+            <rect x="494" y="66" width="454" height="48" rx="7" fill="${cBg}" stroke="${cBorder}"/>
+            <circle cx="516" cy="90" r="13" fill="${cPri}"/>
+            <text x="516" y="94" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">1</text>
+            <text x="538" y="85" fill="${cText}" font-size="10.5" font-weight="800">Strip ~3–4 cm of Black Jacket &amp; Fold Foil + Drain Wire Back</text>
+            <text x="538" y="102" fill="${cMuted}" font-size="9.5">Trim the clear plastic cross-spline flush. Wrap silver drain wire neatly back over the jacket.</text>
+
+            <!-- Step 2 -->
+            <rect x="494" y="122" width="454" height="48" rx="7" fill="${cBg}" stroke="${cBorder}"/>
+            <circle cx="516" cy="146" r="13" fill="${cPri}"/>
+            <text x="516" y="150" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">2</text>
+            <text x="538" y="141" fill="${cText}" font-size="10.5" font-weight="800">Flatten in Exact T568B Order &amp; Cut Dead-Straight (~1.3 cm)</text>
+            <text x="538" y="158" fill="${cMuted}" font-size="9.5">WO · O · WG · B · WB · G · WBr · Br — double-check Blue (4) and Green (6) aren't swapped!</text>
+
+            <!-- Step 3 -->
+            <rect x="494" y="178" width="454" height="48" rx="7" fill="${cBg}" stroke="${cBorder}"/>
+            <circle cx="516" cy="202" r="13" fill="${cPri}"/>
+            <text x="516" y="206" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">3</text>
+            <text x="538" y="197" fill="${cText}" font-size="10.5" font-weight="800">Push Fully In (Jacket + Drain Wire Inside Metal Collar) &amp; Crimp</text>
+            <text x="538" y="214" fill="${cMuted}" font-size="9.5">Verify all 8 copper tips touch the front wall of the plug before squeezing the crimper firmly.</text>
+
+            <!-- Step 4: Cable Tester Graphic -->
+            <rect x="494" y="238" width="454" height="128" rx="8" fill="${isDark ? 'rgba(34,197,94,0.1)' : 'rgba(21,128,61,0.06)'}" stroke="${cOk}" stroke-width="1.8"/>
+            <text x="512" y="260" fill="${cOk}" font-size="11" font-weight="800">4. MANDATORY RJ45 CABLE TESTER CHECK (BEFORE CLIMBING!)</text>
+            <text x="512" y="276" fill="${cMuted}" font-size="9.5">All 8 pins must light 1 → 8 in exact order on BOTH units, plus G (Ground/Shield):</text>
+
+            <!-- 9 Glowing Tester LEDs -->
+            ${testerLeds}
+
+            <!-- PoE Safety Warning -->
+            <rect x="512" y="338" width="418" height="20" rx="4" fill="${isDark ? 'rgba(239,68,68,0.18)' : 'rgba(220,38,38,0.1)'}"/>
+            <text x="721" y="352" text-anchor="middle" fill="${cErr}" font-size="9.5" font-weight="800">⚠ NEVER plug 24V PoE into an untested cable (Pins 4/5 = +24V, Pins 7/8 = −24V)</text>
+          </svg>
+        `;
+      }
+
       function renderAll() {
         syncConfigButtons();
         renderExplainer();
         renderWiringSvg();
         renderPoleCablingSvg();
+        renderCat6CrimpSvg();
         renderMapSvg();
         renderPoleDetail();
         renderBoq();
@@ -2099,6 +2263,7 @@
         try { localStorage.setItem(themeKey, dark ? 'dark' : 'light'); } catch (_) {}
         renderWiringSvg();
         renderPoleCablingSvg();
+        renderCat6CrimpSvg();
         renderMapSvg();
         renderStages();
       });
