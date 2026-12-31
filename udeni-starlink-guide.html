@@ -1905,68 +1905,68 @@
             <text x="30" y="199" fill="${cPri}" font-size="9.5" font-weight="700">← Aimed at Solar Site</text>
 
             <!-- DRIP LOOP #1 right below CPE210 -->
-            <path d="M 191 200 L 191 220 C 191 236 168 236 168 220 L 168 214 C 168 206 198 206 204 218 L 204 328"
+            <path d="M 191 200 L 191 218 C 191 232 168 232 168 218 L 168 212 C 168 205 198 205 204 216 L 204 268"
                   fill="none" stroke="${cPri}" stroke-width="3" stroke-linecap="round"/>
             <!-- Drip Loop Callout -->
-            <line x1="165" y1="226" x2="122" y2="236" stroke="${cPri}" stroke-width="1.2"/>
-            <rect x="26" y="222" width="98" height="32" rx="5" fill="${isDark ? 'rgba(59,130,246,0.18)' : 'rgba(11,87,183,0.1)'}" stroke="${cPri}"/>
-            <text x="75" y="236" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">DRIP LOOP</text>
-            <text x="75" y="248" text-anchor="middle" fill="${cMuted}" font-size="8.5">15 cm U-bend (rain)</text>
-
-            <!-- UV Cable Ties on pole drop -->
-            <line x1="201" y1="255" x2="242" y2="255" stroke="${cText}" stroke-width="2" opacity="0.5"/>
-            <line x1="201" y1="290" x2="243" y2="290" stroke="${cText}" stroke-width="2" opacity="0.5"/>
-            <text x="30" y="276" fill="${cPri}" font-size="9.5" font-weight="700">Outdoor FTP Cat6</text>
-            <text x="30" y="289" fill="${cMuted}" font-size="9">(~8 m drop, UV ties)</text>
+            <line x1="165" y1="224" x2="124" y2="232" stroke="${cPri}" stroke-width="1.2"/>
+            <rect x="26" y="216" width="100" height="32" rx="5" fill="${isDark ? 'rgba(59,130,246,0.18)' : 'rgba(11,87,183,0.1)'}" stroke="${cPri}"/>
+            <text x="76" y="230" text-anchor="middle" fill="${cPri}" font-size="9.5" font-weight="800">DRIP LOOP</text>
+            <text x="76" y="242" text-anchor="middle" fill="${cMuted}" font-size="8.5">15 cm U-bend (rain)</text>
 
             <!-- 230V AC Drop on opposite (right) side of pole -->
-            <path d="M 244 92 L 248 92 L 248 395" fill="none" stroke="${cWarn}" stroke-width="2.5" stroke-dasharray="5 3"/>
-            <text x="260" y="266" fill="${cWarn}" font-size="9.5" font-weight="800">230V AC Drop</text>
-            <text x="260" y="279" fill="${cMuted}" font-size="9">Opposite side of pole</text>
-            <text x="260" y="291" fill="${cMuted}" font-size="9">(15–20 cm separation)</text>
+            <path d="M 244 92 L 248 92 L 248 318" fill="none" stroke="${cWarn}" stroke-width="2.5" stroke-dasharray="5 3"/>
+            <text x="260" y="216" fill="${cWarn}" font-size="9.5" font-weight="800">230V AC Drop</text>
+            <text x="260" y="229" fill="${cMuted}" font-size="9">Opposite side of pole</text>
+            <text x="260" y="241" fill="${cMuted}" font-size="9">(15–20 cm separation)</text>
 
-            <!-- SURGE SERVICE LOOP (~30 cm coil) right above ETH-SP-G2 -->
-            <circle cx="192" cy="330" r="13" fill="none" stroke="${cPri}" stroke-width="2.8"/>
-            <circle cx="194" cy="332" r="10" fill="none" stroke="${cPri}" stroke-width="2" opacity="0.7"/>
-            <line x1="178" y1="330" x2="128" y2="330" stroke="${cWarn}" stroke-width="1.2"/>
-            <rect x="26" y="314" width="104" height="32" rx="5" fill="${isDark ? 'rgba(245,158,11,0.18)' : 'rgba(180,83,9,0.1)'}" stroke="${cWarn}"/>
-            <text x="78" y="328" text-anchor="middle" fill="${cWarn}" font-size="9.5" font-weight="800">SURGE LOOP</text>
-            <text x="78" y="340" text-anchor="middle" fill="${cMuted}" font-size="8.5">~30 cm re-crimp slack</text>
+            <!-- SURGE SERVICE LOOP (~30 cm coil) right above ETH-SP-G2 (~5.8m) -->
+            <circle cx="192" cy="272" r="12" fill="none" stroke="${cPri}" stroke-width="2.8"/>
+            <circle cx="194" cy="274" r="9" fill="none" stroke="${cPri}" stroke-width="2" opacity="0.7"/>
+            <line x1="179" y1="272" x2="128" y2="272" stroke="${cWarn}" stroke-width="1.2"/>
+            <rect x="26" y="256" width="104" height="32" rx="5" fill="${isDark ? 'rgba(245,158,11,0.18)' : 'rgba(180,83,9,0.1)'}" stroke="${cWarn}"/>
+            <text x="78" y="270" text-anchor="middle" fill="${cWarn}" font-size="9.5" font-weight="800">SURGE LOOP</text>
+            <text x="78" y="282" text-anchor="middle" fill="${cMuted}" font-size="8.5">~30 cm re-crimp slack</text>
 
-            <!-- ETH-SP-G2 Surge Protector -->
-            <rect x="186" y="348" width="22" height="30" rx="3" fill="${cCard}" stroke="${cWarn}" stroke-width="2"/>
-            <text x="197" y="366" text-anchor="middle" fill="${cWarn}" font-size="7.5" font-weight="800">SP</text>
-            <!-- Earth wire going down from SP -->
-            <path d="M 186 368 L 166 368 L 166 528" fill="none" stroke="${cGnd}" stroke-width="2" stroke-dasharray="4 2"/>
-            <text x="158" y="456" text-anchor="end" fill="${cGnd}" font-size="9" font-weight="700">Earth Wire</text>
-            <text x="158" y="468" text-anchor="end" fill="${cMuted}" font-size="8.5">to Ground</text>
+            <!-- ETH-SP-G2 Surge Protector (~5.8m) -->
+            <rect x="186" y="288" width="22" height="28" rx="3" fill="${cCard}" stroke="${cWarn}" stroke-width="2"/>
+            <text x="197" y="305" text-anchor="middle" fill="${cWarn}" font-size="7.5" font-weight="800">SP</text>
+            <!-- Earth wire going down from SP to ground -->
+            <path d="M 186 306 L 166 306 L 166 528" fill="none" stroke="${cGnd}" stroke-width="2" stroke-dasharray="4 2"/>
+            <text x="158" y="458" text-anchor="end" fill="${cGnd}" font-size="9.5" font-weight="700">Earth Wire</text>
+            <text x="158" y="470" text-anchor="end" fill="${cMuted}" font-size="8.5">runs down to ground</text>
 
             <!-- Jumper from SP bottom into IP65 Box bottom (with drip loop!) -->
-            <path d="M 197 378 L 197 438 C 197 448 212 448 212 436 L 212 426" fill="none" stroke="${cPri}" stroke-width="2.5"/>
+            <path d="M 197 316 L 197 364 C 197 374 212 374 212 362 L 212 352" fill="none" stroke="${cPri}" stroke-width="2.5"/>
 
-            <!-- IP65 Weatherproof Box (~2.2m) -->
-            <rect x="200" y="388" width="54" height="38" rx="4" fill="${cCard}" stroke="${cPri}" stroke-width="2"/>
-            <text x="227" y="405" text-anchor="middle" fill="${cText}" font-size="9" font-weight="800">IP65</text>
-            <text x="227" y="417" text-anchor="middle" fill="${cMuted}" font-size="8">PoE Box</text>
-            <text x="262" y="403" fill="${cText}" font-size="9.5" font-weight="800">IP65 Box (~2.2 m)</text>
-            <text x="262" y="416" fill="${cMuted}" font-size="9">Bottom glands ONLY</text>
+            <!-- IP65 Weatherproof Box (~5.4m AGL) -->
+            <rect x="200" y="314" width="54" height="38" rx="4" fill="${cCard}" stroke="${cPri}" stroke-width="2"/>
+            <text x="227" y="331" text-anchor="middle" fill="${cText}" font-size="9" font-weight="800">IP65</text>
+            <text x="227" y="343" text-anchor="middle" fill="${cMuted}" font-size="8">PoE Box</text>
+            <text x="262" y="328" fill="${cText}" font-size="9.5" font-weight="800">IP65 Box (~5.4 m)</text>
+            <text x="262" y="341" fill="${cMuted}" font-size="9">Bottom glands ONLY</text>
 
             <!-- PATCH LOOP (Green) from IP65 bottom to STRON DCU bottom -->
-            <path d="M 232 426 L 232 446 C 232 456 264 456 264 468 L 264 504 C 264 514 236 514 236 502"
+            <path d="M 232 352 L 232 368 C 232 378 264 378 264 390 L 264 424 C 264 434 236 434 236 422"
                   fill="none" stroke="${cOk}" stroke-width="3" stroke-linecap="round"/>
-            <rect x="274" y="446" width="154" height="32" rx="5" fill="${isDark ? 'rgba(34,197,94,0.16)' : 'rgba(21,128,61,0.1)'}" stroke="${cOk}"/>
-            <text x="351" y="460" text-anchor="middle" fill="${cOk}" font-size="9.5" font-weight="800">PATCH LOOP (1.5–2 m)</text>
-            <text x="351" y="472" text-anchor="middle" fill="${cMuted}" font-size="8.5">PoE LAN port → DCU RJ45</text>
+            <rect x="274" y="366" width="154" height="32" rx="5" fill="${isDark ? 'rgba(34,197,94,0.16)' : 'rgba(21,128,61,0.1)'}" stroke="${cOk}"/>
+            <text x="351" y="380" text-anchor="middle" fill="${cOk}" font-size="9.5" font-weight="800">PATCH LOOP (1–1.5 m)</text>
+            <text x="351" y="392" text-anchor="middle" fill="${cMuted}" font-size="8.5">PoE LAN port → DCU RJ45</text>
 
-            <!-- STRON Ethernet DCU (~1.8m) -->
-            <rect x="200" y="458" width="52" height="44" rx="4" fill="${cCard}" stroke="${cOk}" stroke-width="2.2"/>
-            <text x="226" y="477" text-anchor="middle" fill="${cText}" font-size="9" font-weight="800">STRON</text>
-            <text x="226" y="490" text-anchor="middle" fill="${cOk}" font-size="8" font-weight="700">Eth DCU</text>
+            <!-- STRON Ethernet DCU (~4.8-5.0m AGL — existing high DCU height!) -->
+            <rect x="200" y="380" width="52" height="44" rx="4" fill="${cCard}" stroke="${cOk}" stroke-width="2.2"/>
+            <text x="226" y="399" text-anchor="middle" fill="${cText}" font-size="9" font-weight="800">STRON</text>
+            <text x="226" y="412" text-anchor="middle" fill="${cOk}" font-size="8" font-weight="700">Eth DCU</text>
             <!-- 433 MHz Whip Antenna on DCU -->
-            <line x1="252" y1="464" x2="258" y2="438" stroke="${cText}" stroke-width="2"/>
-            <circle cx="258" cy="436" r="2.5" fill="${cOk}"/>
-            <text x="274" y="495" fill="${cMuted}" font-size="9">433 MHz antenna stays</text>
-            <text x="274" y="507" fill="${cMuted}" font-size="9">far below CPE210 (~5 m gap)</text>
+            <line x1="252" y1="386" x2="258" y2="358" stroke="${cText}" stroke-width="2"/>
+            <circle cx="258" cy="356" r="2.5" fill="${cOk}"/>
+            <text x="274" y="412" fill="${cOk}" font-size="9.5" font-weight="800">DCU at ~5.0 m AGL</text>
+            <text x="274" y="425" fill="${cMuted}" font-size="9">High for 433 MHz reach &amp;</text>
+            <text x="274" y="437" fill="${cMuted}" font-size="9">~2 m below CPE210</text>
+
+            <!-- Anti-Tamper Clear Lower Pole Zone (0 - 4.5 m) -->
+            <line x1="256" y1="432" x2="256" y2="524" stroke="${cMuted}" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <text x="266" y="476" fill="${cMuted}" font-size="9.5" font-weight="700">4.5–5 m Clear Lower Pole</text>
+            <text x="266" y="489" fill="${cMuted}" font-size="8.5">(Out of reach — anti-tamper!)</text>
 
             <!-- ================= RIGHT PANEL: CLOSE-UP WIRING & LOOPS ================= -->
             <rect x="460" y="14" width="506" height="532" rx="10" fill="${cCard}" stroke="${cBorder}"/>
